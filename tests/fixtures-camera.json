@@ -1,0 +1,121 @@
+{
+  "title": "离线分拣演练（虚构测试）",
+  "direction": "signal-room",
+  "scenes": [
+    {
+      "kind": "layers",
+      "motif": "record",
+      "title": "查清来源",
+      "items": [
+        {
+          "label": "工位"
+        },
+        {
+          "label": "受理记录",
+          "stamp": "编号：未填"
+        }
+      ],
+      "continuity": {
+        "id": "record",
+        "label": "记录一",
+        "anchor": "visual"
+      }
+    },
+    {
+      "kind": "journey",
+      "motif": "record",
+      "title": "把记录送去核查",
+      "items": [
+        {
+          "label": "登记",
+          "stamp": "编号：未填"
+        },
+        {
+          "label": "核查"
+        }
+      ],
+      "continuity": {
+        "id": "record",
+        "label": "记录一",
+        "anchor": "visual"
+      }
+    },
+    {
+      "kind": "evidence",
+      "title": "回到证据",
+      "image": "assets/img/studio-register-proof.png",
+      "items": [
+        {
+          "label": "原图",
+          "focus": [
+            0.08,
+            0.1,
+            0.32,
+            0.2
+          ]
+        }
+      ],
+      "continuity": {
+        "id": "record",
+        "label": "记录一",
+        "anchor": "visual"
+      }
+    },
+    {
+      "kind": "dispatch",
+      "title": "逐单分拣",
+      "bins": [
+        "待复核",
+        "已处理"
+      ],
+      "items": [
+        {
+          "label": "记录一",
+          "bin": 0
+        },
+        {
+          "label": "记录二",
+          "bin": 1
+        },
+        {
+          "label": "记录三",
+          "bin": 1
+        }
+      ],
+      "continuity": {
+        "id": "record",
+        "label": "记录一",
+        "anchor": "visual",
+        "exit": {
+          "id": "count",
+          "label": "已处理",
+          "anchor": "measure"
+        }
+      }
+    },
+    {
+      "kind": "comparison",
+      "title": "数出已处理记录",
+      "unit": "条",
+      "items": [
+        {
+          "label": "已处理",
+          "value": 2
+        },
+        {
+          "label": "待复核",
+          "value": 1
+        }
+      ],
+      "continuity": {
+        "id": "count",
+        "label": "已处理",
+        "anchor": "measure"
+      }
+    },
+    {
+      "kind": "closing",
+      "title": "此处停讲"
+    }
+  ]
+}

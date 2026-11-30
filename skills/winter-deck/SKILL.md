@@ -22,7 +22,9 @@ description: 制作可离线放映、能在浏览器里编辑的 HTML PPT。按�
 
 ## 2 · 把讲述写成停点
 
-每页先回答三个问题：观众先看哪里？下一次按键后知道了什么？这一步该停在哪里让讲者说明？**无数值也能做空间演示**。物体分层用 `layers`，位置/步骤/责任传递用 `journey`，同一张原图的多个细节用 `evidence`。空间关系不存在就保留一张安静的图或一句结论，不要用抽象雕塑代替证据。
+每页先回答三个问题：观众先看哪里？下一次按键后知道了什么？这一步该停在哪里让讲者说明？**无数值也能做空间演示**。物体分层用 `layers`，位置/步骤/责任传递用 `journey`，同一张原图的多个细节用 `evidence`。多条独立记录要分别选去处时用 `dispatch`（空间分拣台），不要画成按先后发生的工序。空间关系不存在就保留一张安静的图或一句结论，不要用抽象雕塑代替证据。
+
+跨页时，先看前一页**最后一个停点**和下一页**第一个停点**。两者是同一件东西，才为它们写相同的 `continuity.id` 并选能指出该对象的锚点。一句话从原文摘成记录、几条记录汇成一根柱各有不同的接法。记录上关键的可核对字段可直接写在 `items[].stamp`；两个图形都出现还不够，观众应该认得带走了哪项判断。换话题、发题和讨论时直接切。完整演示须连看每道换场，不拿一对样章代替整稿。
 
 将方向、页序、图片出处与缺口做成简短清单。已有确认不重复询问。确认后按[Studio 字段与执行说明](references/studio.md)填写 JSON。新建、现有稿修改、打包和验证都用随包脚本，使用方不直接改动画代码。讲者备注要能解释当前画面；现场分享屏幕时打开备注会被观众看见。
 
@@ -34,6 +36,8 @@ description: 制作可离线放映、能在浏览器里编辑的 HTML PPT。按�
 node "<SKILL>/scripts/validate.mjs" decks/demo.json
 node "<SKILL>/scripts/build.mjs" decks/demo.json
 node "<SKILL>/scripts/studio-check.mjs" out/demo.html --shots
+# 多场演示：把每个页界的起点、中间帧、落点拍下来，再观看实际播放
+node "<SKILL>/scripts/camera-audit.mjs" out/demo.html --out out/cuts --shots
 ```
 
 Studio 检查会在独立的本地 Chrome/Chromium/Edge 中逐步检查桌面、竖屏与小横屏，并试翻页与文本保存。Classic 使用原有 `snap.mjs --check`，经典 3D 引擎需要 WebGL 2/图形加速。没有测试浏览器时，不能把构建成功写成放映通过。

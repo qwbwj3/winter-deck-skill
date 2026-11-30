@@ -30,7 +30,7 @@ try{
     if(document.documentElement.scrollWidth>innerWidth+1)issues.push('viewport horizontally overflowed');
     const sr=st.getBoundingClientRect();
     // Test glyph ink ranges, not the empty areas around freely composed pictures.
-    const checks=st.querySelectorAll('h1,h2,.wa-body,.wa-detail,.wc-body,.wc-detail,.wc-label,.wc-val,.wc-focuslabel,.wc-number');
+    const checks=st.querySelectorAll('h1,h2,.wa-body,.wa-detail,.wc-body,.wc-detail,.wc-label,.wc-val,.wc-focuslabel,.wc-number,.wd-sort-body,.wd-sort-label,.wd-sort-detail,.wd-sort-dest,.wd-sort-key');
     for(const e of checks){
      if(!e.innerText.trim()||!e.getClientRects().length)continue;
      const range=document.createRange();range.selectNodeContents(e);
@@ -38,6 +38,12 @@ try{
      if(box.width && (box.left<sr.left-2||box.right>sr.right+2||box.top<sr.top-2||box.bottom>sr.bottom+2))issues.push('offstage: '+e.innerText.slice(0,25));
     }
     for(const e of root?.querySelectorAll('img')||[])if(!e.complete||!e.naturalWidth)issues.push('unloaded image');
+    if(root?.classList.contains('wd-sort')){
+      const deck=JSON.parse(document.querySelector('#slide-data').textContent),scene=deck.scenes[s.index],item=scene.items[s.step];
+      const card=root.querySelector('.wd-sort-slip'),tray=root.querySelector('.wd-sort-tray[data-active=true]');
+      if(card?.dataset.itemLabel!==item.label||Number(tray?.dataset.bin)!==item.bin)issues.push('wrong physical record or destination');
+      root.querySelectorAll('.wd-sort-bin-count').forEach((n,j)=>{if(+n.textContent!==scene.items.slice(0,s.step+1).filter(x=>x.bin===j).length)issues.push('wrong count at bin '+j);});
+    }
     if(root?.classList.contains('wc')){
       const deck=JSON.parse(document.querySelector('#slide-data').textContent),items=deck.scenes[s.index].items,max=Math.max(...items.map(i=>i.value));
       const rows=[...st.querySelectorAll('.wc-row')];if(rows.length!==items.length)issues.push('lost data series');

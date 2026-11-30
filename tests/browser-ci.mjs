@@ -1,10 +1,16 @@
-import {mkdtempSync,rmSync,cpSync} from 'node:fs';
+import {mkdtempSync,rmSync,cpSync,readFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
-import path from 'node:path';import os from 'node:os';import {fileURLToPath} from 'node:url';
+import assert from 'node:assert/strict';import path from 'node:path';import os from 'node:os';import {fileURLToPath} from 'node:url';
 const skill=fileURLToPath(new URL('../skills/winter-deck/',import.meta.url));
 const work=mkdtempSync(path.join(os.tmpdir(),'winter-studio-browser-'));
 function run(name,args){const r=spawnSync(process.execPath,[path.join(skill,'scripts',name+'.mjs'),...args],{cwd:work,stdio:'inherit',timeout:180000});if(r.error)throw r.error;if(r.status!==0)throw Error(name+': '+r.status);}
 try{cpSync(path.join(skill,'examples'),work,{recursive:true});
 for(const [file,dir] of [['studio-register','object-theatre'],['studio-register','field-notes'],['studio-handoff','signal-room']]){
  run('build',[file+'.json','--direction',dir]);run('studio-check',['out/'+file+'__'+dir+'.html']);}
+const fixture=fileURLToPath(new URL('./fixtures-camera.json',import.meta.url));
+run('build',[fixture]);run('studio-check',['out/fixtures-camera.html']);run('camera-audit',['out/fixtures-camera.html','--out','out/cuts']);
+const result=JSON.parse(readFileSync(path.join(work,'out/cuts/camera.json'),'utf8'));
+assert(result.edges[0].samples.some(s=>s.active&&s.imprint==='编号：未填'),'stamp must survive the 3D handoff without becoming unrelated caption text');
+const tally=result.edges[3];assert.equal(tally.reverse.mode,'tally');
+assert(tally.samples.some(s=>s.active&&s.mode==='tally'&&s.units.map(u=>u.name).join(' / ')==='记录二 / 记录三'),'the two source records must enter the bar');
 }finally{rmSync(work,{force:true,recursive:true});}
