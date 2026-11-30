@@ -27,7 +27,11 @@ export function artCompiler(board,root){
   // Saved symbols are self-contained: ids are normalized per drawing, then renamed per placement in a sheet.
   function frame(f,where){
     expect(record(f)&&Array.isArray(f.nodes)&&f.nodes.length,where+' 需要非空 nodes');let used=0,serial=0;
-    const declared=new Set(), refs=[];
+    const declared=new Set(), refs=[],objects=new Set();
+    function identity(n,env){
+      if(n.key===undefined)return '';
+      const k=val(n.key,env,where+'.key');expect(idRx.test(k)&&!objects.has(k),where+' 物体 key 无效或重复：'+k);objects.add(k);return ' data-object="'+xml(k)+'"';
+    }
     function node(n,env,scope,depth,stack){
       expect(depth<70&&++used<60000,where+' 图层过深/过多');expect(record(n),where+' node 需要对象');
       if(n.use!==undefined){
@@ -36,13 +40,13 @@ export function artCompiler(board,root){
         expect(stack.length<14,where+' 母题调用过深');
         const child=readEnv(n.with,where+'.with',env),newScope=scope+'m'+(++serial)+'-';
         const data=motifs[k].nodes.map(v=>node(v,child,newScope,depth+1,[...stack,k])).join('');
-        return '<g'+properties(n.attrs||{},'g',env,scope)+'>'+data+'</g>';
+        return '<g'+identity(n,env)+properties(n.attrs||{},'g',env,scope)+'>'+data+'</g>';
       }
       expect(tags.has(n.tag),where+' 不支持图层 '+n.tag);
       if(n.tag==='image')expect(record(n.attrs)&&typeof n.attrs.href==='string',where+' image 需要本地 href');
       expect(n.children===undefined||Array.isArray(n.children),where+' children 需要数组');
       expect(n.text===undefined||['text','tspan'].includes(n.tag),where+' 文字仅放在 text/tspan');
-      const a=properties(n.attrs||{},n.tag,env,scope);
+      const a=identity(n,env)+properties(n.attrs||{},n.tag,env,scope);
       const content=n.text===undefined?'':xml(val(n.text,env,where+'.text'));
       return '<'+n.tag+a+'>'+content+(n.children||[]).map(c=>node(c,env,scope,depth+1,stack)).join('')+'</'+n.tag+'>';
     }
@@ -72,7 +76,7 @@ export function artCompiler(board,root){
     }
     const inner=f.nodes.map(n=>node(n,shared,'sb-',0,[])).join('');
     for(const r of refs)expect(declared.has(r),where+' 引用了不存在的 SVG id '+r);
-    return {inner,svg:wrap(inner,where)};
+    return {inner,svg:wrap(inner,where),objects:[...objects]};
   }
   return {frame};
 }

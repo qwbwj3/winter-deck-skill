@@ -1,0 +1,18 @@
+{
+  "title": "样品复检：从时长到件数",
+  "series": "质量工作台  /  教学样例",
+  "palette": {"paper":"#F3F0E7","ink":"#1C2625","accent":"#386B68","light":"#F4E9CD"},
+  "span": {
+    "title": "五小时，几点结束？", "caption": "这批样品的复检需要五小时；表里还没有开始时刻。",
+    "units": 5,"unit": "小时","labels":["1","2","3","4","5"],"spanLabel":"复检用时：五小时","unknownLabel":"没有开始时刻，结束时刻待定。"
+  },
+  "field":{"title":"复检工位记录","name":"结束时刻","value":"待排定","knownLabel":"已知用时","knownValue":"5 小时","caption":"先定开工时刻，再计算什么时候结束。"},
+  "selection":{"title":"这一批，哪些要再检？","category":"需复检","caption":"五件样品逐件留档。只有同类样品进入下一页。","unit":"件",
+    "records":[
+      {"id":"Q01","category":"已通过","title":"壳体完好","detail":"表面无划伤"},
+      {"id":"Q02","category":"需复检","title":"尺寸偏差","detail":"回量外径"},
+      {"id":"Q03","category":"需复检","title":"涂层不匀","detail":"复核检测面"},
+      {"id":"Q04","category":"已通过","title":"标识清晰","detail":"编号可追溯"},
+      {"id":"Q05","category":"需复检","title":"接口毛刺","detail":"复核装配面"}
+    ]}
+}
