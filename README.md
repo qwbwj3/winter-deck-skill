@@ -1,5 +1,20 @@
 # winter-deck · 会动的 HTML 演示
 
+## 红折尺 · 可换题的 11 页 HTML 模板
+
+**先看成品：** [下载可离线放映的 HTML](https://raw.githubusercontent.com/qwbwj3/winter-deck-skill/feat/red-fold-template/demos/red-fold-11.html)（保存后用浏览器打开，无需安装）。[直接下载本分支 ZIP](https://codeload.github.com/qwbwj3/winter-deck-skill/zip/refs/heads/feat/red-fold-template) · [制作说明](skills/winter-deck/references/red-fold-11.md) · [可编辑简报](skills/winter-deck/examples/red-fold-11/brief.json)。
+
+![红折尺的 11 页实际放映画面](media/red-fold-11.jpg)
+
+从仓库根目录运行（Node 18+，不需要 npm install）：
+
+```sh
+node skills/winter-deck/scripts/red-fold.mjs skills/winter-deck/examples/red-fold-11/brief.json --out out/red-demo
+```
+
+打开 `out/red-demo/presentation.html`。公开演示使用原创物料交接案例，保留红色折尺、截止字段和原票落成计数的两个关键换场；仓库不分发原课程或第三方截图。第二个[设备巡检简报](skills/winter-deck/examples/red-fold-11/holdout.json)使用同一套模板。
+
+
 把材料交给你的 AI Agent，得到一份**在浏览器里实时播放动画、打开就能直接改**的演示文件。
 
 ## 1.6：分组峰线

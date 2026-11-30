@@ -1,5 +1,10 @@
 # winter-deck
 
+## Red Fold · 11-page offline template
+
+[Download the playable HTML](https://raw.githubusercontent.com/qwbwj3/winter-deck-skill/feat/red-fold-template/demos/red-fold-11.html) (save and open locally), or duplicate the [editable brief](skills/winter-deck/examples/red-fold-11/brief.json). From the repository root run `node skills/winter-deck/scripts/red-fold.mjs skills/winter-deck/examples/red-fold-11/brief.json --out out/red-demo`. The two public examples use original fictional material. This is a fixed narrative template, not a generic red theme. [Authoring guide (Chinese)](skills/winter-deck/references/red-fold-11.md).
+
+
 [中文说明、安装与用法](README.md)
 
 Version 1.4 adds native, offline storyboard playback with hinged SVG rulers, identity-preserving ticket counts and interruptible scene direction ([guide](skills/winter-deck/references/performance.md)).

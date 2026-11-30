@@ -38,4 +38,10 @@ for(const [mode,items]of [
 }
 run('profiles',['profiles-fixture.json','--out','out/profiles.html']);
 run('profiles-check',['out/profiles.html','--out','out/profiles-check']);
+run('red-fold',['red-fold-11/holdout.json','--out','out/red-fold-other']);
+run('perform-check',['out/red-fold-other/presentation.html','--out','out/red-fold-check']);
+const rb=JSON.parse(readFileSync(path.join(work,'out/red-fold-check/report.json'),'utf8'));
+assert.equal(rb.pages,11);assert.equal(rb.steps,22);assert.equal(rb.cuts.length,10);assert.equal(rb.issues.length,0);
+assert(rb.cuts[0].samples.some(s=>s.same&&s.linked&&s.angles?.length===4),'four connected native leaves from the alternate brief');
+assert(rb.cuts[4].samples.some(s=>s.same&&s.ids?.join(',')==='Q24,Q46'&&!s.numberVisible),'only the two selected records travel before revealing the total');
 }finally{rmSync(work,{force:true,recursive:true});}

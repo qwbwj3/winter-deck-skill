@@ -1,5 +1,5 @@
 {
-  "version": "1.6.0",
+  "version": "1.7.0",
   "builtAt": "2026-11-01T08:26:01.160Z",
   "components": [
     "compare-bars",
@@ -168,5 +168,15 @@
       "orthographic-overlay"
     ],
     "script": "profiles.mjs"
+  },
+  "templates": {
+    "red-fold-11": {
+      "script": "red-fold.mjs",
+      "input": "examples/red-fold-11/brief.json",
+      "pages": 11,
+      "stops": 22,
+      "scope": "fixed-layout",
+      "version": 1
+    }
   }
 }
