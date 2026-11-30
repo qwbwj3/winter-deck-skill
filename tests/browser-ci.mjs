@@ -13,4 +13,9 @@ const result=JSON.parse(readFileSync(path.join(work,'out/cuts/camera.json'),'utf
 assert(result.edges[0].samples.some(s=>s.active&&s.imprint==='编号：未填'),'stamp must survive the 3D handoff without becoming unrelated caption text');
 const tally=result.edges[3];assert.equal(tally.reverse.mode,'tally');
 assert(tally.samples.some(s=>s.active&&s.mode==='tally'&&s.units.map(u=>u.name).join(' / ')==='记录二 / 记录三'),'the two source records must enter the bar');
+run('storyboard',['storyboard-other.json','--out','out/route-board']);
+run('storyboard-proof',['out/route-board','--out','out/route-proofs']);
+const proofs=JSON.parse(readFileSync(path.join(work,'out/route-proofs/proof.json'),'utf8'));
+assert.equal(proofs.count,6,'Expected contact, three keyframes and two planned cuts');
+assert(proofs.images.filter(p=>p.source.startsWith('frames/')).every(p=>p.w===1600&&p.h===900),'proofs preserve the canonical aspect');
 }finally{rmSync(work,{force:true,recursive:true});}

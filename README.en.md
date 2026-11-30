@@ -2,6 +2,8 @@
 
 [中文说明、安装与用法](README.md)
 
+Version 1.3 adds an optional storyboard review stage: authored keyframes, a contact sheet, and adjacent cut strips. Build and review a new subject before changing its playback runtime ([guide](skills/winter-deck/references/storyboard.md), [example](skills/winter-deck/examples/storyboard-other.json)).
+
 Studio 1.2 adds a spatial dispatch table, optional cross-layout identity ports, document face stamps, and count-preserving transitions from real sorted records to a comparison bar. Use the camera audit CLI to inspect every boundary, including intentional cuts.
 
 ## Studio: choose an art direction before building
