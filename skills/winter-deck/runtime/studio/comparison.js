@@ -12,6 +12,8 @@
     make('div','wc-focuslabel','',read);
     const line=make('div','wc-measure',undefined,read);make('span','wc-number','',line);make('span','wc-unit',s.unit||'',line);
     make('p','wc-detail','',read);
+    read.querySelector('.wc-focuslabel').dataset.cameraAnchor='detail';
+    line.dataset.cameraAnchor='measure';
     const plot=make('div','wc-plot',undefined,view);plot.setAttribute('role','list');
     const max=Math.max(...s.items.map(it=>it.value),1e-300);
     // No implied ranking: keep the order and scale that the author supplied.
@@ -25,7 +27,7 @@
   function update(host,s,c){
     const it=s.items[c.step];const q=sel=>host.querySelector(sel);
     q('.wc-focuslabel').textContent=it.label;q('.wc-number').textContent=fmt(it.value);q('.wc-detail').textContent=it.detail||'';
-    host.querySelectorAll('.wc-row').forEach((el,i)=>{el.classList.toggle('wc-selected',i===c.step);if(i===c.step)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current')});
+    host.querySelectorAll('.wc-row').forEach((el,i)=>{el.classList.toggle('wc-selected',i===c.step);if(i===c.step){el.setAttribute('aria-current','step');el.dataset.cameraAnchor='visual';}else{el.removeAttribute('aria-current');delete el.dataset.cameraAnchor;}});
   }
   window.WinterComparison={mount,update};
 })();

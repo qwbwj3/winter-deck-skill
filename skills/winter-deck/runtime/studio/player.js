@@ -30,19 +30,25 @@
   }
   function go(n, reset = false, syncHash = true) {
     if (!Number.isFinite(n)) return;
-    const target=cap(Math.trunc(n),beats.length), old=at, oldIndex=index;
+    const target=cap(Math.trunc(n),beats.length), old=at, oldIndex=index, oldStep=step;
     if (target===at && !reset) return;
     at=target; [index,step]=beats[at];
     const scene=deck.scenes[index];
+    const boundary=(index===oldIndex+1 && oldStep===counts[oldIndex]-1 && step===0) ||
+      (index===oldIndex-1 && oldStep===0 && step===counts[index]-1);
+    const reason=old<0?'initial':reduced.matches?'reduced':reset?'refresh':!syncHash?'seek':oldIndex===index?'inside':
+      Math.abs(oldIndex-index)!==1?'non-adjacent':!boundary?'skipped-stop':'';
+    const transfer=WinterCamera.take(host,oldIndex,index,deck.scenes[oldIndex],scene,reason,oldStep,step);
     const ctx={direction:deck.direction,index,total:counts.length,step,stepCount:counts[index], nextScene:deck.scenes[index+1],
-      asset:ref => Object.hasOwn(assets,ref) ? assets[ref] : '', backward:at<old,reduced:reduced.matches};
+      asset:ref => Object.hasOwn(assets,ref) ? assets[ref] : '', backward:at<old,reduced:reduced.matches,seek:!syncHash};
     host.dataset.scene=String(index+1); host.dataset.step=String(step+1);
-    const art=scene.kind==='comparison' ? window.WinterComparison : window.WinterArt;
+    const art=scene.kind==='dispatch'?window.WinterDispatch:scene.kind==='comparison'?window.WinterComparison:window.WinterArt;
     if (reset || oldIndex!==index) {
-      if (scene.kind==='comparison') window.WinterArt.release(host);
+      if (scene.kind==='comparison'||scene.kind==='dispatch') window.WinterArt.release(host);
       art.mount(host,scene,ctx);
     }
     else art.update(host,scene,ctx);
+    WinterCamera.run(host,transfer);
     byId('cursor').textContent = (index+1)+' / '+counts.length + (counts[index]>1 ? ' · '+(step+1)+'/'+counts[index] : '');
     byId('slide-status').textContent='第 '+(index+1)+' 页，'+scene.title+'，第 '+(step+1)+' 步';
     byId('note-location').textContent=scene.title;
@@ -70,11 +76,18 @@
     const box=byId('item-editor'); box.replaceChildren(); form.elements.namedItem('image').value='';
     byId('image-editor').hidden=!scene.image && scene.kind!=='evidence' && scene.kind!=='hero' && scene.kind!=='closing';
     byId('editor-status').textContent='应用只更改本次放映。要保留修改，请保存 HTML 副本。';
+    if (scene.kind==='dispatch')scene.bins.forEach((b,j)=>{field(box,'bin-name-'+j,'类别 '+(j+1),b);form.elements.namedItem('bin-name-'+j).required=true;});
     if (scene.kind==='comparison') field(box,'unit','数值单位',scene.unit);
     (scene.items||[]).forEach((item,i)=>{
       const group=document.createElement('fieldset'),legend=document.createElement('legend');
       legend.textContent='停点 '+(i+1); group.append(legend); box.append(group);
       field(group,'label-'+i,'名称',item.label); field(group,'detail-'+i,'说明',item.detail,true);
+      if(scene.kind==='dispatch'){
+        const label=document.createElement('label'),select=document.createElement('select');
+        label.textContent='送往类别';select.name='bin-'+i;scene.bins.forEach((b,j)=>select.add(new Option(b,j,false,j===item.bin)));
+        label.append(select);group.append(label);
+      }
+      if(scene.motif==='record'&&['layers','journey'].includes(scene.kind))field(group,'stamp-'+i,'印在记录表面的字段（选填，最多 14 字）',item.stamp);
       if (scene.kind==='layers') field(group,'color-'+i,'图层语义色（留空沿用方向色，或 #RRGGBB）',item.color);
       if (scene.kind==='comparison') {
         field(group,'value-'+i,'数值',item.value);
@@ -106,10 +119,21 @@
     updated.title=value('title');
     if (!updated.title) throw Error('标题不能为空');
     for (const k of ['kicker','body','notes']) optional(updated,k,value(k));
+    if(updated.kind==='dispatch'){
+      updated.bins=updated.bins.map((_,j)=>value('bin-name-'+j));
+      if(updated.bins.some(b=>!b||[...b].length>20)||new Set(updated.bins).size!==updated.bins.length)throw Error('类别名应各不相同，且为 1–20 字');
+    }
     if (updated.kind==='comparison') optional(updated,'unit',value('unit'));
     for (const [i,item] of (updated.items||[]).entries()) {
       item.label=value('label-'+i); if (!item.label) throw Error('停点名称不能为空');
       optional(item,'detail',value('detail-'+i));
+      if(updated.motif==='record'&&['layers','journey'].includes(updated.kind)){
+        const stamp=value('stamp-'+i);if([...stamp].length>14||/[\r\n]/.test(stamp))throw Error('记录表面字段应不超过14字且为单行');
+        optional(item,'stamp',stamp);
+      }
+      if(updated.kind==='dispatch'){
+        const slot=Number(value('bin-'+i));if(!Number.isInteger(slot)||slot<0||slot>=updated.bins.length)throw Error('请指定有效收件位');item.bin=slot;
+      }
       if (updated.kind==='layers') {
         const color=value('color-'+i);
         if (color && !/^#[0-9a-f]{6}$/i.test(color)) throw Error('停点 '+(i+1)+' 的语义色应为 #RRGGBB');
@@ -208,7 +232,7 @@
   function state(){return {direction:deck.direction,index,step,stepCount:counts[index],total:counts.length,at,steps:beats.length};}
   function settle(){
     // Commit target styles first, then finish finite CSS/Web Animations for deterministic checks.
-    host.getBoundingClientRect();
+    WinterCamera.cancel();host.getBoundingClientRect();
     for(const a of host.getAnimations({subtree:true})) {if(Number.isFinite(a.effect?.getComputedTiming().endTime))try{a.finish();}catch{}}
     return Promise.all([...host.querySelectorAll('img')].map(i=>i.decode?.().catch(()=>{})));
   }

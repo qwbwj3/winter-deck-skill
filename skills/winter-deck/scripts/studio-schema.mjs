@@ -4,8 +4,8 @@ import path from 'node:path';
 import { imageDimensions } from './media-validation.mjs';
 
 export const DIRECTIONS = Object.freeze(['object-theatre', 'field-notes', 'signal-room']);
-export const KINDS = Object.freeze(['hero', 'layers', 'journey', 'evidence', 'comparison', 'closing']);
-const numbered = new Set(['layers', 'journey', 'evidence', 'comparison']);
+export const KINDS = Object.freeze(['hero', 'layers', 'journey', 'evidence', 'comparison', 'dispatch', 'closing']);
+const numbered = new Set(['layers', 'journey', 'evidence', 'comparison', 'dispatch']);
 const record = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 export const isStudio = (d) => record(d) && (Object.hasOwn(d, 'scenes') || Object.hasOwn(d, 'direction'));
 const mimes = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' };
@@ -42,7 +42,23 @@ export function validateStudio(deck, { root = process.cwd() } = {}) {
     const p='scenes['+i+']';
     if (!record(s)) { fail(p,'场景应为对象'); continue; }
     if (!KINDS.includes(s.kind)) fail(p+'.kind','应为 '+KINDS.join(' / '));
-    if (s.motif !== undefined && !['lens','module','folio'].includes(s.motif)) fail(p+'.motif','应为 lens / module / folio');
+    if (s.motif !== undefined && !['lens','module','folio','record'].includes(s.motif)) fail(p+'.motif','应为 lens / module / folio / record');
+    if (s.continuity!==undefined) {
+      const port=(c,loc,entry)=>{
+        if (!record(c)){fail(loc,'镜头接力应为 {id,label,anchor}');return;}
+        if (Object.keys(c).some(k=>!['id','label','anchor',...(entry?['exit']:[])].includes(k))) fail(loc,'存在不支持的镜头字段');
+        if (typeof c.id!=='string'|| !/^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(c.id)) fail(loc+'.id','1–64 位英文字母、数字、下划线或短横线，以字母或数字开头');
+        if (typeof c.label!=='string'||!c.label.trim()||[...c.label].length>32||/[\r\n]/.test(c.label)) fail(loc+'.label','请输入 1–32 字的单行主物体名');
+        if (!['visual','detail','measure'].includes(c.anchor) || (c.anchor==='measure' && !['dispatch','comparison'].includes(s.kind)))
+          fail(loc+'.anchor','选 visual / detail；measure 仅用于 comparison 或 dispatch 的类别计数');
+        if(entry && c.exit!==undefined)port(c.exit,loc+'.exit',false);
+      };
+      port(s.continuity,p+'.continuity',true);
+    }
+    if (s.kind==='dispatch') {
+      if (!Array.isArray(s.bins)||s.bins.length<2||s.bins.length>4||s.bins.some(b=>typeof b!=='string'||!b.trim()||[...b].length>20)||new Set(s.bins.map(b=>typeof b==='string'?b.trim():b)).size!==s.bins.length)
+        fail(p+'.bins','需要 2–4 个不同的非空类别名，各 ≤20 字');
+    } else if(s.bins!==undefined) fail(p+'.bins','bins 仅用于 dispatch');
     string(s.title,p+'.title',34,true); string(s.kicker,p+'.kicker',36);
     if (s.kind==='comparison') string(s.unit,p+'.unit',10);
     else if (s.unit!==undefined) fail(p+'.unit','单位仅用于 comparison');
@@ -66,6 +82,10 @@ export function validateStudio(deck, { root = process.cwd() } = {}) {
       const q=p+'.items['+j+']';
       if (!record(v)) { fail(q,'应为条目对象'); return; }
       string(v.label,q+'.label',20,true); string(v.detail,q+'.detail',84);
+      if(v.stamp!==undefined && (!['layers','journey'].includes(s.kind)||s.motif!=='record'||typeof v.stamp!=='string'||!v.stamp.trim()||[...v.stamp].length>14||/[\r\n]/.test(v.stamp)))
+        fail(q+'.stamp','仅 record 的 layers / journey 可在立体表面印 1–14 字的单行字段');
+      if (s.kind==='dispatch' && (!Number.isInteger(v.bin)||v.bin<0||v.bin>=(s.bins?.length||0))) fail(q+'.bin','必须是实际类别的零起始整数索引');
+      if (s.kind!=='dispatch' && v.bin!==undefined) fail(q+'.bin','bin 仅用于 dispatch');
       if (v.color!==undefined && (s.kind!=='layers' || typeof v.color!=='string' || !/^#[0-9a-f]{6}$/i.test(v.color)))
         fail(q+'.color','仅 layers 可用语义色；格式为 #RRGGBB');
       if (s.kind==='comparison' && !(Number.isFinite(v.value) && v.value>=0)) fail(q+'.value','必须为非负有限数字（含 0），不接受字符串');
