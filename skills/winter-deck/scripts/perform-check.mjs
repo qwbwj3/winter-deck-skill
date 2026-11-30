@@ -42,6 +42,10 @@ try{
  base=0;
  for(let i=0;i<d.cuts.length;i++){
   const pg=d.pages[i],end=base+pg.steps.length-1,c=d.cuts[i];await go(end);await ev(pre+'('+i+')');await pic('cut-'+(i+1)+'-source');
+  if(c.type==='count'&&c.sourceResultKeys?.length){
+   const keys=JSON.stringify(c.sourceResultKeys),id=JSON.stringify(pg.id);
+   check(await ev(`(()=>{const g=document.querySelector('[data-page="'+${id}+'"]');return ${keys}.every(k=>getComputedStyle(g.querySelector('[data-object="'+CSS.escape(k)+'"]')).visibility==='hidden')})()`),'source subtotal withheld before count at '+(i+1));
+  }
   const start=Date.now();await key('ArrowRight');const dur=c.durationMs||1000;
   const marks=c.type==='cut'?[]:[.18,.48,.77,.90];const wall=[];
   for(const fraction of marks){await pause(Math.max(0,start+dur*fraction-Date.now()));const s=await ev('WinterPerformance.state()');wall.push({fraction,actual:s.progress});await pic('cut-'+(i+1)+'-'+Math.round(fraction*100));}

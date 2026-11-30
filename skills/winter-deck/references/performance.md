@@ -33,7 +33,7 @@ node "<SKILL>/scripts/perform-check.mjs" out/放映.html --out out/实播复核 
 | cut | 换任务、发练习时不带走上一页的结论，直接落到新场景。 |
 | carry | source、target 指向相邻页中的实际对象。style 选 match / inspect / insert / write。在已设计过的中间姿态上可额外给 via:{source,target}：两个名字必须属于该道 board.cuts[i].mid。中段以原生 SVG 渲染，移动的是有身份的文字/证据/字段；入场或写入前先显示哪条证据可用 proof 绑定。 |
 | unfold | 真实相邻折节绕铰点展开，把长度沿终点对齐。源页 layout:`{type:"accordion",object:"ruler",units:5,labels:["1","2","3","4","5"],unit:"小时",box:[145,394,1270,389]}`，在画布中给原生 g 对象 ruler；目标用 line/rect 等给出待辨认的字段位置。cut 指 source/target，并可给 answer、spanLabel、unknownLabel、durationMs。不要保留已被替换的道具海报做假运动。 |
-| count | 两页用 `ticket-bank`：源 mode:pile，目标 mode:units。每张卡声明真实 id、category、key、title、w、h，其 g 放在实际位置。cut 提供 records、units、category、resultKey 及要延后揭开的 resultKeys。满足同一组记录才把原票搬进去，保留 ID 和文字，逐张展平到各自单位。最后一张落定后再见总数；标题、脚注不能提前泄底。1–6 张目标实体；负值、预算比例或多义口径不是“数纸条”。 |
+| count | 两页用 `ticket-bank`：源 mode:pile，目标 mode:units。每张卡声明真实 id、category、key、title、w、h，其 g 放在实际位置。cut 提供 records、units、category、resultKey 及要延后揭开的 resultKeys。满足同一组记录才把原票搬进去，保留 ID 和文字，逐张展平到各自单位。最后一张落定后再见总数。也要检查上一页：若批准的静帧已在底栏印出分项小计，给 cut 配 sourceResultKeys，所有来源停点及倒放都先隐藏这些小计，只留下分类名；收票后再读数。目标标题、脚注也不能提前泄底。1–6 张目标实体；负值、预算比例或多义口径不是“数纸条”。 |
 
 ## 什么叫做完
 先看真实演示的稳定画面是否仍像批准的图，再从每页最后一个停点翻下一页。跨度镜头要看到铰点连续、尺端去向和不能推出的信息；计数镜头要在中间仍能念出每张票是什么，且能说出为什么是一、二或三。最快和最慢的按键都要试：动画中倒带、连按、减少动态、深链，不得挂着旧票或残余覆盖层。CLI 检查的是原件身份、几何和操作，不能替代肉眼审阅。交付单文件、制作源、学员材料及复核边界；未经确认不要覆盖旧课或替用户发布。

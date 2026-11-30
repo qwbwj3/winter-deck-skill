@@ -35,3 +35,14 @@ test('a designed intermediate consists of verified native objects, never caller-
  show.cuts[1].via.target='missing';assert.throws(()=>preparePerformance(board,show,root,{}));
  show.cuts[1].via.target='mid-text';show.cuts[1].viaArt='user-provided markup';assert.throws(()=>preparePerformance(board,show,root,{}));
 });
+
+test('a source legend cannot announce the result before the actual tickets move',()=>{
+ const {board,show}=fromBrief(brief);const page=board.pages[2],c=show.cuts[2];
+ page.frame.nodes.push({tag:'text',key:'early-tally',attrs:{x:100,y:820},text:'×3'});
+ show.pages[2].steps=[{label:'先分组',show:['early-tally']},{label:'请判断'}];
+ c.sourceResultKeys=['early-tally'];const prepared=preparePerformance(board,show,root,{});
+ assert(prepared.pages[2].steps.every(s=>s.hide.includes('early-tally')&&!s.show.includes('early-tally')));
+ assert.deepEqual(show.pages[2].steps[0].show,['early-tally'],'do not mutate original source');
+ c.sourceResultKeys=['card-Q02'];assert.throws(()=>preparePerformance(board,show,root,{}));
+ c.sourceResultKeys=['missing'];assert.throws(()=>preparePerformance(board,show,root,{}));
+});

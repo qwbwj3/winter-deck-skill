@@ -132,6 +132,12 @@ export function preparePerformance(input,show,base,bank={}){
     ref(b2,c.resultKey,'resultKey');const fixedNum=nativeTextInfo(compiled.pages[i+1].frame.inner,b2.layouts,b2.fixedTextKeys).ink.get(c.resultKey)?.trim();
     must(typeof fixedNum==='string'&&/^\d+$/.test(fixedNum)&&Number(fixedNum)===pick.length,loc+' 画面上的实际总数须与被计数的票据完全一致');
     if(c.resultKeys!==undefined){must(Array.isArray(c.resultKeys),loc+' resultKeys 需为数组');for(const k of c.resultKeys)ref(b2,k,'resultKeys');}
+    // A previously approved still may already print the answer in a small source legend.
+    // Keep the source structure, but withhold those marked subtotals at every stop and on reverse.
+    if(c.sourceResultKeys!==undefined){
+     const ks=c.sourceResultKeys;must(Array.isArray(ks)&&new Set(ks).size===ks.length,loc+' sourceResultKeys 需要不重复的源页对象名');for(const k of ks){ref(a,k,'sourceResultKeys');must(!c.records.some(r=>r.key===k),loc+' 不能把原始票据作为小计隐藏');}
+     a.steps=a.steps.map(s=>({...s,show:(s.show||[]).filter(k=>!ks.includes(k)),hide:[...new Set([...(s.hide||[]),...ks])]}));
+    }
    }
    return c.via?{...c,viaArt:scopeSVG(compiled.cuts[i].mid.inner,"mid"+i)}:c;
  });
