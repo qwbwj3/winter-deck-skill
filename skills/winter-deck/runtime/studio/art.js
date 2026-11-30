@@ -343,5 +343,6 @@
     if(it){s.idx.textContent=id(i);s.lab.textContent=it.label;s.body.textContent=it.detail||'';s.body.hidden=!it.detail;}
     s.ds.step(i);
   }
-  window.WinterArt={mount,update};
+  function release(host){const last=state.get(host);last?.dispose();state.delete(host);}
+  window.WinterArt={mount,update,release};
 })();

@@ -2,8 +2,12 @@
 
 [中文说明、安装与用法](README.md)
 
+## Studio: choose an art direction before building
+
+Object Theatre, Field Notes and Signal Room have separate compositions and scene motion. The same offline file can combine non-numeric spatial layers, a guided journey, source-image focus stops and numeric comparisons. Studio is SVG/DOM-based and does not require WebGL 2. Classic inputs and charts are unchanged. See [Studio schema & sample](skills/winter-deck/references/studio.md).
+
 > [!IMPORTANT]
-> **Playback Compatibility (WebGL 2 Required):** 3D slides render live via **WebGL 2** in Chrome or Edge with hardware/graphics acceleration enabled. Older PCs (legacy GPUs/drivers), browsers with hardware acceleration disabled, or GPU-restricted VDI/remote desktops may fail to launch and will **not** automatically fall back to a static 2D deck. Always test your exported HTML on the actual presentation machine beforehand (`chrome://gpu` → `WebGL2: Hardware accelerated`), and press **Q** to lower 3D quality if playback feels sluggish.
+> **Classic Playback Compatibility (WebGL 2 Required):** 3D slides render live via **WebGL 2** in Chrome or Edge with hardware/graphics acceleration enabled. Older PCs (legacy GPUs/drivers), browsers with hardware acceleration disabled, or GPU-restricted VDI/remote desktops may fail to launch and will **not** automatically fall back to a static 2D deck. Always test your exported HTML on the actual presentation machine beforehand (`chrome://gpu` → `WebGL2: Hardware accelerated`), and press **Q** to lower 3D quality if playback feels sluggish.
 
 ## 4 styles, each in dark and light
 

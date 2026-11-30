@@ -34,11 +34,14 @@
     if (target===at && !reset) return;
     at=target; [index,step]=beats[at];
     const scene=deck.scenes[index];
-    const ctx={direction:deck.direction,index,total:counts.length,step,stepCount:counts[index],
+    const ctx={direction:deck.direction,index,total:counts.length,step,stepCount:counts[index], nextScene:deck.scenes[index+1],
       asset:ref => Object.hasOwn(assets,ref) ? assets[ref] : '', backward:at<old,reduced:reduced.matches};
     host.dataset.scene=String(index+1); host.dataset.step=String(step+1);
     const art=scene.kind==='comparison' ? window.WinterComparison : window.WinterArt;
-    if (reset || oldIndex!==index) art.mount(host,scene,ctx);
+    if (reset || oldIndex!==index) {
+      if (scene.kind==='comparison') window.WinterArt.release(host);
+      art.mount(host,scene,ctx);
+    }
     else art.update(host,scene,ctx);
     byId('cursor').textContent = (index+1)+' / '+counts.length + (counts[index]>1 ? ' · '+(step+1)+'/'+counts[index] : '');
     byId('slide-status').textContent='第 '+(index+1)+' 页，'+scene.title+'，第 '+(step+1)+' 步';

@@ -2,7 +2,7 @@
    left-hand plate with a facing page; the signal room reads like a measured drawing. */
 .wa{
  --paper:#17171d;--ink:#f8f6f0;--muted:#b9b8bf;--rule:#4e4c53;--accent:#edbd83;
- --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+ --sans:-apple-system,BlinkMacSystemFont,"PingFang SC",PHT,"Microsoft YaHei","Noto Sans CJK SC",sans-serif;
  --serif:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",Georgia,serif;
  --mono:"SFMono-Regular",Menlo,Consolas,monospace;
  --ease:cubic-bezier(.2,.75,.22,1);

@@ -2,6 +2,15 @@
 
 把材料交给你的 AI Agent，得到一份**在浏览器里实时播放动画、打开就能直接改**的演示文件。
 
+## Studio：先选方向，再生成演示
+物体剧场、编辑图录、信号室分别设计了构图、物体和动效。同一份素材能做成三个独立的离线 HTML，用真实样章选定一个；播放时不需要按 T。没有经营数据也能讲产品结构、流程和原图细节；需要比较数值时，可在同一稿加入可编辑的比较场景。
+
+![同内容的三种固定美术方向](skills/winter-deck/assets/studio-directions.jpg)
+
+[上手与字段](skills/winter-deck/references/studio.md) · [套印演示源稿](skills/winter-deck/examples/studio-register.json) · [另一份工单演练](skills/winter-deck/examples/studio-handoff.json) · [对标与评审](docs/visual/references.md)
+
+**Classic 继续可用。** 下面的老演示、31 个页型、8 个预设及 WebGL 兼容说明指 Classic。Studio 使用浏览器的 HTML、SVG 和 CSS，不要求 WebGL 2。输入格式不同，不会悄悄转换或降级。
+
 ![winter-deck 实际播放效果](media/demo.gif)
 
 *上图是浏览器里实时播放的录屏，不是视频剪辑：每按一下方向键，柱子、仪表环、流向、曲线跟着动起来。*
@@ -37,7 +46,7 @@
 
 ![更多截图](media/hero.png)
 
-## 4 套风格，每套深色和浅色两版
+## Classic：4 套风格，每套深色和浅色两版
 
 | 风格 | 构图 | 适合 |
 |---|---|---|
@@ -95,7 +104,7 @@ node install.mjs
 
 把材料（文档、数据、截图）一起给它。它会先列一张页面清单给你确认（每页要讲的一句结论、用哪种页型），确认后做出 `out/<名字>.html`。
 
-放映时：
+Classic 放映时（Studio 按键见[上手说明](skills/winter-deck/references/studio.md)）：
 
 | 按键 | 作用 |
 |---|---|
@@ -110,7 +119,7 @@ node install.mjs
 
 ## 常见问题
 
-**为什么在有些老电脑或会议室电脑上渲染不出来 / 打不开？** 3D 演示依赖浏览器 **WebGL 2** 与图形加速（硬件加速），不要求独立显卡，但老旧集显/过旧显卡驱动、关闭了硬件加速的浏览器，以及部分公司的远程桌面 / 云桌面（VDI）可能不支持 WebGL 2。缺少 WebGL 2 时会直接提示无法启动，**不会自动退化成普通 2D PPT**。可在 Chrome 地址栏输入 `chrome://gpu`（Edge 为 `edge://gpu`）检查 `WebGL2` 是否为 `Hardware accelerated`；若未开启，到浏览器「设置 → 系统」打开「使用图形加速 / 硬件加速」并重启浏览器。正式汇报前请务必用目标放映机提前试放一页 3D 图表并连续翻页。
+**为什么 Classic 在有些老电脑或会议室电脑上渲染不出来 / 打不开？** 3D 演示依赖浏览器 **WebGL 2** 与图形加速（硬件加速），不要求独立显卡，但老旧集显/过旧显卡驱动、关闭了硬件加速的浏览器，以及部分公司的远程桌面 / 云桌面（VDI）可能不支持 WebGL 2。缺少 WebGL 2 时会直接提示无法启动，**不会自动退化成普通 2D PPT**。可在 Chrome 地址栏输入 `chrome://gpu`（Edge 为 `edge://gpu`）检查 `WebGL2` 是否为 `Hardware accelerated`；若未开启，到浏览器「设置 → 系统」打开「使用图形加速 / 硬件加速」并重启浏览器。正式汇报前请务必用目标放映机提前试放一页 3D 图表并连续翻页。
 
 **电脑能打开但比较旧，会不会卡？** 打开后会先测一下帧率，跑不动会自动降低 3D 画质，文字始终保持清晰。也可以按 **Q** 手动切档。
 
