@@ -1,5 +1,5 @@
 {
-  "version": "1.4.0",
+  "version": "1.5.0",
   "builtAt": "2026-11-01T08:26:01.160Z",
   "components": [
     "compare-bars",
@@ -135,5 +135,26 @@
       "unfold",
       "count"
     ]
+  },
+  "objects": {
+    "version": 1,
+    "models": [
+      "cardset",
+      "document"
+    ],
+    "modes": [
+      "cardset",
+      "document",
+      "combined"
+    ],
+    "steps": [
+      "overview",
+      "extract",
+      "original",
+      "focus",
+      "restore-original",
+      "return-to-slot"
+    ],
+    "pair": "objects-pair.mjs"
   }
 }

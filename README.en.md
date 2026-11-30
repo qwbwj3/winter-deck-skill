@@ -8,6 +8,9 @@ Version 1.3 adds an optional storyboard review stage: authored keyframes, a cont
 
 Studio 1.2 adds a spatial dispatch table, optional cross-layout identity ports, document face stamps, and count-preserving transitions from real sorted records to a comparison bar. Use the camera audit CLI to inspect every boundary, including intentional cuts.
 
+## 1.5 — reusable card sets and registered originals
+A record can leave and return to its numbered slot. Its original is marked before zooming, and its fit restored before the card returns. Use either object alone or compare two compiled briefs in one offline player. No new visual direction. [Authoring and verification](skills/winter-deck/references/objects.md)
+
 ## Studio: choose an art direction before building
 
 Object Theatre, Field Notes and Signal Room have separate compositions and scene motion. The same offline file can combine non-numeric spatial layers, a guided journey, source-image focus stops and numeric comparisons. Studio is SVG/DOM-based and does not require WebGL 2. Classic inputs and charts are unchanged. See [Studio schema & sample](skills/winter-deck/references/studio.md).

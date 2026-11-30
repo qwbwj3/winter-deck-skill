@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Winter Deck · 放映</title><style>@@CSS@@</style></head>
+<body>
+<header id="mobile-head"><div class="meta" id="mobile-context"></div><h1 id="mobile-title"></h1></header>
+<main id="theatre">
+<svg id="frame" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" role="group" aria-label="放映画面">
+<rect width="1600" height="900" fill="#f4f0e6"></rect>
+<svg x="0" y="0" width="1600" height="900" viewBox="0 0 1600 900" id="object-art" role="group" aria-label="可操作的原件"></svg>
+<g id="paper-head" aria-hidden="true">
+<line x1="64" y1="61" x2="1536" y2="61" class="rule"/>
+<text x="65" y="44" id="screen-context" class="screen-meta"></text>
+<text x="1535" y="44" id="screen-index" text-anchor="end" class="screen-index"></text>
+<text x="62" y="126" id="screen-title" class="screen-title"></text>
+</g><g id="paper-caption" aria-hidden="true">
+<line x1="64" x2="1536" y1="792" y2="792" class="rule"/>
+<text x="65" y="826" id="cap-label" class="screen-meta"></text>
+<text x="65" y="869" id="cap-text" class="screen-caption"></text>
+</g></svg></main>
+<section id="mobile-caption"><div id="mobile-stage" class="meta"></div><p id="mobile-note"></p></section>
+<nav id="controls" aria-label="放映控制">
+<label id="pick-label"><span>卡片</span> <select id="pick" aria-label="选择一张卡；总览或归位后可选"></select></label>
+<span id="source-wrap"><a id="source" target="_blank" rel="noopener noreferrer" title="在新标签打开原件出处">查看出处 ↗</a> <a id="license" target="_blank" rel="noopener noreferrer" hidden>许可 ↗</a></span>
+<span class="spacer"></span>
+<button id="full" type="button" title="全屏（F）">全屏</button>
+<button type="button" id="prev" aria-label="上一步" title="上一步（←）">←</button>
+<output id="cursor" aria-live="polite"></output>
+<button type="button" id="next" aria-label="下一步" title="下一步（→）">→</button>
+</nav>
+<script id="objects-data" type="application/json">@@DATA@@</script><script id="objects-code">@@JS@@</script></body></html>

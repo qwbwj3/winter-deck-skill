@@ -1,0 +1,10 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>双样章 · 抽出、定位、归位</title><style>@@CSS@@</style></head><body>
+<header><b>WINTER DECK</b><span>原件放映　/　双样章</span><button id="full" type="button">全屏</button></header>
+<main>
+<div class="intro"><div><h1>抽出、定位、归位。</h1><p>两边使用同一套组件。按 <kbd>→</kbd> 同步推进，运动中按 <kbd>←</kbd> 可以倒回。</p></div><button id="play" class="main" disabled>▶ 连播一轮</button></div>
+<div id="panes"><section><div class="casehead"><div><small>A</small><b id="lt">左侧样章</b></div><div class="caselinks"><a data-solo="0" target="_blank" rel="noopener">单独放映 ↗</a><button data-zoom="0">放大</button></div></div><iframe title="左侧实际放映" allow="fullscreen"></iframe><div class="local"><select aria-label="左侧资料卡"></select><a data-license="0" hidden target="_blank" rel="noopener">许可</a><a data-src="0" target="_blank" rel="noopener">原件出处</a><button data-card-next="0">单放下一步 →</button></div></section>
+<section><div class="casehead"><div><small>B</small><b id="rt">右侧样章</b></div><div class="caselinks"><a data-solo="1" target="_blank" rel="noopener">单独放映 ↗</a><button data-zoom="1">放大</button></div></div><iframe title="右侧实际放映" allow="fullscreen"></iframe><div class="local"><select aria-label="右侧资料卡"></select><a data-license="1" hidden target="_blank" rel="noopener">许可</a><a data-src="1" target="_blank" rel="noopener">原件出处</a><button data-card-next="1">单放下一步 →</button></div></section></div>
+<div class="transport"><button id="prev" disabled aria-label="同步上一步">←</button><strong id="status" aria-live="polite">准备原件…</strong><button id="next" disabled aria-label="同步下一步">下一步 →</button></div>
+<nav id="stops" aria-label="同步跳到动作"></nav>
+<p class="foot" id="help">在总览或归位处可以换卡。两边停点不同，可点下方任一动作重新对齐。</p>
+</main><script type="application/json" id="pair-data">@@DATA@@</script><script>@@JS@@</script></body></html>

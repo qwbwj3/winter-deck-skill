@@ -2,6 +2,10 @@
 
 把材料交给你的 AI Agent，得到一份**在浏览器里实时播放动画、打开就能直接改**的演示文件。
 
+## 1.5：内容卡组与原件展示框
+
+一张卡可从原槽抽出，原图先标位置再推近，退回全貌后同一张卡归位。两种组件可分别调用，也可组成六个放映停点；用同一程序可把两份不同简报编成一个离线并排播放器。本次沿用纸本图录，没有新增风格。[字段、放映和复核命令](skills/winter-deck/references/objects.md) · [仓库内原创校验简报](skills/winter-deck/examples/objects-check.json)
+
 ## 1.4：把分镜里的物体带进放映
 
 已选分镜可以编译成真正的离线 HTML 放映稿。文字与图形是原生 SVG；可折尺的每节绕共享铰点展开，分拣台中的原票带着身份成为计数单位，答案等实体落定才显示。键盘与触控可翻、退、跳页，N 读讲稿，H 取材料，E 改普通文字。四种布局从另一题的短数据就能生成。[用法](skills/winter-deck/references/performance.md) · [五小时、三件复检示例](skills/winter-deck/examples/live-quality-brief.json)

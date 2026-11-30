@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "title": "套准校验：从全貌找到细节",
+  "context": "原创校验图 · 测试数据",
+  "question": "请从卡组中抽出一项，在同一份校验图上找到它，再退回原位。",
+  "defaultCard": "corners",
+  "cards": [
+    {
+      "id": "lines",
+      "title": "网纹",
+      "kicker": "图版",
+      "summary": "观察两种颜色的线怎样交叉。",
+      "image": {
+        "file": "assets/img/studio-register-proof.png",
+        "alt": "项目原创的同一张两色校验图，用于回归测试。"
+      },
+      "focus": {
+        "rect": [
+          0.39,
+          0.34,
+          0.19,
+          0.3
+        ],
+        "label": "两种线的交点",
+        "note": "看近时两层线都应留在原位。"
+      },
+      "source": {
+        "label": "Winter Deck 原创校验图",
+        "url": "https://github.com/qwbwj3/winter-deck-skill/blob/f5891be053f9b1c504d37a604f9aa96814259f57/skills/winter-deck/examples/assets/img/studio-register-proof.png"
+      }
+    },
+    {
+      "id": "corners",
+      "title": "套准标",
+      "kicker": "校验",
+      "summary": "看右下角的两色标靶。",
+      "image": {
+        "file": "assets/img/studio-register-proof.png",
+        "alt": "项目原创的同一张两色校验图，用于回归测试。"
+      },
+      "focus": {
+        "rect": [
+          0.82,
+          0.64,
+          0.12,
+          0.16
+        ],
+        "label": "右下标靶",
+        "note": "图中右下角的红线和蓝线并排显示。"
+      },
+      "source": {
+        "label": "Winter Deck 原创校验图",
+        "url": "https://github.com/qwbwj3/winter-deck-skill/blob/f5891be053f9b1c504d37a604f9aa96814259f57/skills/winter-deck/examples/assets/img/studio-register-proof.png"
+      }
+    },
+    {
+      "id": "swatches",
+      "title": "色样",
+      "kicker": "印色",
+      "summary": "看图页底部的三块色样。",
+      "image": {
+        "file": "assets/img/studio-register-proof.png",
+        "alt": "项目原创的同一张两色校验图，用于回归测试。"
+      },
+      "focus": {
+        "rect": [
+          0.82,
+          0.855,
+          0.13,
+          0.07
+        ],
+        "label": "三个色块",
+        "note": "看完颜色后，回到整张印样。"
+      },
+      "source": {
+        "label": "Winter Deck 原创校验图",
+        "url": "https://github.com/qwbwj3/winter-deck-skill/blob/f5891be053f9b1c504d37a604f9aa96814259f57/skills/winter-deck/examples/assets/img/studio-register-proof.png"
+      }
+    }
+  ]
+}
