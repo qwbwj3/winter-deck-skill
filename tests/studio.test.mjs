@@ -1,0 +1,55 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync,rmSync,readFileSync,writeFileSync,cpSync,mkdirSync,existsSync} from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import {fileURLToPath} from 'node:url';
+import {spawnSync} from 'node:child_process';
+import {validateDeck} from '../skills/winter-deck/scripts/validate.mjs';
+import {readEmbeddedJson} from '../skills/winter-deck/scripts/extract.mjs';
+const repo=fileURLToPath(new URL('..',import.meta.url)),skill=path.join(repo,'skills/winter-deck');
+const examples=path.join(skill,'examples');
+const read=f=>JSON.parse(readFileSync(f,'utf8'));
+const dir=['object-theatre','field-notes','signal-room'];
+const reg=read(path.join(examples,'studio-register.json')), hand=read(path.join(examples,'studio-handoff.json'));
+const bad=d=>validateDeck(d).filter(f=>f.severity==='失败');
+const minimal=(scene)=>({direction:'field-notes',title:'审阅',scenes:[scene]});
+test('Studio distinct data: empty/zero, nonfinite, item cap, identity, asset boundary',()=>{
+  assert.equal(bad(hand).length,0);
+  for(const value of [-1,NaN,Infinity,'1'])assert.ok(bad(minimal({kind:'comparison',title:'数量',items:[{label:'甲',value},{label:'乙',value:0}]})).length);
+  assert.ok(bad({...hand,preset:'keynote-dark'}).length);
+  assert.ok(bad({...hand,direction:'blue'}).length);
+  assert.ok(bad(minimal({kind:'journey',title:'流程',items:[]})).length);
+  assert.ok(bad(minimal({kind:'layers',title:'分层',items:Array(7).fill({label:'件'})})).length);
+  for(const image of ['https://example.com/a.png','../private.png'])assert.ok(bad(minimal({kind:'evidence',title:'原图',image,items:[{label:'区域',focus:[0,0,1,1]}]})).length);
+});
+test('fresh installation: build, override, exact extract, protect human changes', t=>{
+  const temp=mkdtempSync(path.join(os.tmpdir(),'winter-studio-'));t.after(()=>rmSync(temp,{recursive:true,force:true}));
+  const work=path.join(temp,'全新工作区');cpSync(examples,work,{recursive:true});
+  const cmd=(script,args,cwd=work)=>spawnSync(process.execPath,[script,...args],{cwd,encoding:'utf8',timeout:90000});
+  const ok=r=>assert.equal(r.status,0,(r.error?.message||'')+r.stdout+r.stderr);
+  ok(cmd(path.join(repo,'install.mjs'),['--dir',path.join(temp,'installed')]));
+  const scripts=path.join(temp,'installed','winter-deck','scripts');
+  const run=(s,args,cwd)=>cmd(path.join(scripts,s+'.mjs'),args,cwd);
+  for(const id of dir){
+    ok(run('build',['studio-register.json','--direction',id]));
+    const f=path.join(work,'out','studio-register__'+id+'.html');
+    const html=readFileSync(f,'utf8'), data=readEmbeddedJson(html,'slide-data');
+    assert.deepEqual(data,{...reg,direction:id});assert.ok(readEmbeddedJson(html,'deck-assets')[reg.scenes[3].image]);
+    assert.doesNotMatch(html,/<script\b[^>]+\bsrc\s*=|<link\b[^>]+\brel=["']stylesheet["']/i);
+    const recovery=path.join(temp,id);mkdirSync(recovery);
+    ok(run('extract',[f,'--out','restored.json'],recovery));
+    assert.deepEqual(read(path.join(recovery,'restored.json')),data);
+    assert.deepEqual(readFileSync(path.join(recovery,reg.scenes[3].image)),readFileSync(path.join(work,reg.scenes[3].image)));
+    const amended={...data,title:'放映现场编辑过'};
+    const changed=html.replace(/(<script\b[^>]*\bid=["']slide-data["'][^>]*>)[\s\S]*?(<\/script>)/i,(_,a,b)=>a+JSON.stringify(amended)+b);
+    writeFileSync(f,changed);assert.notEqual(run('build',['studio-register.json','--direction',id]).status,0);
+    assert.equal(readFileSync(f,'utf8'),changed);
+  }
+  const badRef=structuredClone(reg);badRef.scenes[3].items[0].focus=[.98,.1,.2,.3];
+  writeFileSync(path.join(work,'bad.json'),JSON.stringify(badRef));
+  assert.notEqual(run('build',['bad.json']).status,0);assert.equal(existsSync(path.join(work,'out/bad.html')),false);
+  ok(run('build',['studio-handoff.json']));
+  assert.notEqual(run('build',['studio-handoff.json','--preset','keynote-dark']).status,0);
+  assert.notEqual(run('build',['paper-sample.json','--direction','field-notes']).status,0);
+});

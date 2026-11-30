@@ -249,7 +249,7 @@
     const paths=[];for(let i=0;i<=100;i++){paths.push(P(-.5+count*i/100,count));}
     if(flat){
       for(let k=0;k<22;k++){const p=[];for(let b=0;b<=80;b++){const t=b/80;p.push([42+t*637,55+16*k+13*Math.sin(6*t+.32*k)+27*Math.sin(4*t-.22*k)]);}path(p,'#d8cbb5',.9,g);}
-      path(paths,'#9c8b72',1.8,g,'4 6'); 
+      path(paths,'#9c8b72',1.8,g,'4 6');
     }else{
       for(let k=-3;k<=3;k++)path(paths.map(p=>[p[0]+k*5,p[1]+k*3]),k===0?pal.accent:pal.edge,k===0?1.5:.6,g);
     }
@@ -267,7 +267,7 @@
       }
       const lineN=line([0,flat?-22:-74],[0,flat?-38:-88],pal.edge,1,anchor);
       const num=label(anchor,-10,flat?-46:-96,id(i),pal.ink,14);
-      nodes[i]={n,num,lineN}; 
+      nodes[i]={n,num,lineN};
     }
     const walker=svg('g',{class:'wa-walker'},g);
     svg('circle',{r:flat?27:32,fill:'none',stroke:pal.accent,'stroke-width':2,'stroke-dasharray':flat?'3 3':'34 6 4 7'},walker);
@@ -283,7 +283,7 @@
     const wrap=el('div','wa-proof'),crop=el('div','wa-proof-crop'),plane=el('div','wa-proof-plane'),badge=el('div','wa-proof-focus');
     const image=el('img','wa-proof-source');image.alt=scene.title;image.decoding='async';const source=scene.image&&ctx.asset(scene.image);
     if(source){image.src=source;plane.append(image);}
-    else{plane.append(el('div','wa-placeholder','示意图位 · 尚无原始截图'));} 
+    else{plane.append(el('div','wa-placeholder','示意图位 · 尚无原始截图'));}
     const dot=el('span','wa-focus-num');badge.append(dot);plane.append(badge);crop.append(plane);wrap.append(crop);v.append(wrap);
     const layout=()=>{if(!wrap.isConnected)return; const ratio=(image.naturalWidth/image.naturalHeight)||1.6;
       const width=Math.min(crop.clientWidth,crop.clientHeight*ratio);plane.style.width=width+'px';plane.style.height=width/ratio+'px';};

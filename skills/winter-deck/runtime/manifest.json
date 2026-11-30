@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "builtAt": "2026-11-01T08:26:01.160Z",
   "components": [
     "compare-bars",
@@ -93,5 +93,20 @@
       "familyName": "等轴测图",
       "scheme": "light"
     }
-  ]
+  ],
+  "studio": {
+    "directions": [
+      "object-theatre",
+      "field-notes",
+      "signal-room"
+    ],
+    "scenes": [
+      "hero",
+      "layers",
+      "journey",
+      "evidence",
+      "comparison",
+      "closing"
+    ]
+  }
 }
