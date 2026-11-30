@@ -1,6 +1,6 @@
 {
   "name": "winter-deck",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "可编辑的离线 HTML 演示：先选独立美术方向，制作空间拆解、路径、证据和数据场景；兼容经典 31 页型。",
   "bin": {
     "winter-deck": "install.mjs"
@@ -11,7 +11,7 @@
     "node": ">=18"
   },
   "scripts": {
-    "test": "node --test tests/studio.test.mjs tests/camera.test.mjs tests/storyboard.test.mjs tests/director-handoff.test.mjs tests/performance.test.mjs tests/objects.test.mjs",
+    "test": "node --test tests/studio.test.mjs tests/camera.test.mjs tests/storyboard.test.mjs tests/director-handoff.test.mjs tests/performance.test.mjs tests/objects.test.mjs tests/profiles.test.mjs",
     "test:browser": "node tests/browser-ci.mjs"
   }
 }

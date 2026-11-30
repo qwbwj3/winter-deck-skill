@@ -1,5 +1,5 @@
 {
-  "version": "1.5.0",
+  "version": "1.6.0",
   "builtAt": "2026-11-01T08:26:01.160Z",
   "components": [
     "compare-bars",
@@ -156,5 +156,17 @@
       "return-to-slot"
     ],
     "pair": "objects-pair.mjs"
+  },
+  "profiles": {
+    "version": 1,
+    "scope": "grouped-ordered-series",
+    "geometry": "value-profiles",
+    "views": [
+      "overview",
+      "group-a",
+      "group-b",
+      "orthographic-overlay"
+    ],
+    "script": "profiles.mjs"
   }
 }

@@ -36,4 +36,6 @@ for(const [mode,items]of [
  const source=mode+'-only.json';writeFileSync(path.join(work,source),JSON.stringify({...header,mode,cards:items,defaultCard:items.at(-1).id}));
  run('objects',[source,'--out','out/'+mode+'.html']);run('objects-check',['out/'+mode+'.html','--out','out/proof-'+mode]);
 }
+run('profiles',['profiles-fixture.json','--out','out/profiles.html']);
+run('profiles-check',['out/profiles.html','--out','out/profiles-check']);
 }finally{rmSync(work,{force:true,recursive:true});}

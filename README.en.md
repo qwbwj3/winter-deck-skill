@@ -8,6 +8,9 @@ Version 1.3 adds an optional storyboard review stage: authored keyframes, a cont
 
 Studio 1.2 adds a spatial dispatch table, optional cross-layout identity ports, document face stamps, and count-preserving transitions from real sorted records to a comparison bar. Use the camera audit CLI to inspect every boundary, including intentional cuts.
 
+## 1.6 — grouped profiles
+Data is the shape: an ordered sample axis, independent group depth, and a shared value scale. A final orthographic overlay supports precise two-group comparisons. [Brief, limits, and validation](skills/winter-deck/references/profiles.md).
+
 ## 1.5 — reusable card sets and registered originals
 A record can leave and return to its numbered slot. Its original is marked before zooming, and its fit restored before the card returns. Use either object alone or compare two compiled briefs in one offline player. No new visual direction. [Authoring and verification](skills/winter-deck/references/objects.md)
 

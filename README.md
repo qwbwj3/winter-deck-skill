@@ -2,6 +2,10 @@
 
 把材料交给你的 AI Agent，得到一份**在浏览器里实时播放动画、打开就能直接改**的演示文件。
 
+## 1.6：分组峰线
+
+当多组观测共享一条有序横轴和同一指标，点值直接长成三维峰线。斜视读组间差异，沿组轴正投影把两条曲线放到同一横纵标尺上。换题只换简报，在单文件内离线放映。[适用边界与命令](skills/winter-deck/references/profiles.md) · [非骑行校验示例](skills/winter-deck/examples/profiles-fixture.json)
+
 ## 1.5：内容卡组与原件展示框
 
 一张卡可从原槽抽出，原图先标位置再推近，退回全貌后同一张卡归位。两种组件可分别调用，也可组成六个放映停点；用同一程序可把两份不同简报编成一个离线并排播放器。本次沿用纸本图录，没有新增风格。[字段、放映和复核命令](skills/winter-deck/references/objects.md) · [仓库内原创校验简报](skills/winter-deck/examples/objects-check.json)

@@ -1,0 +1,10 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"><title>分组峰线 · 单页放映</title><style>@@CSS@@</style></head><body>
+<main id="sheet">
+<header><b>WINTER DECK <span>/</span> 数据研究</b><div><button id="source" type="button">数据与口径</button><button id="full" type="button" aria-label="切换全屏">全屏 ↗</button></div></header>
+<section class="opening" aria-label="研究问题"><div class="topic"><span class="ey" id="series">分组观察</span><h1 id="title"></h1></div><p id="context" class="context"></p></section>
+<figure id="chart"><svg id="ridge" viewBox="0 0 1200 590" role="img" aria-label="分组剖面"></svg><figcaption class="sr"></figcaption></figure>
+<section class="reading" aria-label="当前观察"><div class="lens"><small id="stopno">01 / 04</small><strong id="viewname">总览</strong></div><p id="comment" aria-live="polite"></p></section>
+<footer><nav id="views" aria-label="观察角度"></nav><div class="transport"><button id="prev" type="button" aria-label="上一观察位">←</button><button id="next" type="button" aria-label="下一观察位">下一镜 →</button></div></footer>
+</main>
+<dialog id="details"><form method="dialog"><button class="close" aria-label="关闭数据说明">关闭 ×</button></form><p class="ey">DATA / 数据说明</p><h2>沿同一把标尺读数</h2><p id="method"></p><p id="official"></p><label for="whichgroup">查看原数：</label> <select id="whichgroup"></select><div class="scroll"><table><thead><tr id="columns"></tr></thead><tbody id="counts"></tbody></table></div></dialog>
+<script type="application/json" id="profiles-data">@@DATA@@</script><script id="runtime">@@JS@@</script></body></html>
