@@ -1,0 +1,91 @@
+{
+  "title": "两色套印工作台",
+  "preset": "keynote-dark",
+  "pages": [
+    {
+      "component": "media",
+      "mode": "cover",
+      "title": "套印之前，先对准。",
+      "body": "一张海报要走两次印台。第二种墨落下时，第一种已经在纸上。",
+      "eyebrow": "PRINT STUDY  /  01"
+    },
+    {
+      "component": "points",
+      "title": "一张海报，三层相遇",
+      "body": "按顺序把印样拆开。",
+      "eyebrow": "ANATOMY  /  分色",
+      "overview": false,
+      "items": [
+        {
+          "title": "纸基",
+          "text": "裁切边给纸定位。纸张放歪，两种墨就找不到同一个原点。"
+        },
+        {
+          "title": "青色版",
+          "text": "第一遍留下轮廓和套准标记，给下一次上纸提供参照。"
+        },
+        {
+          "title": "朱色版",
+          "text": "第二遍把朱墨落在青墨旁；纸上两道线的间距暴露了偏移。"
+        }
+      ]
+    },
+    {
+      "component": "flow",
+      "title": "跟着同一张纸走",
+      "body": "每到一个工位，只做一次判断。",
+      "eyebrow": "PRESS RUN  /  上机",
+      "items": [
+        {
+          "title": "定位",
+          "desc": "纸边是否贴齐定位挡规？"
+        },
+        {
+          "title": "套印",
+          "desc": "先印青色，再让同一张纸回到起点印朱色。"
+        },
+        {
+          "title": "复核",
+          "desc": "两道套准线有没有重合？偏了就先回到定位工位。"
+        }
+      ]
+    },
+    {
+      "component": "media",
+      "mode": "evidence",
+      "title": "偏在哪里，看标记",
+      "body": "左上十字的朱线向右错开，两道十字没有共用中心。",
+      "caption": "套准标记",
+      "image": "assets/img/studio-register-proof.png",
+      "focus": {
+        "x": 0.065,
+        "y": 0.327,
+        "w": 0.134,
+        "h": 0.157
+      },
+      "aspect": 1.5434782608695652
+    },
+    {
+      "component": "media",
+      "mode": "evidence",
+      "title": "偏在哪里，看标记",
+      "body": "同一偏移在曲线边缘留下细窄的双色轮廓。",
+      "caption": "图案边缘",
+      "image": "assets/img/studio-register-proof.png",
+      "focus": {
+        "x": 0.441,
+        "y": 0.313,
+        "w": 0.247,
+        "h": 0.325
+      },
+      "aspect": 1.5434782608695652
+    },
+    {
+      "component": "quote",
+      "lines": [
+        "先对齐，再开印。"
+      ],
+      "by": "留下一张套准的样纸。下次上机，就有了可以比对的起点。"
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-direction="<!--studio:direction-->">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light"><title>Winter Deck Studio</title>
+<style id="deck-fonts"></style>
+<style id="studio-css"><!--studio:css--></style>
+</head>
+<body data-direction="<!--studio:direction-->">
+<template id="studio-ui">
+<main id="stage" role="region" aria-label="演示画面"></main>
+<nav id="desk" aria-label="放映控制">
+  <div class="wd-id"><span class="wd-mark" aria-hidden="true">W</span><span id="deck-name"></span></div>
+  <div class="wd-actions">
+    <button type="button" data-action="notes" title="本屏备注 (N)" aria-label="本屏备注">备注</button>
+    <button type="button" data-action="edit" title="编辑这一页 (E)" aria-label="编辑这一页">编辑</button>
+    <button type="button" data-action="full" title="全屏 (F)" aria-label="切换全屏">全屏</button>
+  </div>
+  <div class="wd-navigation">
+    <button type="button" data-action="prev" title="上一步 (←)" aria-label="上一步">←</button>
+    <output id="cursor" aria-label="当前页与步骤"></output>
+    <button type="button" data-action="next" title="下一步 (→)" aria-label="下一步">→</button>
+  </div>
+</nav>
+<dialog id="notes-dialog" class="wd-dialog" aria-labelledby="notes-title">
+  <div class="wd-dlg-header"><h2 id="notes-title">本屏备注</h2><button type="button" data-action="close-notes">关闭</button></div>
+  <p id="note-location"></p><p id="note-content"></p>
+</dialog>
+<dialog id="edit-dialog" class="wd-dialog" aria-labelledby="edit-title">
+  <form id="edit-form">
+    <div class="wd-dlg-header"><h2 id="edit-title">编辑这一页</h2><button type="button" data-action="cancel">取消</button></div>
+    <label>眉题<input name="kicker"></label>
+    <label>标题<textarea name="title" required rows="2"></textarea></label>
+    <label>正文<textarea name="body" rows="2"></textarea></label>
+    <div id="item-editor"></div>
+    <label>讲者备注<textarea name="notes" rows="2"></textarea></label>
+    <label id="image-editor">替换本页图片<input type="file" name="image" accept="image/png,image/jpeg,image/webp"></label>
+    <p class="wd-hint" id="editor-status" role="status"></p>
+    <div class="wd-edit-actions"><button type="submit" data-action="apply">应用修改</button><button type="button" data-action="save">保存 HTML 副本</button></div>
+  </form>
+</dialog>
+<div id="wd-notice" role="status" aria-live="polite"></div>
+<div class="wd-sr" id="slide-status" role="status" aria-live="polite"></div>
+</template>
+<script type="application/json" id="slide-data"><!--studio:source--></script>
+<script type="application/json" id="deck-assets"><!--studio:assets--></script>
+<script id="studio-runtime"><!--studio:js--></script>
+</body>
+</html>

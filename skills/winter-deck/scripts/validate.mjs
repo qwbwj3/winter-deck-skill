@@ -3,6 +3,7 @@
 import { readFileSync, readdirSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isStudio, validateStudio } from './studio-schema.mjs';
 import { validateMedia } from './media-validation.mjs';
 import { validatePhotoBrightness } from './photo-brightness.mjs';
 import { fill, prune, MISSING, numStr, pctStr, reachIndex } from './text-util.mjs';
@@ -1071,6 +1072,7 @@ function validateDecorations(page, fail, warn) {
 }
 
 export function validateDeck(deck, { root = process.cwd(), brightness = {} } = {}) {
+  if (isStudio(deck)) return validateStudio(deck, { root });
   brightness = { ...brightness, cache: brightness.cache ?? new Map() };
   const findings = [];
   const add = (severity, location, message) => findings.push({ severity, location, message });

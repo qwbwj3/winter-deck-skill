@@ -103,7 +103,7 @@ export function extractDeck(htmlFile, { root = process.cwd(), out, force = false
   root = path.resolve(root);
   const html = readFileSync(htmlFile, 'utf8');
   const deck = readEmbeddedJson(html, 'slide-data'), assets = readEmbeddedJson(html, 'deck-assets');
-  if (!object(deck) || (!Array.isArray(deck.pages) && typeof deck.component !== 'string')) throw new Error('slide-data 必须是演示数据对象（包含 pages 或 component）');
+  if (!object(deck) || (!Array.isArray(deck.pages) && !Array.isArray(deck.scenes) && typeof deck.component !== 'string')) throw new Error('slide-data 必须是演示数据对象（包含 scenes、pages 或 component）');
   if (!object(assets)) throw new Error('deck-assets 必须是图片键到 data URI 的对象');
   const name = path.basename(htmlFile).replace(/\.html?$/i, '');
   const sameName = path.join(root, 'decks', `${name}.json`);

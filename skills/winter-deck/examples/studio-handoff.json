@@ -1,0 +1,8 @@
+{
+  "title":"夜班交接演练","direction":"signal-room","scenes":[
+    {"kind":"hero","motif":"module","kicker":"值班室  /  交接演练","title":"夜班留下的那张工单","body":"这是一个练习场景：早班到了，昨天没修完的设备还停着。接班人第一眼该看什么？"},
+    {"kind":"journey","motif":"module","kicker":"工单流向","title":"让工单走到人手上","items":[{"label":"报修","detail":"在工单里写清位置和异常现象，让接班人能找到同一台设备。"},{"label":"交班","detail":"写明已经试过的操作，留下还没排除的原因。"},{"label":"接手","detail":"接班人回填下一件要做的事，交接才有了落点。"}]},
+    {"kind":"comparison","kicker":"练习记录  /  虚构数据","title":"交班环节留下的缺项最多","body":"同一批工单按环节复核，柱长表示各环节缺项的张数。","unit":"张","items":[{"label":"报修","value":2,"detail":"两张工单漏了设备位置。"},{"label":"交班","value":7,"detail":"七张缺少已做的排查，早班只好再问一遍。"},{"label":"接手","value":0,"detail":"这批记录的接手人都已填写。零张就没有柱长。"}]},
+    {"kind":"closing","motif":"module","title":"下班前，留一句下一步","body":"请接班人复述：现在知道什么，还要做什么。能说清楚，这张工单再交出去。"}
+  ]
+}

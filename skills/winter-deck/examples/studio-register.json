@@ -1,0 +1,96 @@
+{
+  "title": "两色套印工作台",
+  "direction": "object-theatre",
+  "scenes": [
+    {
+      "kind": "hero",
+      "kicker": "PRINT STUDY  /  01",
+      "title": "套印之前，先对准。",
+      "body": "一张海报要走两次印台。第二种墨落下时，第一种已经在纸上。",
+      "motif": "folio",
+      "notes": "请观众想象同一张纸重新走一次。下一页把叠好的印样拆开。"
+    },
+    {
+      "kind": "layers",
+      "kicker": "ANATOMY  /  分色",
+      "title": "一张海报，三层相遇",
+      "body": "按顺序把印样拆开。",
+      "motif": "folio",
+      "items": [
+        {
+          "label": "纸基",
+          "detail": "裁切边给纸定位。纸张放歪，两种墨就找不到同一个原点。",
+          "color": "#E2D6BB"
+        },
+        {
+          "label": "青色版",
+          "detail": "第一遍留下轮廓和套准标记，给下一次上纸提供参照。",
+          "color": "#287495"
+        },
+        {
+          "label": "朱色版",
+          "detail": "第二遍把朱墨落在青墨旁；纸上两道线的间距暴露了偏移。",
+          "color": "#D94D34"
+        }
+      ]
+    },
+    {
+      "kind": "journey",
+      "kicker": "PRESS RUN  /  上机",
+      "title": "跟着同一张纸走",
+      "body": "每到一个工位，只做一次判断。",
+      "motif": "folio",
+      "items": [
+        {
+          "label": "定位",
+          "detail": "纸边是否贴齐定位挡规？"
+        },
+        {
+          "label": "套印",
+          "detail": "先印青色，再让同一张纸回到起点印朱色。"
+        },
+        {
+          "label": "复核",
+          "detail": "两道套准线有没有重合？偏了就先回到定位工位。"
+        }
+      ]
+    },
+    {
+      "kind": "evidence",
+      "kicker": "PROOF  /  原创检验图",
+      "title": "偏在哪里，看标记",
+      "body": "这张教学样张特意保留了偏移。",
+      "image": "assets/img/studio-register-proof.png",
+      "items": [
+        {
+          "label": "套准标记",
+          "detail": "左上十字的朱线向右错开，两道十字没有共用中心。",
+          "focus": [
+            0.065,
+            0.327,
+            0.134,
+            0.157
+          ]
+        },
+        {
+          "label": "图案边缘",
+          "detail": "同一偏移在曲线边缘留下细窄的双色轮廓。",
+          "focus": [
+            0.441,
+            0.313,
+            0.247,
+            0.325
+          ]
+        }
+      ],
+      "notes": "这是本项目绘制的教学样张，不是工厂的实拍品控记录。"
+    },
+    {
+      "kind": "closing",
+      "kicker": "PRESS NOTE  /  收版",
+      "title": "先对齐，再开印。",
+      "body": "留下一张套准的样纸。下次上机，就有了可以比对的起点。",
+      "motif": "folio"
+    }
+  ]
+}

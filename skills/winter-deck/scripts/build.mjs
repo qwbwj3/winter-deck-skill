@@ -4,6 +4,8 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, realpathSync, statS
 import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildStudio } from './studio-build.mjs';
+import { isStudio } from './studio-schema.mjs';
 import { validateDeck } from './validate.mjs';
 import { readEmbeddedJson } from './extract.mjs';
 import { withEmbeddedFonts } from './font-subset.mjs';
@@ -19,25 +21,57 @@ export function fillTpl(tpl, dataText, presetsChunk, bundle) {
   const [c, d] = r2.split('/*__BUNDLE__*/');
   return a + dataText + b + presetsChunk + c + bundle + d;
 }
+function writeOutput({ out, force, deck, input, html, note }) {
+  const stamp = out + '.built.json';
+  if (existsSync(out) && !force) {
+    let previous, current;
+    try {
+      previous = JSON.parse(readFileSync(stamp, 'utf8')).fingerprint;
+      current = fingerprint(readEmbeddedJson(readFileSync(out, 'utf8'), 'slide-data'));
+    } catch {}
+    // 无有效凭据也保守停下，避免把陌生文件或损坏文件当成可覆盖产物。
+    if (!previous || !current || current !== previous) {
+      console.error('停止：' + out + ' 被人改过，或缺少有效构建凭据。\n先运行：node <SKILL>/scripts/extract.mjs ' + out + '\n提取并合并修改后再打包；确定丢弃修改才加 --force。'); return false;
+    }
+  }
+  mkdirSync('out', { recursive: true });
+  writeFileSync(out, html);
+  writeFileSync(stamp, JSON.stringify({ fingerprint: fingerprint(deck), deck: input, builtAt: new Date().toISOString() }, null, 2) + '\n');
+  console.log('打包完成：' + out + '（' + Math.round(Buffer.byteLength(html) / 1024) + ' KiB）；' + note);
+  console.log('实际产物：' + path.resolve(out));
+  return true;
+}
 export function runCli(args) {
   try {
     if (args.length === 1 && ['--help', '-h'].includes(args[0])) {
-      console.log('用法：node <SKILL>/scripts/build.mjs <deck.json> [--preset 预设id] [--force]\n输出到当前工作目录 out/；遇到浏览器修改先提取，--force 会丢弃修改。'); return 0;
+      console.log('用法：node <SKILL>/scripts/build.mjs <deck.json> [--preset 经典预设id | --direction Studio方向] [--force]\n输出到当前工作目录 out/；遇到浏览器修改先提取，--force 会丢弃修改。'); return 0;
     }
-    let input, override, force = false;
+    let input, override, direction, force = false;
     for (let i = 0; i < args.length; i++) {
       const arg = args[i];
       if (arg === '--force' && !force) force = true;
+      else if (arg === '--direction' && !direction && args[i + 1] && !args[i + 1].startsWith('-')) direction = args[++i];
       else if (arg === '--preset' && !override && args[i + 1] && !args[i + 1].startsWith('-')) override = args[++i];
       else if (!arg.startsWith('-') && !input) input = arg;
       else throw new Error('参数无效或缺少参数：' + arg);
     }
     if (!input) throw new Error('请指定 deck JSON');
     let deck = JSON.parse(readFileSync(path.resolve(input), 'utf8'));
+    const studio = isStudio(deck);
+    if (studio && override) throw new Error('Studio 方向在制作前选定；使用 --direction 另建样章，不用 --preset');
+    if (!studio && direction) throw new Error('--direction 只适用于 Studio scenes 数据，经典演示使用 --preset');
+    if (direction) deck.direction = direction;
     if (override) deck.preset = override;
     const findings = validateDeck(deck);
     for (const f of findings) console.log(f.severity + '：' + f.location + '：' + f.message);
     if (findings.some((f) => f.severity === '失败')) throw new Error('校验失败，未写入 HTML');
+    if (studio) {
+      const { html, note } = buildStudio(deck);
+      const out = path.join('out', path.basename(input, '.json') + (direction ? '__' + direction : '') + '.html');
+      if (!writeOutput({ out, force, deck, input, html, note })) return 2;
+      console.log('Studio：'+deck.direction+'，离线可放映，不依赖 WebGL 2；用方向键逐步推进，E 修改，保存 HTML 可再提取。');
+      return 0;
+    }
     // 旧单页数据也使用预编译的多页引擎，获得相同的编辑与保存能力。
     if (deck && typeof deck === 'object' && !Array.isArray(deck) && !Object.hasOwn(deck, 'pages')) {
       const { preset, presets, ...page } = deck;
@@ -78,23 +112,7 @@ export function runCli(args) {
     const fonts = withEmbeddedFonts(tplText, tplText + safe(deck) + safe(presets) + js);
     const html = fillTpl(fonts.tpl, safe(deck), presetsChunk, js);
     const out = path.join('out', path.basename(input, '.json') + (override ? '__' + deck.preset : '') + '.html');
-    const stamp = out + '.built.json';
-    if (existsSync(out) && !force) {
-      let previous, current;
-      try {
-        previous = JSON.parse(readFileSync(stamp, 'utf8')).fingerprint;
-        current = fingerprint(readEmbeddedJson(readFileSync(out, 'utf8'), 'slide-data'));
-      } catch {}
-      // 无有效凭据也保守停下，避免把陌生文件或损坏文件当成可覆盖产物。
-      if (!previous || !current || current !== previous) {
-        console.error('停止：' + out + ' 被人改过，或缺少有效构建凭据。\n先运行：node <SKILL>/scripts/extract.mjs ' + out + '\n提取并合并修改后再打包；确定丢弃修改才加 --force。'); return 2;
-      }
-    }
-    mkdirSync('out', { recursive: true });
-    writeFileSync(out, html);
-    writeFileSync(stamp, JSON.stringify({ fingerprint: fingerprint(deck), deck: input, builtAt: new Date().toISOString() }, null, 2) + '\n');
-    console.log('打包完成：' + out + '（' + Math.round(Buffer.byteLength(html) / 1024) + ' KiB）；' + fonts.note);
-    console.log('实际产物：' + path.resolve(out));
+    if (!writeOutput({ out, force, deck, input, html, note: fonts.note })) return 2;
     console.log('【放映兼容提醒】3D 页面需播放机浏览器支持 WebGL 2 并开启图形/硬件加速（Chrome / Edge）；老旧电脑、关闭硬件加速或部分远程桌面（VDI）可能无法渲染且不会自动降级为 2D PPT。拷到别的电脑或会议室上台前请务必先试播并连续翻页，略卡按 Q 降画质（可用 chrome://gpu 或 edge://gpu 检查 WebGL2 状态）。');
     console.log('下一步截图：node ' + JSON.stringify(path.join(SKILL, 'scripts', 'snap.mjs')) + ' ' + JSON.stringify(path.resolve(out)) + ' --check');
     return 0;
