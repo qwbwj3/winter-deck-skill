@@ -1,5 +1,5 @@
 {
-  "version": "1.3.0",
+  "version": "1.4.0",
   "builtAt": "2026-11-01T08:26:01.160Z",
   "components": [
     "compare-bars",
@@ -122,5 +122,18 @@
         "measure"
       ]
     }
+  },
+  "performance": {
+    "version": 1,
+    "layouts": [
+      "accordion",
+      "ticket-bank"
+    ],
+    "shots": [
+      "cut",
+      "carry",
+      "unfold",
+      "count"
+    ]
   }
 }

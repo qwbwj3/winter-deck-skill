@@ -2,6 +2,10 @@
 
 把材料交给你的 AI Agent，得到一份**在浏览器里实时播放动画、打开就能直接改**的演示文件。
 
+## 1.4：把分镜里的物体带进放映
+
+已选分镜可以编译成真正的离线 HTML 放映稿。文字与图形是原生 SVG；可折尺的每节绕共享铰点展开，分拣台中的原票带着身份成为计数单位，答案等实体落定才显示。键盘与触控可翻、退、跳页，N 读讲稿，H 取材料，E 改普通文字。四种布局从另一题的短数据就能生成。[用法](skills/winter-deck/references/performance.md) · [五小时、三件复检示例](skills/winter-deck/examples/live-quality-brief.json)
+
 ## 1.3：先审全套分镜
 给出每页真实讲述对象和相邻两页的接法，生成静态关键帧、高清并排总览和可点开的导演审阅板。相同脚本既可用于课程，也可用于产品、路线等其他材料。分镜与最终放映是不同交付。[使用说明](skills/winter-deck/references/storyboard.md) · [可运行的另题材示例](skills/winter-deck/examples/storyboard-other.json)
 

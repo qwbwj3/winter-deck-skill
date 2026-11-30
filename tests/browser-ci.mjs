@@ -18,4 +18,9 @@ run('storyboard-proof',['out/route-board','--out','out/route-proofs']);
 const proofs=JSON.parse(readFileSync(path.join(work,'out/route-proofs/proof.json'),'utf8'));
 assert.equal(proofs.count,6,'Expected contact, three keyframes and two planned cuts');
 assert(proofs.images.filter(p=>p.source.startsWith('frames/')).every(p=>p.w===1600&&p.h===900),'proofs preserve the canonical aspect');
+run('perform-layouts',['live-quality-brief.json','--out','out/live-quality']);
+run('perform-check',['out/live-quality/presentation.html','--out','out/live-quality-check']);
+const lc=JSON.parse(readFileSync(path.join(work,'out/live-quality-check/report.json'),'utf8'));
+assert(lc.cuts[0].samples.some(s=>s.same && s.linked && s.angles?.length===5),'five actual hinged sections required for this example');
+assert(lc.cuts[2].samples.some(s=>s.same && s.ids?.join(',')==='Q02,Q03,Q05' && !s.numberVisible),'three original IDs precede the answer in this different subject');
 }finally{rmSync(work,{force:true,recursive:true});}
