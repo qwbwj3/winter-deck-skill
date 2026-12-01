@@ -1,0 +1,103 @@
+{
+  "title": "这 8 项 CSS 能力，哪些在三款浏览器上都支持？",
+  "context": "桌面浏览器固定版本 · 选取 8 项 CSS 能力",
+  "itemNoun": "能力",
+  "unit": "项",
+  "passLabel": "支持",
+  "failLabel": "未支持",
+  "sources": [
+    {
+      "label": "MDN · BCD v5.7.0 固定快照",
+      "url": "https://github.com/mdn/browser-compat-data/tree/f68e5e45f89ee2ec09106e405df6ddd19e78a30a/css"
+    },
+    {
+      "label": "MDN · 均衡换行的版本记录",
+      "url": "https://github.com/mdn/browser-compat-data/blob/f68e5e45f89ee2ec09106e405df6ddd19e78a30a/css/properties/text-wrap.json"
+    }
+  ],
+  "method": "对照 Chrome 120、Firefox 121、Safari 17.2。只计 BCD v5.7.0 收录的无前缀、无需开关且未标为部分实现的支持。八项为本例选取，不代表 CSS 全部功能；这是版本记录核对，不是运行实测。",
+  "sets": [
+    {
+      "id": "chrome",
+      "label": "Chrome 120",
+      "short": "Chrome",
+      "members": [
+        "subgrid",
+        "has",
+        "balance",
+        "colormix",
+        "property",
+        "gutter",
+        "timeline"
+      ]
+    },
+    {
+      "id": "firefox",
+      "label": "Firefox 121",
+      "short": "Firefox",
+      "members": [
+        "subgrid",
+        "has",
+        "balance",
+        "sizeadjust",
+        "colormix",
+        "gutter"
+      ]
+    },
+    {
+      "id": "safari",
+      "label": "Safari 17.2",
+      "short": "Safari",
+      "members": [
+        "subgrid",
+        "has",
+        "sizeadjust",
+        "colormix",
+        "property"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "subgrid",
+      "label": "子网格",
+      "short": "子网格"
+    },
+    {
+      "id": "has",
+      "label": "关系选择器",
+      "short": "关系选择"
+    },
+    {
+      "id": "balance",
+      "label": "均衡换行",
+      "short": "均衡换行"
+    },
+    {
+      "id": "sizeadjust",
+      "label": "字体尺寸调整",
+      "short": "字号调整"
+    },
+    {
+      "id": "colormix",
+      "label": "颜色混合",
+      "short": "颜色混合"
+    },
+    {
+      "id": "property",
+      "label": "自定义属性注册",
+      "short": "属性注册"
+    },
+    {
+      "id": "gutter",
+      "label": "滚动条预留空间",
+      "short": "滚条留位"
+    },
+    {
+      "id": "timeline",
+      "label": "动画时间线属性",
+      "short": "动画时间线"
+    }
+  ],
+  "focus": "balance"
+}

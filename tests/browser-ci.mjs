@@ -1,3 +1,4 @@
+import {checkThreeMask} from './three-mask-browser.mjs';
 import {checkRateCenter} from './rate-center-browser.mjs';
 import {checkIntervalArcs} from './interval-arcs-browser.mjs';
 import {mkdtempSync,rmSync,cpSync,readFileSync,writeFileSync} from 'node:fs';
@@ -44,4 +45,6 @@ run('interval-arcs',['interval-arcs-fixture.json','--out','out/optional-blue-arc
 await checkIntervalArcs(path.join(work,'out/optional-blue-arcs.html'));
 run('rate-center',['rate-center-fixture.json','--out','out/rate-center.html']);
 await checkRateCenter(path.join(work,'out/rate-center.html'));
+run('three-mask',['three-mask-fixture.json','--out','out/three-mask.html']);
+await checkThreeMask(path.join(work,'out/three-mask.html'));
 }finally{rmSync(work,{force:true,recursive:true});}

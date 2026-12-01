@@ -1,5 +1,5 @@
 {
-  "version": "1.6.2",
+  "version": "1.6.3",
   "builtAt": "2026-11-01T08:26:01.160Z",
   "components": [
     "compare-bars",
@@ -193,6 +193,20 @@
       "equal-weights",
       "actual-weights",
       "compare-result"
+    ]
+  },
+  "threeMask": {
+    "version": 1,
+    "status": "accepted",
+    "category": "3d-camera-component",
+    "cameraChoreography": true,
+    "countsAs3D": true,
+    "script": "three-mask.mjs",
+    "example": "examples/three-mask-fixture.json",
+    "views": [
+      "oblique-overview",
+      "registered-intersection",
+      "near-miss-inspection"
     ]
   }
 }
