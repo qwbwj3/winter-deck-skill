@@ -1,7 +1,7 @@
 {
   "name": "winter-deck",
   "description": "可编辑的离线 HTML 演示：先选独立美术方向，制作空间拆解、路径、证据和数据场景；兼容经典 31 页型。",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "author": {
     "name": "王温特"
   },

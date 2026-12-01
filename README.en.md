@@ -11,6 +11,8 @@ Studio 1.2 adds a spatial dispatch table, optional cross-layout identity ports, 
 ## 1.6 — grouped profiles
 Data is the shape: an ordered sample axis, independent group depth, and a shared value scale. A final orthographic overlay supports precise two-group comparisons. [Brief, limits, and validation](skills/winter-deck/references/profiles.md).
 
+Optional, by request: [blue interval arcs](skills/winter-deck/references/interval-arcs.md) for a three-view overlap demonstration.
+
 ## 1.5 — reusable card sets and registered originals
 A record can leave and return to its numbered slot. Its original is marked before zooming, and its fit restored before the card returns. Use either object alone or compare two compiled briefs in one offline player. No new visual direction. [Authoring and verification](skills/winter-deck/references/objects.md)
 

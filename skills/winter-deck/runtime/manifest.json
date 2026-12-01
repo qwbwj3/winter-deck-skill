@@ -1,5 +1,5 @@
 {
-  "version": "1.6.0",
+  "version": "1.6.1",
   "builtAt": "2026-11-01T08:26:01.160Z",
   "components": [
     "compare-bars",
@@ -168,5 +168,17 @@
       "orthographic-overlay"
     ],
     "script": "profiles.mjs"
+  },
+  "intervalArcs": {
+    "version": 1,
+    "status": "optional",
+    "defaultRecommend": false,
+    "script": "interval-arcs.mjs",
+    "example": "examples/interval-arcs-fixture.json",
+    "views": [
+      "overview",
+      "peak-section",
+      "tail"
+    ]
   }
 }

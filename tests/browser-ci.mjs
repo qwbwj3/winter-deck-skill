@@ -1,3 +1,4 @@
+import {checkIntervalArcs} from './interval-arcs-browser.mjs';
 import {mkdtempSync,rmSync,cpSync,readFileSync,writeFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import assert from 'node:assert/strict';import path from 'node:path';import os from 'node:os';import {fileURLToPath} from 'node:url';
@@ -38,4 +39,6 @@ for(const [mode,items]of [
 }
 run('profiles',['profiles-fixture.json','--out','out/profiles.html']);
 run('profiles-check',['out/profiles.html','--out','out/profiles-check']);
+run('interval-arcs',['interval-arcs-fixture.json','--out','out/optional-blue-arcs.html']);
+await checkIntervalArcs(path.join(work,'out/optional-blue-arcs.html'));
 }finally{rmSync(work,{force:true,recursive:true});}
