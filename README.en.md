@@ -11,6 +11,8 @@ Studio 1.2 adds a spatial dispatch table, optional cross-layout identity ports, 
 ## 1.6 — grouped profiles
 Data is the shape: an ordered sample axis, independent group depth, and a shared value scale. A final orthographic overlay supports precise two-group comparisons. [Brief, limits, and validation](skills/winter-deck/references/profiles.md).
 
+Interactive data layout: [weighted rate center](skills/winter-deck/references/rate-center.md). Its fixed percentage scale and adjustable weights explain a pooled rate. It is not a 3D camera layout.
+
 Optional, by request: [blue interval arcs](skills/winter-deck/references/interval-arcs.md) for a three-view overlap demonstration.
 
 ## 1.5 — reusable card sets and registered originals

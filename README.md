@@ -6,6 +6,8 @@
 
 当多组观测共享一条有序横轴和同一指标，点值直接长成三维峰线。斜视读组间差异，沿组轴正投影把两条曲线放到同一横纵标尺上。换题只换简报，在单文件内离线放映。[适用边界与命令](skills/winter-deck/references/profiles.md) · [非骑行校验示例](skills/winter-deck/examples/profiles-fixture.json)
 
+交互数据版式：[比率的重心](skills/winter-deck/references/rate-center.md)。用固定百分比尺和可试调权重解释两组合计率；不计入 3D 镜头组件。
+
 备用可选：[蓝色并发弧谱](skills/winter-deck/references/interval-arcs.md)，用于点选的区间重叠演示，不默认推荐。
 
 ## 1.5：内容卡组与原件展示框

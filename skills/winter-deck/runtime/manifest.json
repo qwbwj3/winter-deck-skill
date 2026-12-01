@@ -1,5 +1,5 @@
 {
-  "version": "1.6.1",
+  "version": "1.6.2",
   "builtAt": "2026-11-01T08:26:01.160Z",
   "components": [
     "compare-bars",
@@ -179,6 +179,20 @@
       "overview",
       "peak-section",
       "tail"
+    ]
+  },
+  "rateCenter": {
+    "version": 1,
+    "status": "accepted",
+    "category": "interactive-data-layout",
+    "cameraChoreography": false,
+    "countsAs3D": false,
+    "script": "rate-center.mjs",
+    "example": "examples/rate-center-fixture.json",
+    "views": [
+      "equal-weights",
+      "actual-weights",
+      "compare-result"
     ]
   }
 }
