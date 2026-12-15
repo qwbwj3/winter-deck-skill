@@ -1,0 +1,176 @@
+/* The annual workbench is a manuscript and its live page list.
+   It does not impose a visual direction on the eventual presentation. */
+#desk[data-mode=work]{max-width:1590px;padding-bottom:0;--sheet-gap:clamp(18px,2.5vw,39px);--pad:clamp(20px,2.1vw,32px)}
+.worktop,.examples,.ahead,.apair,.aactions,.chartActions,.previewHead,.approve,.venues{display:flex;align-items:center;gap:14px}
+.worktop,.ahead,.previewHead,.approve{justify-content:space-between}
+.worktop{align-items:flex-end;padding:clamp(22px,3.2vh,39px) 0 24px}
+.worktop h1{font-size:clamp(32px,2.95vw,44px);font-weight:700}
+.worktop p,#annualForm .help{color:var(--gray);font-size:15px;line-height:1.58}
+.worktop p{margin-top:6px}.examples{gap:11px;justify-content:flex-end;flex-wrap:wrap}
+.examples small{color:var(--gray);font-size:14px}
+.examples button,#fresh{font-size:14px;font-weight:580;background:transparent;color:#212938;padding:8px 14px;border:1px solid #bfc4c9;border-radius:4px;white-space:nowrap}
+#fresh{color:white;background:var(--ink);border-color:transparent}
+#fresh:hover{background:var(--blue)}
+.examples [aria-pressed=true]{color:#1d3bb1;background:var(--blue-paper);border-color:#afc0ef}
+.examples button:hover{border-color:var(--blue)}
+#annualForm{min-width:0;position:relative}
+.deskSpread{display:grid;grid-template-columns:minmax(0,1.47fr) minmax(0,1fr);gap:19px var(--sheet-gap);align-items:start}
+#annualForm :is(input,textarea,summary,[tabindex],button),#restore{scroll-margin-block:18px 100px}
+.paper-entry{grid-column:1;min-width:0;background:white;border-top:3px solid var(--ink);padding:0 var(--pad) 12px}
+.paper-entry>section{padding-block:20px 21px}
+.paper-entry>section+section,.paper-entry>details{border-top:1px solid var(--line)}
+#annualForm b{font-size:21px;font-weight:670;letter-spacing:-.025em}
+#annualForm small{font-size:14px;font-weight:460;color:var(--gray)}
+#annualForm p.help{margin:7px 0 5px;text-wrap:pretty}
+.venues{padding:3px;gap:3px;background:#e9ecee;border-radius:5px}
+.venues button{flex:none;padding:7px 14px;color:var(--gray);border-radius:4px;font-size:14px;font-weight:610}
+.venues button[aria-pressed=true]{color:#fff;background:var(--blue)}
+.afield{display:block;min-width:0;flex:1;margin-top:14px}
+.afield>span{font-weight:570;display:block;margin-bottom:6px;font-size:14px;color:#323b47;line-height:1.5}
+.afield textarea,.afield input{background:#fbfbfa;border:1px solid #bfc6ce;border-radius:4px;display:block;width:100%;color:#182331;padding:9px 11px;resize:vertical;font-size:16px;line-height:1.5;min-width:0;transition:border-color .13s}
+.afield textarea::placeholder,.afield input::placeholder{color:#737c86}
+.afield :is(textarea,input):focus{border-color:var(--blue);outline:2px solid #c6d7ff;outline-offset:-1px;background:white}
+.afield [aria-invalid=true]{border-color:var(--red);outline:2px solid #ffd4c8;background:#fff9f6}
+.afield textarea[name=title]{font-size:clamp(18px,1.45vw,23px);line-height:1.4;font-weight:650;min-height:2.55em;height:2.55em;padding:9px 11px;field-sizing:content}
+@supports(field-sizing:content){.afield textarea[name=title]{height:auto;max-height:7.5em}}
+.apair{align-items:flex-start;gap:16px}
+#annualForm details{margin-top:14px}
+#annualForm summary{cursor:pointer;font-size:15px;font-weight:600;padding:5px 0}
+#annualForm summary::marker{color:var(--blue)}#annualForm summary small{margin-left:6px}
+#annualForm #compareInputs{margin:0;padding-block:14px 8px}
+#annualForm #compareInputs>summary{font-size:18px}
+#annualForm #compareInputs[open]{padding-bottom:20px}
+.units{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.chartActions{justify-content:space-between;flex-wrap:wrap;margin-top:14px}
+#annualForm .minor{font-size:14px}#noChart{color:var(--red)}
+.group{min-width:0;flex:1}
+.group output{display:block;min-height:23px;font-weight:620;color:var(--blue);padding-top:7px;overflow-wrap:anywhere}
+.group [name^=values]{font-variant-numeric:tabular-nums}
+#bindings p.help{font-size:14px}
+#restore{padding:12px 0;font-size:15px}
+.manuscript>.afield{margin-top:5px}
+.manuscript>.afield>span{font-size:15px;color:var(--gray);font-weight:450}
+.manuscript textarea{font-size:clamp(17px,1.3vw,21px);min-height:255px;height:clamp(275px,36vh,530px);line-height:1.7;padding:14px 16px;scrollbar-width:thin}
+#annualForm .manuscript .help{font-size:14px}
+.proof-index{grid-column:2;min-width:0;position:sticky;top:18px;max-height:calc(100dvh - 114px);overflow:auto;padding:21px 3px 21px 0;border-block:3px solid var(--blue);border-bottom:1px solid var(--line);scrollbar-width:thin}
+#counts{font-size:15px;font-weight:620;color:var(--blue)}
+#pageIndex{margin-top:16px}
+#pageIndex button{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;width:100%;align-items:baseline;text-align:left;gap:6px;padding:16px 4px;border-top:1px solid var(--line);font-size:clamp(16px,1.21vw,20px);font-weight:610;line-height:1.5}
+#pageIndex button:last-child{border-bottom:1px solid var(--line)}
+#pageIndex i{font:510 .85em/1.5 Menlo,Consolas,monospace;color:var(--blue);font-style:normal}
+#pageIndex span{white-space:pre-line;overflow-wrap:anywhere}
+#pageIndex button:hover,#pageIndex button[aria-pressed=true]{background:#e0e7f7;color:#173697}
+#pageIndex button:focus-visible{outline-offset:-3px}
+#pageIndex:empty{margin-top:0}
+#sampleLines{margin-top:16px;background:white;border-left:3px solid var(--blue);padding:18px 20px;line-height:1.6;overflow-wrap:anywhere}
+#sampleLines:empty{display:none}
+.previewHead{align-items:baseline;margin-bottom:12px}
+.previewHead .minor{flex:none}#annualForm .previewHead b{font-size:18px}
+.sampleLine{display:grid;grid-template-columns:3em minmax(0,1fr);gap:10px;align-items:baseline}
+.sampleLine+.sampleLine{margin-top:9px}
+#sampleLines .sampleLine small{font-size:14px;color:#405269}
+#sampleLines p{white-space:pre-wrap}
+#tryHere{margin-top:18px;color:var(--blue);font-weight:660}
+.aactions,#checkAnnual{grid-column:1 / -1;min-width:0}
+.aactions{position:sticky;bottom:0;z-index:3;gap:26px;background:var(--base);border-top:1px solid #9ea7af;padding-block:13px calc(13px + env(safe-area-inset-bottom));box-shadow:0 -12px 16px -14px #16263e24}
+.aactions p{margin-right:auto;color:var(--gray);font-size:15px}
+.aactions button{font-size:16px;font-weight:600;white-space:nowrap}
+.aactions #try{padding:12px 25px;background:var(--blue)}
+.aactions #try:hover{background:#172e94}
+#annualError{color:#972a10;background:#fff0e6;border-left:3px solid var(--red);margin-top:10px;font-size:15px;font-weight:540;padding:9px 13px;line-height:1.55;overflow-wrap:anywhere}
+#annualForm:has(#checkAnnual:not([hidden])) .aactions{position:static;margin-top:16px}
+#checkAnnual{margin-top:19px;background:#fff9ea;border-top:3px solid #a64a21;padding:23px var(--pad) 20px;scroll-margin:20px 0 100px;overflow-wrap:anywhere}
+.numberIntro p{color:#754423;font-size:15px;white-space:pre-line}
+.numberIntro h2{font-size:25px;margin:3px 0 16px}
+.numberBody{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:4vw;align-items:start}
+.numberBody table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:17px;margin-block:9px 12px}
+.numberBody td,.numberBody th{border-bottom:1px solid #d6caae;text-align:right;padding:7px 4px}
+.numberBody th:first-child{text-align:left}.numberBody thead th{font-size:14px;color:#625741;font-weight:560}
+.numberBody strong{font-size:18px;color:#8a3619}.numberBody dd{white-space:pre-wrap;margin:3px 0 13px}.numberBody dt{font-size:14px;font-weight:650;color:#754423}
+.approve{border-top:1px solid #cec0a3;margin-top:20px;padding-top:15px}
+.approve label{cursor:pointer;line-height:1.6}
+.aactions #try:disabled{background:#d9dcdf;color:#424952;cursor:default}
+#checkAnnual p{text-wrap:pretty}
+.approve input{width:19px;height:19px;vertical-align:middle;margin:0 9px 2px 0;accent-color:var(--blue)}
+
+@media(min-width:881px) and (max-height:930px){
+ .worktop{padding:17px 0}.worktop h1{font-size:32px}.worktop p{margin-top:3px}
+ #desk[data-mode=work]{--pad:22px}
+ .paper-entry>section{padding-block:14px 16px}
+ .proof-index{padding-top:16px}
+ .afield{margin-top:9px}.afield>span{margin-bottom:4px}
+ #pageIndex button{padding-block:13px}
+ #annualForm details{margin-top:10px}
+ .manuscript textarea{height:31dvh;min-height:230px}
+ .aactions{padding-block:9px}.aactions #try{padding-block:10px}
+}
+@media(max-width:1080px){
+ .deskSpread{grid-template-columns:minmax(0,1.32fr) minmax(0,1fr)}
+ #desk[data-mode=work]{--pad:18px}
+ .examples{gap:7px}.examples button{font-size:14px;padding-inline:10px}
+ #annualForm .help,.worktop p{font-size:14px}
+ #pageIndex button{grid-template-columns:2em minmax(0,1fr) auto}
+ #pageIndex button small{font-size:13px}
+}
+@media(max-width:880px){
+ .deskSpread{grid-template-columns:minmax(0,1fr);gap:16px}
+ .worktop{display:block;padding:22px 0 16px}.examples{margin-top:12px;justify-content:flex-start;gap:9px}
+ .proof-index{grid-column:1;position:static;max-height:none;border-top-width:2px;padding:14px 0}
+ #pageIndex button{font-size:17px;padding-block:12px}
+ .numberBody{display:block}.numberBody dl{margin-top:18px}
+ .aactions{gap:15px}.aactions p{font-size:13px}
+ .aactions #try{padding-inline:17px}
+ .aactions button{font-size:15px}
+ .manuscript textarea{height:35dvh;min-height:252px}
+ .paper-entry>section{padding:15px 0}
+ .approve{display:grid}
+}
+@media(max-width:620px){
+ #desk[data-mode=work]{--pad:15px}
+ #desk[data-mode=work] .bar{gap:6px;min-height:57px}
+ #desk[data-mode=work] .headActions{gap:8px}
+ #fresh,.headActions #loadOwn{padding:8px 9px;font-size:13px;line-height:1.35}
+ .worktop{padding-top:17px}.worktop h1{font-size:28px}
+ .worktop p{margin-top:4px}
+ .examples{gap:6px}.examples small{display:none}.examples button{padding:8px 9px;font-size:13px}
+ .venues{gap:0}.venues button{font-size:14px;padding:7px 12px}
+ .manuscript textarea{font-size:16px;min-height:210px;line-height:1.62;padding:10px 11px}
+ .afield{margin-top:12px}.afield>span{font-size:14px}
+ .afield textarea,.afield input{padding:8px 9px}
+ .afield textarea[name=title]{font-size:18px}
+ #annualForm b{font-size:19px}.ahead{gap:9px}
+ #annualForm details{margin-top:10px}#annualForm .help,.manuscript>.afield>span{font-size:14px}
+ .apair,.units{gap:10px}.units .afield span{font-size:13px}
+ .aactions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:8px 0 calc(9px + env(safe-area-inset-bottom));gap:6px 8px}
+ .aactions p{grid-column:span 2;font-size:13px;text-align:left;line-height:1.4}
+ .aactions button{font-size:15px}.aactions #try,.aactions #saveRaw{padding:11px 4px}
+ .aactions #saveRaw{background:#fff;border:1px solid #c3c9ce;border-radius:5px}
+ .numberIntro h2{font-size:21px}
+ .numberBody table,.numberBody strong{font-size:16px}
+ #checkAnnual{padding:16px 13px;scroll-margin-bottom:130px}
+ .approve{font-size:15px}
+ .group output{font-size:14px}
+ .manuscript .help{margin-bottom:0}
+}
+@media(max-width:370px){
+ #desk[data-mode=work]{--pad:12px;--gutter:12px}
+ #desk[data-mode=work] .logo svg{display:none}
+ #desk[data-mode=work] .headActions{gap:5px}
+ #fresh,.headActions #loadOwn{font-size:12px;padding:8px}
+ .examples button{padding:7px 6px}
+ .venues button{padding:7px 8px;font-size:13px}
+ #annualForm #compareInputs>summary{font-size:16px}
+ .aactions button{font-size:14px}
+ .chartActions{font-size:13px;gap:7px}
+ .units{grid-template-columns:1fr 1fr}.units>:last-child{grid-column:span 2}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .aactions{position:static}
+ .proof-index{position:static;max-height:none}
+}
+
+#chartHead:not(:empty){margin-top:16px;padding:13px 16px;border-left:3px solid var(--blue);background:#f1f4fb;line-height:1.55;overflow-wrap:anywhere}
+#chartHead p{font-size:17px;font-weight:620;white-space:pre-wrap}
+#chartHead small{display:block;margin-bottom:2px}
+#chartHead p+small{margin-top:11px}
+#bindings .minor{padding:12px 0 5px}

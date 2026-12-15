@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Winter Deck · 流向核算</title>
+<style>@@CSS@@</style>
+</head>
+<body>
+<main>
+  <header>
+    <a id="back" hidden href="index.html">← 图录</a>
+    <span id="subtitle"></span>
+    <button id="trial" hidden title="恢复输入时的分配">恢复原值</button>
+    <button id="data" aria-haspopup="dialog">看明细 ↗</button>
+  </header>
+  <h1 id="title"></h1>
+  <section class="workspace">
+    <figure>
+      <div id="stageWrap">
+        <canvas id="gl" aria-label="从左往右看，正面带宽表示分配量。点名称或流带查看归属，拖动换角度。明细表和下拉框可用键盘操作。"></canvas>
+        <canvas id="hud" aria-hidden="true"></canvas>
+        <svg id="fallback" aria-label="平面流向图。带宽表示分配量。" role="img" hidden></svg>
+      </div>
+      <figcaption>
+        <span id="legend"><b id="hudCam"></b><span id="hint"></span></span>
+        <button id="compare" hidden>正面看份额</button>
+        <button id="resetOrbit" hidden>回正 ↺</button>
+        <span id="hover" hidden></span>
+      </figcaption>
+    </figure>
+    <aside>
+      <section class="rail">
+        <div class="phase-row"><span id="phase"></span><span id="folio"></span></div>
+        <h2 id="point"></h2>
+        <section class="result">
+          <span id="metricTag" hidden></span>
+          <strong id="val"></strong><span id="valRatio"></span>
+          <strong id="metricDelta" hidden></strong>
+        </section>
+        <p id="copy"></p>
+        <div id="breakdown" hidden></div>
+        <p id="measure"></p>
+        <section id="focusBox" hidden>
+          <label for="traceChoice">查看来源和去向</label>
+          <select id="traceChoice"></select>
+        </section>
+        <section id="sandboxBox" hidden>
+          <div id="slidersWrap"></div>
+          <div id="presetRow"></div>
+          <div class="undo-line">
+            <button id="undo">撤回上次试算</button>
+            <span id="runNote" role="status"></span>
+          </div>
+          <div id="problem" role="alert" hidden></div>
+        </section>
+        <section id="inspectCard" hidden>
+          <div><strong id="inspectTitle"></strong><button id="btnClearInspect">取消选择</button></div>
+          <p id="inspectNote"></p>
+        </section>
+        <p id="spoken" aria-live="polite" class="sr"></p>
+      </section>
+    </aside>
+  </section>
+  <footer>
+    <nav id="steps" aria-label="查看步骤"></nav>
+    <div class="controls">
+      <button id="prev" aria-label="上一步">←</button>
+      <button id="next" aria-label="下一步">→</button>
+    </div>
+  </footer>
+</main>
+<dialog id="ledger" aria-labelledby="ledgerTitle">
+  <div class="dialogTitle"><h2 id="ledgerTitle">流向明细</h2><button id="closeLedger">关闭 ×</button></div>
+  <div class="scroll" tabindex="0">
+    <p id="context"></p>
+    <p id="basis"></p>
+    <p id="source"></p>
+    <table><thead></thead><tbody></tbody></table>
+    <details><summary>查看原始输入</summary><pre id="original"></pre></details>
+  </div>
+</dialog>
+<script type="application/json" id="brief">@@DATA@@</script>
+<script>'use strict';@@JS@@</script>
+</body>
+</html>

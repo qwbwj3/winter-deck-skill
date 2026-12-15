@@ -1,0 +1,152 @@
+/* Each parent keeps one band, even with irregular or missing leaves.
+   The board and native connectors share that band from the first frame.
+   Let one pushpin hold the slip, not every line of the same order. */
+body[data-compose=pinboard] #stage .bkp .bk{
+  min-height:0!important;grid-template-rows:minmax(0,1fr)!important;
+  align-items:center!important;margin-block:0!important;height:100%!important;
+}
+body[data-compose=pinboard] #stage .bkp .bk-col{
+  display:grid!important;grid-auto-rows:minmax(0,1fr)!important;
+  grid-template-columns:minmax(0,1fr)!important;align-items:center!important;
+  gap:16px!important;min-height:0!important;min-width:0;align-content:stretch;
+}
+body[data-compose=pinboard] #stage .bkp .bk .k1{
+  padding:14px 24px!important;min-height:0!important;
+  max-height:100%;--tf:28px;--vf:41px;
+}
+body[data-compose=pinboard] #stage .bkp .bk .k1 .num{line-height:1.14;margin-top:5px}
+body[data-compose=pinboard] #stage .bkp .bk .bk-grp{
+  gap:0!important;position:relative;min-width:0;min-height:0;
+  align-self:center;max-height:100%;
+}
+body[data-compose=pinboard] #stage .bkp .bk .bk-grp:has(.k2:not(.hid)){
+  background:#fff9e9;
+  box-shadow:2px 7px 12px #20150530,0 1px 0 #ebdebf;
+}
+body[data-compose=pinboard] #stage .bkp .bk .bk-grp:has(.k2:not(.hid))::after{
+  content:"";position:absolute;left:47%;top:-6px;width:14px;height:14px;
+  border-radius:50%;background:radial-gradient(circle at 34% 24%,#ffc495,#b44931 50%,#782919);
+  box-shadow:1px 3px 4px #51402d7d;pointer-events:none;
+}
+body[data-compose=pinboard] #stage .bkp .bk-l2 .bk-grp .bk-n.k2{
+  --tf:28px;--vf:35px;display:flex;gap:15px;align-items:baseline;
+  padding:10px 23px!important;min-height:0!important;
+  background:transparent!important;box-shadow:none!important;
+  border:0!important;margin:0!important;border-radius:0!important;
+  transform:none!important;rotate:none!important;
+}
+body[data-compose=pinboard] #stage .bkp .bk-l2 .bk-grp .bk-n.k2+.bk-n.k2{border-top:1.5px solid #6b503841!important}
+body[data-compose=pinboard] #stage .bkp .bk-l2 .bk-grp .bk-n.k2:after{content:none!important}
+body[data-compose=pinboard] #stage .bkp .bk-l2 .bk-grp .bk-n.k2 :is(.t,.num){line-height:1.15!important;margin-block:0!important}
+body[data-compose=pinboard] #stage .bkp .bk-l2 .bk-grp:has(:nth-child(3)) .bk-n.k2{
+  --tf:25px;--vf:30px;padding-block:5px!important;
+}
+body[data-compose=pinboard] #stage .bkp .bk-l2 .bk-grp[data-expose=true]:has(.k2:not(.hid)){
+  background:#f8e69e;box-shadow:inset 7px 0 #953b26,2px 8px 14px #20150530
+}
+body[data-compose=pinboard] #stage .bkp .bk-l2 .bk-grp:has(.later){background:#e9e0c9}
+body[data-compose=pinboard] #stage .bkp .bk-grp .bk-n.k2.later{opacity:.85!important}
+body[data-compose=pinboard] #stage .bkp .bk-grp .bk-n.k2.later :is(.num,.t){color:#49412d!important}
+body[data-compose=pinboard] #stage .bkp .bk-grp[data-expose=true] .bk-n.k2 .num{color:#812c13!important;font-weight:900}
+/* Isometric board: quantity on the baseline, not tiny below the label.
+   Keep elbows in the two gutters; the cube marks a joint, not magnitude. */
+body[data-compose=isoplan] #stage .bd.bkp .bk-n.ip-label:is(.bk-root,.k1) {
+  gap:8px!important;padding:10px 16px!important;align-items:flex-start!important
+}
+body[data-compose=isoplan] #stage .bd.bkp .bk-n.ip-label:is(.bk-root,.k1) .t {
+  font-size:32px!important;line-height:1.12!important;text-wrap:balance
+}
+body[data-compose=isoplan] #stage .bd.bkp .bk-n.ip-label:is(.bk-root,.k1) .num {
+  font-size:34px!important;font-weight:780!important;line-height:1.12!important;
+  margin:0!important;overflow-wrap:anywhere
+}
+body[data-compose=isoplan] #stage .bd.bkp .bk-n.k2.ip-label{
+  display:flex!important;flex-direction:row!important;
+  align-items:center!important;justify-content:space-between!important;
+  padding:0 19px!important;gap:12px!important;
+}
+body[data-compose=isoplan] #stage .bd.bkp .bk-n.k2.ip-label .t,
+body[data-compose=isoplan] #stage .bd.bkp .bk-n.k2.ip-label .num{
+  font-size:clamp(24px,calc(var(--ip-lh)*.63),32px)!important;
+  line-height:1.08!important;margin:0!important;font-variant-numeric:tabular-nums;
+}
+body[data-compose=isoplan] #stage .bd.bkp .bk-n.k2.ip-label .num{
+  font-size:clamp(25px,calc(var(--ip-lh)*.65),37px)!important;font-weight:850!important
+}
+body[data-compose=isoplan] #stage .bkp .wd-tree-plan{
+  fill:none;stroke:var(--ip-ink);stroke-width:2;stroke-linejoin:round;
+}
+body[data-compose=isoplan] #stage .bkp .wd-tree-plan .face{fill:var(--ip-paper)}
+body[data-compose=isoplan] #stage .bkp .wd-tree-plan .side{fill:var(--ip-ink);fill-opacity:.24}
+body[data-compose=isoplan] #stage .bkp .wd-tree-plan .hot .face{fill:var(--ip-hot-top)}
+body[data-compose=isoplan] #stage .bkp .wd-tree-plan .hot .side{fill:var(--ip-hot);fill-opacity:1}
+body[data-compose=isoplan] #stage .bkp .wd-tree-plan .wd-tree-line.hot{stroke:var(--ip-hot);stroke-width:3}
+body[data-compose=isoplan] #stage .bkp .wd-tree-plan .later{opacity:.55}
+@media(prefers-reduced-motion:no-preference){
+  body[data-compose=isoplan] #stage .bkp .wd-tree-plan .hot{animation:wd-ink .32s ease-out both}
+}
+
+body[data-compose=pinboard] #stage .bkp .bk-l2 .pb-pin{display:none!important}
+body[data-compose=pinboard] #stage .bkp .bk-n::after{display:none!important}
+body[data-compose=pinboard] #stage .bkp .bk-n:not(.k2) .num{width:fit-content;max-width:100%}
+/* Keep the revealed levels in the visual centre. Move paper AND lines
+   together; never detach a value and reattach it to a different parent. */
+body[data-compose=pinboard] #stage .bkp{--tree-root-x:180px;--tree-pair-x:435px}
+body[data-compose=keynote] #stage .bkp{--tree-root-x:170px;--tree-pair-x:400px}
+body[data-compose=journal] #stage .bkp{--tree-root-x:100px;--tree-pair-x:234px}
+#stage .bkp[data-step-index="0"] .bk{translate:calc(50% - var(--tree-root-x)) 0}
+#stage .bkp[data-step-index="0"] .bk-root:not(.ip-label){scale:1.68}
+#stage .bkp:is([data-step-index="1"],[data-step-index="2"]:not(:has(.k2))) .bk{translate:calc(50% - var(--tree-pair-x)) 0}
+body[data-compose=isoplan] #stage .bkp[data-step-index="0"]:has(.k2) .bd-main{translate:629px 0;transform-origin:219px 50%;scale:1.36}
+body[data-compose=isoplan] #stage .bkp[data-step-index="0"]:not(:has(.k2)) .bd-main{translate:460px 0;transform-origin:388px 50%;scale:1.22}
+body[data-compose=isoplan] #stage .bkp:has(.k2) .bd-main{transform-origin:219px 50%}
+body[data-compose=isoplan] #stage .bkp:not(:has(.k2)) .bd-main{transform-origin:388px 50%}
+body[data-compose=isoplan] #stage .bkp[data-step-index="1"]:has(.k2) .bd-main{translate:378px 0}
+body[data-compose=isoplan] #stage .bkp[data-step-index="0"] .bk-root.ip-label :is(.t,.num){font-size:40px!important}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.editing):not([data-compose=isoplan]) #stage .bkp .bk,
+  body:not(.editing)[data-compose=isoplan] #stage .bkp .bd-main{transition:translate .48s cubic-bezier(.21,.72,.28,1),scale .48s cubic-bezier(.21,.72,.28,1)}
+  body:not(.editing) #stage .bkp .bk-root:not(.ip-label){transition:opacity .36s,scale .48s cubic-bezier(.21,.72,.28,1)}
+}
+
+/* First make room, then uncover the new slips as whole groups. The state
+   is keyed by whether a leaf is visible, so focusing or going back to the
+   overview does not make the same entries arrive twice. */
+@keyframes wd-branch-uncover{
+  from{opacity:0;translate:-12px 0}
+  to{opacity:1;translate:0 0}
+}
+@media(prefers-reduced-motion:no-preference){
+  body[data-compose=pinboard]:not(.editing) #stage .bkp .bk-grp:has(.k2:not(.hid)){
+    animation:wd-branch-uncover .29s cubic-bezier(.15,.7,.3,1) var(--arrive,.17s) backwards
+  }
+  body[data-compose=pinboard] #stage .bkp .bk-grp:nth-child(2){--arrive:.225s}
+  body[data-compose=pinboard] #stage .bkp .bk-grp:nth-child(3){--arrive:.28s}
+  body[data-compose=pinboard] #stage .bkp .bk-grp:nth-child(4){--arrive:.335s}
+}
+
+/* Keep numerical units and sibling labels together on a narrow screen. */
+#wd-pocket [data-subject=tree] .wd-lines{margin-top:12px}
+#wd-pocket .wd-tree-pair,#wd-pocket .wd-branches:not(.short)>div{
+  display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:baseline;gap:8px
+}
+#wd-pocket .wd-tree-lineitem{font-variant-numeric:tabular-nums}
+#wd-pocket .wd-tree-lineitem :is(strong,dt){overflow-wrap:anywhere;text-wrap:balance;line-height:1.38}
+#wd-pocket .wd-tree-pair b,#wd-pocket .wd-branches dd{white-space:pre-wrap;margin:0;line-height:1.4}
+#wd-pocket .wd-tree-pair b{font-size:18px;font-weight:740}
+#wd-pocket .wd-branches{margin:8px 0 0;font-size:16px}
+#wd-pocket .wd-branches.short{
+  display:grid;grid-template-columns:repeat(var(--branches),minmax(0,1fr));
+  gap:0;margin-top:9px;align-items:start
+}
+#wd-pocket .wd-branches.short>div+div{border-left:1px solid color-mix(in srgb,currentColor 24%,transparent);padding-left:9px}
+#wd-pocket .wd-branches dt{font-size:15px;opacity:.87}
+#wd-pocket .wd-branches dd{font-size:16px;font-weight:650}
+#wd-pocket .wd-branches:not(.short)>div{padding-block:5px}
+#wd-pocket .wd-branches:not(.short)>div+div{border-top:1px dashed color-mix(in srgb,currentColor 18%,transparent)}
+#wd-pocket .wd-tree-pair b,#wd-pocket .wd-branches:not(.short) dd{max-width:51vw;overflow-wrap:anywhere}
+@media(max-width:355px){
+  #wd-pocket .wd-branches.short>div+div{padding-left:5px}
+  #wd-pocket .wd-branches dd{font-size:15px}
+  #wd-pocket .wd-tree-pair b{font-size:17px}
+}

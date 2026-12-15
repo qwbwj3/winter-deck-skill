@@ -1,0 +1,17 @@
+{
+  "format": "winter-conduit/v1",
+  "title": "只加 GPU 算力，输出会更快吗？",
+  "subtitle": "大模型推理 · 等效容量教学模型",
+  "context": "假设任务供给充足，四个环节能流水并行，每个输出单位都要经过四段。各段统一折算成每秒能支持的输出 token 数，忽略启动时间、丢弃与调度开销。这是判断限制环节的简化模型，不预测具体显卡或单次请求的实测速度。",
+  "unit": "tok/s",
+  "metricName": "稳态输出上限",
+  "source": "自拟教学数据。单位 tok/s 表示每秒可支持的输出 token 数，不等同于每秒汉字数。截面积按等效容量绘制；液面只示意流动，不是压力或队列实测值。",
+  "illusionStage": "tensor",
+  "illusionBoost": 1.36,
+  "stages": [
+    {"id":"parse","label":"任务准备与调度","short":"任务准备","capacity":920,"min":120,"max":1200,"note":"按同批任务的输出规模折算。"},
+    {"id":"hbm","label":"显存带宽能支持的输出","short":"显存带宽","capacity":145,"min":80,"max":1100,"note":"给定访存需求下的等效上限。"},
+    {"id":"tensor","label":"GPU 计算能支持的输出","short":"GPU 算力","capacity":880,"min":120,"max":1200,"note":"只扩这一环节，其他环节保持不变。"},
+    {"id":"net","label":"流式网络推送","short":"流式输出","capacity":760,"min":120,"max":1200,"note":"按同口径折算的推送上限。"}
+  ]
+}

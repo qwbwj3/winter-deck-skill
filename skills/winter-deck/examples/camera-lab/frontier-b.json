@@ -1,0 +1,4 @@
+{
+ "kind":"frontier","title":"满足三个条件，x 和 y 取多少得分最高？","context":"线性规划 · OR-Tools 标准算例","source":"Google OR-Tools，Solving an LP Problem。原题目标 3x+4y，约束 x+2y≤14、3x−y≥0、x−y≤2，且变量非负。https://developers.google.com/optimization/lp/lp_example","axes":["变量 x","变量 y"],"unit":"点","gain":[3,4],
+ "constraints":[{"label":"总额边界","coef":[1,2],"limit":14},{"label":"三倍比例线","coef":[-3,1],"limit":0},{"label":"差值上限","coef":[1,-1],"limit":2}]
+}

@@ -1,0 +1,20 @@
+{
+  "kind": "packing",
+  "title": "把空托盘横过来，货位够不够？",
+  "context": "给一只空的 EPAL 1 欧标托盘留位。保持平放，仅核算单只托盘外廓与货位设计净尺寸。",
+  "source": "EPAL 官方 EPAL Euro Pallet 规格：平面两边 800 × 1200 mm，名义高度 144 mm；货位为原创设计题，不含托盘制造公差、叉车或装卸空间。https://www.epal-pallets.org/eu-en/load-carriers/epal-euro-pallet",
+  "item": "EPAL 1 托盘",
+  "space": "样例货位",
+  "unit": "mm",
+  "itemSize": [
+    800,
+    144,
+    1200
+  ],
+  "inside": [
+    1180,
+    182,
+    970
+  ],
+  "form": "pallet"
+}

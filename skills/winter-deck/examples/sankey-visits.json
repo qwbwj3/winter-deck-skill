@@ -1,0 +1,206 @@
+{
+  "format": "winter-sankey/v1",
+  "unit": "件",
+  "currency": "",
+  "integer": true,
+  "title": "要上门的报修单，哪天报来的？",
+  "subtitle": "上半年复盘 · 集中报修周前三天",
+  "totalFlow": 220,
+  "material": "walnut",
+  "source": "客服述职演练。登记去重后共 220 件，同一单只交给一个组。按跑完这一批的最终处理方式统计，不是全年的报修量。",
+  "context": "技术组与一线组远程处理，外勤组上门。试算只把周一的部分外勤单改由技术组远程处理；总单量不变。",
+  "outcomeId": "door",
+  "defaultFocus": "mon_field",
+  "traceOptions": [
+    "mon_field",
+    "wed_field",
+    "field",
+    "door",
+    "desk",
+    "mon"
+  ],
+  "controls": [
+    {
+      "id": "remote",
+      "label": "周一转技术组",
+      "mode": "amount",
+      "min": 16,
+      "max": 52,
+      "step": 1,
+      "default": 28,
+      "unit": "件",
+      "linkId": "mon_desk"
+    }
+  ],
+  "presets": [
+    {
+      "id": "whatif",
+      "label": "少上门 12 件",
+      "values": {
+        "remote": 40
+      }
+    },
+    {
+      "id": "baseline",
+      "label": "恢复初始",
+      "values": {}
+    }
+  ],
+  "columns": [
+    {
+      "label": "登记时间"
+    },
+    {
+      "label": "承接小组"
+    },
+    {
+      "label": "处理方式"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "mon",
+      "label": "周一报修",
+      "short": "周一",
+      "category": "source",
+      "col": 0,
+      "order": 0
+    },
+    {
+      "id": "tue",
+      "label": "周二报修",
+      "short": "周二",
+      "category": "source",
+      "col": 0,
+      "order": 1
+    },
+    {
+      "id": "wed",
+      "label": "周三报修",
+      "short": "周三",
+      "category": "source",
+      "col": 0,
+      "order": 2
+    },
+    {
+      "id": "first",
+      "label": "一线组",
+      "short": "一线组",
+      "category": "retained",
+      "col": 1,
+      "order": 0
+    },
+    {
+      "id": "desk",
+      "label": "技术组",
+      "short": "技术组",
+      "category": "ops",
+      "col": 1,
+      "order": 1
+    },
+    {
+      "id": "field",
+      "label": "外勤组",
+      "short": "外勤组",
+      "category": "drain",
+      "col": 1,
+      "order": 2
+    },
+    {
+      "id": "online",
+      "label": "远程处理",
+      "short": "远程",
+      "category": "retained",
+      "col": 2,
+      "order": 0
+    },
+    {
+      "id": "door",
+      "label": "上门处理",
+      "short": "上门",
+      "category": "drain",
+      "col": 2,
+      "order": 1
+    }
+  ],
+  "links": [
+    {
+      "id": "mon_first",
+      "source": "mon",
+      "target": "first",
+      "value": 32,
+      "rule": "fixed"
+    },
+    {
+      "id": "mon_desk",
+      "source": "mon",
+      "target": "desk",
+      "value": 28,
+      "rule": "control",
+      "controlId": "remote"
+    },
+    {
+      "id": "mon_field",
+      "source": "mon",
+      "target": "field",
+      "value": 24,
+      "rule": "residual"
+    },
+    {
+      "id": "tue_first",
+      "source": "tue",
+      "target": "first",
+      "value": 14,
+      "rule": "fixed"
+    },
+    {
+      "id": "tue_desk",
+      "source": "tue",
+      "target": "desk",
+      "value": 58,
+      "rule": "fixed"
+    },
+    {
+      "id": "tue_field",
+      "source": "tue",
+      "target": "field",
+      "value": 4,
+      "rule": "fixed"
+    },
+    {
+      "id": "wed_desk",
+      "source": "wed",
+      "target": "desk",
+      "value": 20,
+      "rule": "fixed"
+    },
+    {
+      "id": "wed_field",
+      "source": "wed",
+      "target": "field",
+      "value": 40,
+      "rule": "fixed"
+    },
+    {
+      "id": "first_online",
+      "source": "first",
+      "target": "online",
+      "value": 46,
+      "rule": "passthrough"
+    },
+    {
+      "id": "desk_online",
+      "source": "desk",
+      "target": "online",
+      "value": 106,
+      "rule": "passthrough"
+    },
+    {
+      "id": "field_door",
+      "source": "field",
+      "target": "door",
+      "value": 68,
+      "rule": "passthrough"
+    }
+  ]
+}

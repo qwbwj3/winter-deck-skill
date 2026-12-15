@@ -1,0 +1,161 @@
+{
+  "format": "winter-lightbox/v1",
+  "example": true,
+  "xScale": "linear",
+  "xCompare": "delta",
+  "yOrder": "desc",
+  "heroPair": [
+    "q04",
+    "q01"
+  ],
+  "title": "哪几家店单量高，回复也及时？",
+  "subtitle": "上半年 · 12 家门店的人工客服",
+  "source": "门店客服半年述职演练。统计 1—6 月有效人工工单，按门店去重，接单后 15 分钟内首次回复计为按时。门店按既定片区归类，阈值只用于本次分组。",
+  "xLabel": "工单量",
+  "xUnit": "单",
+  "yLabel": "按时回复率",
+  "yUnit": "%",
+  "xDomain": [
+    0,
+    1200
+  ],
+  "yDomain": [
+    70,
+    100
+  ],
+  "defaultCutX": 600,
+  "defaultCutY": 90,
+  "quadrants": {
+    "darkhorse": {
+      "title": "单量低 · 回复及时"
+    },
+    "giant": {
+      "title": "单量高 · 回复及时"
+    },
+    "flat": {
+      "title": "单量低 · 回复待改进"
+    },
+    "graveyard": {
+      "title": "单量高 · 回复待改进"
+    }
+  },
+  "categories": [
+    {
+      "id": "g0",
+      "label": "市区"
+    },
+    {
+      "id": "g1",
+      "label": "近郊"
+    },
+    {
+      "id": "g2",
+      "label": "新区"
+    },
+    {
+      "id": "g3",
+      "label": "交通枢纽"
+    }
+  ],
+  "slides": [
+    {
+      "id": "q01",
+      "category": "g0",
+      "short": "东湖",
+      "name": "东湖店 · 人工客服",
+      "xValue": 400,
+      "yValue": 98
+    },
+    {
+      "id": "q02",
+      "category": "g1",
+      "short": "西岸",
+      "name": "西岸店 · 人工客服",
+      "xValue": 600,
+      "yValue": 90,
+      "note": "按最初设定，600 单和 90% 都刚好达到分界。"
+    },
+    {
+      "id": "q03",
+      "category": "g2",
+      "short": "南门",
+      "name": "南门店 · 人工客服",
+      "xValue": 650,
+      "yValue": 84
+    },
+    {
+      "id": "q04",
+      "category": "g3",
+      "short": "北站",
+      "name": "北站店 · 人工客服",
+      "xValue": 1000,
+      "yValue": 93,
+      "note": "该片区只有一家门店。"
+    },
+    {
+      "id": "q05",
+      "category": "g1",
+      "short": "滨河",
+      "name": "滨河店 · 人工客服",
+      "xValue": 400,
+      "yValue": 80
+    },
+    {
+      "id": "q06",
+      "category": "g2",
+      "short": "环城",
+      "name": "环城店 · 人工客服",
+      "xValue": 850,
+      "yValue": 92
+    },
+    {
+      "id": "q07",
+      "category": "g0",
+      "short": "南山",
+      "name": "南山店 · 人工客服",
+      "xValue": 300,
+      "yValue": 90
+    },
+    {
+      "id": "q08",
+      "category": "g1",
+      "short": "新港",
+      "name": "新港店 · 人工客服",
+      "xValue": 1000,
+      "yValue": 87
+    },
+    {
+      "id": "q09",
+      "category": "g2",
+      "short": "云谷",
+      "name": "云谷店 · 人工客服",
+      "xValue": 500,
+      "yValue": 79.2
+    },
+    {
+      "id": "q10",
+      "category": "g0",
+      "short": "青石",
+      "name": "青石店 · 人工客服",
+      "xValue": 450,
+      "yValue": 94
+    },
+    {
+      "id": "q11",
+      "category": "g1",
+      "short": "岭北",
+      "name": "岭北店 · 人工客服",
+      "xValue": 800,
+      "yValue": 94
+    },
+    {
+      "id": "q12",
+      "category": "g2",
+      "short": "临江",
+      "name": "临江店 · 人工客服",
+      "xValue": 200,
+      "yValue": 99
+    }
+  ],
+  "focusQuadrant": "giant"
+}

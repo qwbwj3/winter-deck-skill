@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>单抽这一页，听众看得懂吗？ · Winter Deck</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f7f3;color:#14221e;font:16px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}main{margin:auto;width:min(94%,1640px);padding-bottom:4rem}a{color:inherit;text-underline-offset:.28em}h1,h2,p{margin:0}button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:8px 14px;border-radius:4px}button:focus-visible,a:focus-visible{outline:3px solid #234fce}button[aria-pressed=true]{background:#162923;color:white}button:disabled{opacity:.32;cursor:default}
+header,.row,.bar,.steps,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:.5rem}header{padding:21px 0;border-bottom:1px solid #bdc7c1;font-size:14px}header b{letter-spacing:-.04em;font-size:20px}.row{padding:4.2vh 0;flex-wrap:wrap}h1{font-size:clamp(27px,3vw,50px);letter-spacing:-.035em;line-height:1.23}nav,.bar div{display:flex;background:#e8ebe6;border-radius:5px;padding:4px}
+.layout{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(280px,1fr);align-items:start;gap:3vw}
+.bar{font-size:14px;gap:1em;margin-bottom:14px}.bar button{padding:.5em 1em}.box{overflow:hidden;aspect-ratio:16/9;box-shadow:0 8px 32px #0a1b1710;border:1px solid #cfcfc2;background:#f7f3e9;position:relative}.box iframe{border:0;width:1280px;height:720px;position:absolute;inset:0;transform-origin:top left;pointer-events:none}
+.steps{justify-content:center;padding:12px 0;gap:12px}.steps button{font-size:18px;min-width:3em;background:#e3e7e1}.steps span{font-size:14px;min-width:4em;text-align:center}
+aside h2{font-size:clamp(21px,1.65vw,28px);line-height:1.4;margin-top:6px}article{border-top:1px solid #b6c1b8;padding:1em 0;margin-top:1em}article+article{margin-top:0}article b{color:#52605a;font-size:13px;letter-spacing:.04em}article p{font-size:clamp(16px,1.26vw,24px);margin-top:.4em}article.chosen{border-top:3px solid #145858}article.chosen b{color:#145858}article h3{margin:.24rem 0;font-size:clamp(17px,1.4vw,26px);line-height:1.45}aside>p,footer{color:#465550;font-size:14px}aside>p{padding:1em 1.15em;border-left:3px solid #b44628;background:#f2ece2}footer{padding-top:18px;border-top:1px solid #bdc7c1;margin-top:3.6vh;flex-wrap:wrap}
+@media(max-width:930px){.layout{grid-template-columns:1fr;gap:10px}.row{gap:22px}.bar{margin-bottom:10px}aside{display:grid;grid-template-columns:1fr 1fr;gap:1em}aside h2,aside>p{grid-column:1/-1}article{margin:0}.row{padding:3vh 0}}
+@media(max-width:590px){aside{display:block}button{padding:7px 10px;font-size:14px}.bar button{padding:.45em .7em}article{margin-top:.93em}aside h2{font-size:22px}header{padding:14px 0}header span{font-size:12px}.steps{padding-bottom:2px}main{width:92%}}
+</style></head>
+<body><main><header><b>Winter Deck</b><span>同题对照　/　原生 HTML 放映</span></header>
+<div class="row"><h1>单抽这一页，听众看得懂吗？</h1><nav aria-label="选一道题" id="subjects"></nav></div>
+<div class="layout"><section><div class="bar"><div><button id="old">修改前</button><button id="new">修改后</button></div><a id="full" target="_blank" rel="noopener">打开这页试讲 ↗</a></div>
+<div class="box" aria-label="当前选中版本的实际放映画面"></div>
+<div class="steps"><button id="prev" aria-label="上一步">←</button><span id="step"></span><button id="next" aria-label="下一步">→</button></div></section>
+<aside aria-live="polite"><h2 id="ask"></h2><article><b>修改前　·　BASE_VERSION</b><h3></h3><p></p></article><article><b>修改后　·　NEXT_VERSION</b><h3></h3><p></p></article><p id="reason"></p></aside></div>
+<footer><span>每题取自 BASE_VERSION 的同一页。两边的原始材料、数值和朱墨图录方向相同。只换构建版本。</span><span>左右键逐步看，点修改前 / 后切换版本。</span></footer></main>
+<script>
+const items=/*BOOKS*/;
+const $=x=>document.querySelector(x),box=$('.box');
+let selected=0,step=1,version=1,frame=null;
+const scale=()=>{if(frame)frame.style.transform='scale('+box.clientWidth/1280+')'};
+new ResizeObserver(scale).observe(box);
+items.forEach((entry,i)=>{const b=document.createElement('button');b.textContent=entry.name;b.onclick=()=>{selected=i;step=1;refresh()};$('#subjects').append(b)});
+function refresh(){
+ const item=items[selected],one=item.versions[version];
+ [...document.querySelectorAll('nav button')].forEach((b,i)=>b.setAttribute('aria-pressed',String(selected===i)));
+ [$('#old'),$('#new')].forEach((b,i)=>b.setAttribute('aria-pressed',String(version===i)));
+ $('#ask').textContent=item.prompt;$('#step').textContent=(step+1)+' / 3';$('#prev').disabled=step===0;$('#next').disabled=step===2;
+ $('#reason').textContent=item.why;$('#full').href=one.file+'#2.'+(step+1);
+ [...document.querySelectorAll('article')].forEach((a,i)=>{const row=item.versions[i].stops[step];a.querySelector('h3').textContent=row.heading;a.querySelector('p').textContent=row.copy;a.classList.toggle('chosen',i===version)});
+ if(!frame||frame.dataset.file!==one.file){
+   const el=document.createElement('iframe');el.title=item.name+' · '+(version?'修改后':'修改前');el.tabIndex=-1;el.sandbox='allow-scripts';el.dataset.file=one.file;
+   el.onload=()=>{if(el===frame)el.contentWindow.postMessage({wd:'navigate',page:1,step,instant:true},'*')};
+   el.src=$('#full').getAttribute('href');frame=el;box.replaceChildren(el);scale();
+ }else frame.contentWindow.postMessage({wd:'navigate',page:1,step},'*');
+}
+function move(d){step=Math.max(0,Math.min(2,step+d));refresh()}
+$('#prev').onclick=()=>move(-1);$('#next').onclick=()=>move(1);$('#old').onclick=()=>{version=0;refresh()};$('#new').onclick=()=>{version=1;refresh()};
+addEventListener('keydown',e=>{if(!e.metaKey&&!e.ctrlKey&&!e.altKey&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();move(e.key==='ArrowLeft'?-1:1)}});
+addEventListener('message',e=>{if(e.source===frame?.contentWindow&&e.data?.wd==='beat')frame.dataset.shown=e.data.page+'.'+e.data.step});
+refresh();
+</script></body></html>

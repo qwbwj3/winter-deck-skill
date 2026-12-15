@@ -1,0 +1,174 @@
+{
+  "format": "winter-sankey/v1",
+  "unit": "万元",
+  "currency": "",
+  "integer": false,
+  "title": "培训份额里，外聘讲师用了多少？",
+  "subtitle": "年度预算复核 · 试算金额",
+  "totalFlow": 500,
+  "material": "ceramic",
+  "source": "模拟预算分配，不是企业披露。分母用培训组收到的经费；金额单位均为万元。",
+  "context": "500 万元中拨给培训 200 万元。外聘按培训实收金额的 30% 计，不是按 500 万元总预算计。",
+  "controls": [
+    {
+      "id": "teacher",
+      "label": "外聘占培训经费",
+      "mode": "rate",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "default": 30,
+      "unit": "%",
+      "basis": "inflow",
+      "linkId": "learn_teacher"
+    },
+    {
+      "id": "pool",
+      "label": "培训占总预算",
+      "mode": "rate",
+      "min": 20,
+      "max": 70,
+      "step": 1,
+      "default": 40,
+      "unit": "%",
+      "basis": "total",
+      "linkId": "allot_learn"
+    }
+  ],
+  "presets": [
+    {
+      "id": "whatif",
+      "label": "外聘改为一半",
+      "values": {
+        "teacher": 50
+      }
+    },
+    {
+      "id": "baseline",
+      "label": "恢复初始",
+      "values": {}
+    },
+    {
+      "id": "none",
+      "label": "不外聘",
+      "values": {
+        "teacher": 0
+      }
+    },
+    {
+      "id": "rise",
+      "label": "培训多拨 50 万元",
+      "values": {
+        "pool": 50
+      }
+    }
+  ],
+  "defaultFocus": "learn_teacher",
+  "traceOptions": [
+    "learn_teacher",
+    "learn",
+    "teacher",
+    "other"
+  ],
+  "outcomeId": "teacher",
+  "columns": [
+    {
+      "label": "总预算"
+    },
+    {
+      "label": "用途"
+    },
+    {
+      "label": "支出"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "allot",
+      "label": "年度总预算",
+      "short": "总预算",
+      "category": "source",
+      "col": 0,
+      "order": 0
+    },
+    {
+      "id": "learn",
+      "label": "培训经费",
+      "short": "培训",
+      "category": "retained",
+      "col": 1,
+      "order": 0
+    },
+    {
+      "id": "other",
+      "label": "其他经费",
+      "short": "其他",
+      "category": "ops",
+      "col": 1,
+      "order": 1
+    },
+    {
+      "id": "teacher",
+      "label": "外聘讲师",
+      "short": "外聘",
+      "category": "drain",
+      "col": 2,
+      "order": 0
+    },
+    {
+      "id": "self",
+      "label": "内部培训",
+      "short": "内部培训",
+      "category": "retained",
+      "col": 2,
+      "order": 1
+    },
+    {
+      "id": "rest",
+      "label": "其他支出",
+      "short": "其他支出",
+      "category": "ops",
+      "col": 2,
+      "order": 2
+    }
+  ],
+  "links": [
+    {
+      "id": "allot_learn",
+      "source": "allot",
+      "target": "learn",
+      "value": 200,
+      "rule": "control",
+      "controlId": "pool"
+    },
+    {
+      "id": "allot_other",
+      "source": "allot",
+      "target": "other",
+      "value": 300,
+      "rule": "residual"
+    },
+    {
+      "id": "learn_teacher",
+      "source": "learn",
+      "target": "teacher",
+      "value": 60,
+      "rule": "control",
+      "controlId": "teacher"
+    },
+    {
+      "id": "learn_self",
+      "source": "learn",
+      "target": "self",
+      "value": 140,
+      "rule": "residual"
+    },
+    {
+      "id": "other_rest",
+      "source": "other",
+      "target": "rest",
+      "value": 300,
+      "rule": "passthrough"
+    }
+  ]
+}

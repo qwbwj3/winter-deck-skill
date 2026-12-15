@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';base-uri 'none';form-action 'none';img-src data:">
+<title>产能对照</title><style>@@CSS@@</style></head>
+<body><main>
+<header>
+  <div class="brand-row"><a id="back" hidden href="index.html">← 图录</a><strong id="subtitle"></strong></div>
+  <div class="head-actions"><button id="resetOrbit" type="button" hidden>回正 ↺</button><button id="data" type="button">核对数据 ↗</button></div>
+</header>
+<section class="mast"><h1 id="title"></h1></section>
+<section class="body">
+  <figure>
+    <div class="scale"><span id="scale"></span><span id="renderMode" hidden>简化投影</span><span id="hudCam"></span></div>
+    <div id="stageWrap" role="group" aria-label="各环节的能力">
+      <canvas aria-hidden="true" id="gl"></canvas><canvas aria-hidden="true" id="hud"></canvas>
+      <div id="stations"></div><strong id="deltaTag" hidden></strong>
+    </div>
+    <figcaption>
+      <span id="legend"></span>
+    </figcaption>
+    <p id="inspection" hidden></p>
+  </figure>
+  <aside>
+    <section class="reading">
+      <div class="phase"><span id="phase"></span></div>
+      <h2 id="point"></h2>
+      <div class="metric"><span id="metricName"></span><strong id="val"></strong></div>
+      <p id="measure"></p>
+      <p id="copy"></p>
+      <p id="valveStatus" role="status" hidden></p>
+    </section>
+    <button type="button" id="demo">重看提速前后 ↺</button>
+    <div id="valveBox" hidden>
+      <div id="slidersWrap"></div>
+      <div class="quick-actions">
+        <button id="btnWidenBn" class="primary" type="button">扩瓶颈</button>
+        <button id="btnBoostNonBn" type="button">扩其他站</button>
+        <button id="undo" type="button" disabled>撤回</button>
+        <button id="btnResetCaps" type="button">恢复原值</button>
+      </div>
+    </div>
+  </aside>
+</section>
+<footer><nav id="steps" aria-label="查看方式"></nav><div class="controls"><button id="prev" aria-label="上一步" type="button">←</button><button id="next" type="button" aria-label="下一步">→</button></div></footer>
+</main>
+<dialog id="ledger" aria-labelledby="ledgerTitle">
+  <div class="ledger-head"><h2 id="ledgerTitle">各站能力</h2><button id="closeLedger" autofocus type="button">关闭 ×</button></div>
+  <p id="context"></p>
+  <div class="scroll" tabindex="0"><table><thead></thead><tbody></tbody></table></div>
+  <p id="formula"></p><p id="source"></p>
+</dialog>
+<script type="application/json" id="brief">@@DATA@@</script>
+<script>'use strict';@@JS@@</script></body></html>

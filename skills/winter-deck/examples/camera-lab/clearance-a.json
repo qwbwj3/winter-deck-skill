@@ -1,0 +1,12 @@
+{
+  "kind": "clearance",
+  "title": "两根展台横梁能错层通过吗？",
+  "context": "布展剖面 · 项目给定的最小净距为 150 mm",
+  "source": "原创几何设计题 CL-A。数值为本示例给定的外包络尺寸，非现场测量或搭建规范。",
+  "unit": "mm",
+  "required": 150,
+  "runs": [
+    {"label":"屏架顶梁","start":[-1150,0],"end":[1350,0],"width":240,"height":2400,"depth":160},
+    {"label":"桁架下弦","start":[0,-1200],"end":[0,1350],"width":320,"height":2780,"depth":240}
+  ]
+}

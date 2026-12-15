@@ -1,0 +1,205 @@
+{
+  "format": "winter-sankey/v1",
+  "title": "周六归档的工单，哪天来的？",
+  "subtitle": "工单复盘  /  按日期顺序排列",
+  "context": "同一批工单，依次登记、收到首次答复、完成归档。每列都按日期从早到晚排列。试算时，只有周一登记的一批可在周四、周五之间调配首响日期。",
+  "source": "原创排班教学题。假定周三、周四首次答复的工单在周五归档，周五首次答复的在周六归档；允许提前处理但不新增工单。",
+  "currency": "",
+  "unit": "件",
+  "integer": true,
+  "totalFlow": 240,
+  "outcomeId": "sat_archive",
+  "defaultFocus": "m_f",
+  "traceOptions": [
+    "m_f",
+    "t_w",
+    "sat_archive"
+  ],
+  "columns": [
+    {
+      "label": "登记日"
+    },
+    {
+      "label": "首次答复"
+    },
+    {
+      "label": "归档日"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "mon",
+      "label": "周一登记",
+      "col": 0,
+      "order": 0,
+      "short": "周一",
+      "category": "source"
+    },
+    {
+      "id": "tue",
+      "label": "周二登记",
+      "col": 0,
+      "order": 1,
+      "short": "周二",
+      "category": "source"
+    },
+    {
+      "id": "wed",
+      "label": "周三登记",
+      "col": 0,
+      "order": 2,
+      "short": "周三",
+      "category": "source"
+    },
+    {
+      "id": "wed_reply",
+      "label": "周三首响",
+      "col": 1,
+      "order": 0,
+      "short": "周三",
+      "category": "retained"
+    },
+    {
+      "id": "thu_reply",
+      "label": "周四首响",
+      "col": 1,
+      "order": 1,
+      "short": "周四",
+      "category": "ops"
+    },
+    {
+      "id": "fri_reply",
+      "label": "周五首响",
+      "col": 1,
+      "order": 2,
+      "short": "周五",
+      "category": "drain"
+    },
+    {
+      "id": "fri_archive",
+      "label": "周五归档",
+      "col": 2,
+      "order": 0,
+      "short": "周五",
+      "category": "retained"
+    },
+    {
+      "id": "sat_archive",
+      "label": "周六归档",
+      "col": 2,
+      "order": 1,
+      "short": "周六",
+      "category": "drain"
+    }
+  ],
+  "links": [
+    {
+      "id": "m_w",
+      "source": "mon",
+      "target": "wed_reply",
+      "value": 50,
+      "rule": "fixed"
+    },
+    {
+      "id": "m_t",
+      "source": "mon",
+      "target": "thu_reply",
+      "value": 20,
+      "rule": "control",
+      "controlId": "advance"
+    },
+    {
+      "id": "m_f",
+      "source": "mon",
+      "target": "fri_reply",
+      "value": 30,
+      "rule": "residual"
+    },
+    {
+      "id": "t_w",
+      "source": "tue",
+      "target": "wed_reply",
+      "value": 22,
+      "rule": "fixed"
+    },
+    {
+      "id": "t_t",
+      "source": "tue",
+      "target": "thu_reply",
+      "value": 58,
+      "rule": "fixed"
+    },
+    {
+      "id": "w_w",
+      "source": "wed",
+      "target": "wed_reply",
+      "value": 8,
+      "rule": "fixed"
+    },
+    {
+      "id": "w_t",
+      "source": "wed",
+      "target": "thu_reply",
+      "value": 22,
+      "rule": "fixed"
+    },
+    {
+      "id": "w_f",
+      "source": "wed",
+      "target": "fri_reply",
+      "value": 30,
+      "rule": "fixed"
+    },
+    {
+      "id": "w_a",
+      "source": "wed_reply",
+      "target": "fri_archive",
+      "value": 80,
+      "rule": "passthrough"
+    },
+    {
+      "id": "t_a",
+      "source": "thu_reply",
+      "target": "fri_archive",
+      "value": 100,
+      "rule": "passthrough"
+    },
+    {
+      "id": "f_a",
+      "source": "fri_reply",
+      "target": "sat_archive",
+      "value": 60,
+      "rule": "passthrough"
+    }
+  ],
+  "controls": [
+    {
+      "id": "advance",
+      "label": "周一登记 · 调至周四首响",
+      "short": "周四首响",
+      "unit": "件",
+      "mode": "amount",
+      "min": 10,
+      "max": 45,
+      "default": 20,
+      "step": 1,
+      "linkId": "m_t"
+    }
+  ],
+  "presets": [
+    {
+      "id": "earlier",
+      "label": "提前 20 件",
+      "values": {
+        "advance": 40
+      }
+    },
+    {
+      "id": "baseline",
+      "label": "恢复初始",
+      "values": {
+        "advance": 20
+      }
+    }
+  ]
+}

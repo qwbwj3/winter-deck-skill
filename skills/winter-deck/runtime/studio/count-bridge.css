@@ -1,0 +1,15 @@
+.wd-count-bridge{position:absolute;inset:0;z-index:4;overflow:hidden;pointer-events:none;isolation:isolate}
+.wd-count-unit{position:absolute;display:block;overflow:hidden;transform:translateZ(0);pointer-events:none;color:#283731;will-change:left,top,width,height;box-shadow:0 2px 0 #2224}
+.wd-count-face{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:.38em;overflow:hidden;padding:0 5%;font:600 clamp(12px,1.14vw,17px)/1.2 -apple-system,BlinkMacSystemFont,"PingFang SC",PHT,"Microsoft YaHei",sans-serif}
+.wd-count-face span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;max-width:100%;text-wrap:balance}
+.wd-count-id{flex:none;font:700 .82em/1.2 ui-monospace,monospace;letter-spacing:.012em;border-bottom:1px solid currentColor}
+.wd-count-seam{position:absolute;inset:0 auto 0 0;width:1px;background:#163029}
+@media(prefers-reduced-motion:reduce){.wd-count-bridge{display:none!important}}
+
+.wd-count-category{position:absolute;transform:translateX(-50%);background:var(--desk-bg);color:var(--desk-fg);font:630 clamp(15px,1.65vw,26px)/1.24 PHT,system-ui,sans-serif;white-space:nowrap;padding:.15em .38em;text-align:center}
+.wd-count-face{font-size:clamp(13px,1.31vw,21px);justify-content:flex-start;padding-inline:7%;letter-spacing:-.022em}
+.wd-count-id{color:#93451f;font-weight:650}
+@media(max-width:550px){.wd-count-face{font-size:13px}.wd-count-category{font-size:15px}}
+
+[data-direction=field-notes] .wd-count-unit{box-shadow:inset 0 0 0 1.4px #814c3680,0 3px 0 #69482d42}
+.wd-count-face{border-left:3px solid #a56841}

@@ -1,0 +1,104 @@
+{
+  "format": "winter-sankey/v1",
+  "unit": "套",
+  "currency": "",
+  "integer": true,
+  "title": "下午领走的物料里，东区有多少套？",
+  "subtitle": "年会物料盘点 · 只留了两张合计表",
+  "totalFlow": 120,
+  "material": "obsidian",
+  "source": "年会筹备演练。东区交来 95 套、西区交来 25 套，混放后上午领走 70 套、下午 50 套。没有保留每套的来源与领用时间对照表。",
+  "context": "两份记录核的是同一批物料。合起来后没有再按区域登记，只能算出范围。",
+  "outcomeId": "later",
+  "defaultFocus": "east",
+  "traceOptions": [
+    "east",
+    "west",
+    "later",
+    "early",
+    "store_later"
+  ],
+  "columns": [
+    {
+      "label": "交来"
+    },
+    {
+      "label": "汇总"
+    },
+    {
+      "label": "领取"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "east",
+      "label": "东区交来",
+      "short": "东区",
+      "category": "source",
+      "col": 0,
+      "order": 0
+    },
+    {
+      "id": "west",
+      "label": "西区交来",
+      "short": "西区",
+      "category": "source",
+      "col": 0,
+      "order": 1
+    },
+    {
+      "id": "store",
+      "label": "统一存放",
+      "short": "统一存放",
+      "category": "ops",
+      "col": 1,
+      "order": 0
+    },
+    {
+      "id": "early",
+      "label": "上午领取",
+      "short": "上午",
+      "category": "retained",
+      "col": 2,
+      "order": 0
+    },
+    {
+      "id": "later",
+      "label": "下午领取",
+      "short": "下午",
+      "category": "drain",
+      "col": 2,
+      "order": 1
+    }
+  ],
+  "links": [
+    {
+      "id": "east_store",
+      "source": "east",
+      "target": "store",
+      "value": 95,
+      "rule": "passthrough"
+    },
+    {
+      "id": "west_store",
+      "source": "west",
+      "target": "store",
+      "value": 25,
+      "rule": "passthrough"
+    },
+    {
+      "id": "store_early",
+      "source": "store",
+      "target": "early",
+      "value": 70,
+      "rule": "passthrough"
+    },
+    {
+      "id": "store_later",
+      "source": "store",
+      "target": "later",
+      "value": 50,
+      "rule": "passthrough"
+    }
+  ]
+}

@@ -1,0 +1,146 @@
+{
+  "format": "winter-lightbox/v1",
+  "example": true,
+  "xScale": "linear",
+  "xCompare": "delta",
+  "yOrder": "asc",
+  "heroPair": [
+    "q06",
+    "q01"
+  ],
+  "title": "哪些团队省了工时，也减少了返工？",
+  "subtitle": "制作团队复盘 · 今年与上年之差",
+  "source": "演算数据。人时变化和返工单变化都是今年减去年，负值才表示减少。不能将各组变化简单当作外包成本节省。",
+  "xLabel": "工时变化",
+  "xUnit": "人时",
+  "yLabel": "返工单变化",
+  "yUnit": "单",
+  "xDomain": [
+    -80,
+    80
+  ],
+  "yDomain": [
+    -14,
+    14
+  ],
+  "defaultCutX": 0,
+  "defaultCutY": 0,
+  "categories": [
+    {
+      "id": "g0",
+      "label": "制作"
+    },
+    {
+      "id": "g1",
+      "label": "运营"
+    },
+    {
+      "id": "g2",
+      "label": "后期"
+    }
+  ],
+  "slides": [
+    {
+      "id": "q01",
+      "category": "g0",
+      "short": "东湖",
+      "name": "东湖工作组",
+      "xValue": -71,
+      "yValue": -8
+    },
+    {
+      "id": "q02",
+      "category": "g1",
+      "short": "西岸",
+      "name": "西岸工作组",
+      "xValue": -54,
+      "yValue": 2
+    },
+    {
+      "id": "q03",
+      "category": "g2",
+      "short": "南门",
+      "name": "南门工作组",
+      "xValue": -38,
+      "yValue": -5
+    },
+    {
+      "id": "q04",
+      "category": "g0",
+      "short": "北站",
+      "name": "北站工作组",
+      "xValue": -9,
+      "yValue": -8
+    },
+    {
+      "id": "q05",
+      "category": "g1",
+      "short": "滨河",
+      "name": "滨河工作组",
+      "xValue": 0,
+      "yValue": -1
+    },
+    {
+      "id": "q06",
+      "category": "g2",
+      "short": "环城",
+      "name": "环城工作组",
+      "xValue": 42,
+      "yValue": -12
+    },
+    {
+      "id": "q07",
+      "category": "g0",
+      "short": "南山",
+      "name": "南山工作组",
+      "xValue": 55,
+      "yValue": 8
+    },
+    {
+      "id": "q08",
+      "category": "g1",
+      "short": "新港",
+      "name": "新港工作组",
+      "xValue": 16,
+      "yValue": 0
+    },
+    {
+      "id": "q09",
+      "category": "g2",
+      "short": "云谷",
+      "name": "云谷工作组",
+      "xValue": 33,
+      "yValue": -3
+    },
+    {
+      "id": "q10",
+      "category": "g0",
+      "short": "青石",
+      "name": "青石工作组",
+      "xValue": 9,
+      "yValue": 8
+    },
+    {
+      "id": "q11",
+      "category": "g1",
+      "short": "岭北",
+      "name": "岭北工作组",
+      "xValue": 0,
+      "yValue": 0
+    },
+    {
+      "id": "q12",
+      "category": "g2",
+      "short": "临江",
+      "name": "临江工作组",
+      "xValue": 75,
+      "yValue": 10
+    }
+  ],
+  "focusQuadrant": "flat",
+  "quadrants": {
+    "flat": {
+      "title": "工时和返工单都减少"
+    }
+  }
+}

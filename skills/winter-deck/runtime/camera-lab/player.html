@@ -1,0 +1,11 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Winter Deck</title><style>@@CSS@@</style></head>
+<body><main>
+<header><div class="brand-row"><a id="back" hidden href="index.html">← 图录</a><strong id="topic"></strong></div><div class="head-actions"><button id="resetOrbit" type="button" hidden>恢复视角 ↺</button><button id="data" type="button">核对数据 <span>↗</span></button></div></header>
+<section class="mast"><p class="eyebrow"><b id="num"></b><span class="dot" aria-hidden="true"></span><span id="series"></span></p><h1 id="title"></h1></section>
+<section class="body">
+<figure class="stage"><div class="stage-frame"><span class="corner tl" aria-hidden="true"></span><span class="corner tr" aria-hidden="true"></span><span class="corner bl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span><svg id="art" viewBox="0 0 960 560" aria-labelledby="svgTitle svgDesc" role="img"><title id="svgTitle"></title><desc id="svgDesc"></desc><defs id="defs"></defs><g id="backdrop" aria-hidden="true"></g><g id="scene"></g></svg></div><figcaption><span id="plate"></span><b id="cameraNote"></b></figcaption></figure>
+<article aria-live="polite"><div class="phase"><b id="count"></b><span id="phase"></span></div><h2 id="point"></h2><p id="copy"></p><div class="metric"><strong id="value"></strong><small id="measure"></small></div></article>
+</section>
+<footer><div id="steps" aria-label="查看各步"></div><div class="controls"><button id="prev" type="button" aria-label="上一步">←</button><button id="next" type="button">下一步 →</button></div></footer>
+</main><dialog id="sheet"><form method="dialog"><button>关闭 ×</button></form><p class="eyebrow">核对原始记录</p><h2>原始条件与读数</h2><p id="context"></p><details><summary>这一步怎么看</summary><p id="method"></p></details><div class="table-scroll" tabindex="0"><table><thead></thead><tbody></tbody></table></div><p id="source"></p><details><summary>查看输入 JSON</summary><pre id="fields"></pre></details></dialog>
+<script type="application/json" id="brief">@@DATA@@</script><script>'use strict';const makeStudy=(()=>{@@MODEL@@;return makeStudy})();@@PLAYER@@</script></body></html>

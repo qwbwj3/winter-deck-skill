@@ -1,0 +1,19 @@
+{
+  "kind": "pareto",
+  "title": "选展灯，只看光通量和显色吗？",
+  "context": "五套示教灯具在同一工况下比较；光通量和一般显色指数越大越好，输入功率越小越好。只做三项初筛，不涉及安装、供电方案或选购建议。",
+  "source": "原创教学样本。名称与指标均为假设，并非商品规格、试验记录或照明标准。",
+  "axes": [
+    { "label": "光通量", "unit": "lm", "direction": "max" },
+    { "label": "显色指数", "unit": "Ra", "direction": "max" },
+    { "label": "功率", "unit": "W", "direction": "min" }
+  ],
+  "options": [
+    { "id": "rich", "label": "高显灯", "values": [1260, 97, 24] },
+    { "id": "spare", "label": "旧样灯", "values": [990, 85, 22] },
+    { "id": "booth", "label": "展厅灯", "values": [1450, 93, 19] },
+    { "id": "portable", "label": "便携灯", "values": [1180, 90, 11] },
+    { "id": "bright", "label": "强光灯", "values": [1660, 87, 21] }
+  ],
+  "pair": ["booth", "portable"]
+}

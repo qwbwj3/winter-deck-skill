@@ -1,0 +1,20 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';img-src data:;form-action 'none';base-uri 'none'"><title>合并比率</title><style>@@CSS@@</style></head><body>
+<main id="deck"><header><b id="context"></b><div><button id="source" type="button">查看原数</button><button id="full" type="button" aria-label="切换全屏">全屏 ↗</button></div></header>
+<div class="spread">
+  <article class="story">
+    <div class="ey"><span id="folio"></span><span id="phase"></span></div>
+    <h1 id="headline"></h1>
+    <div class="readout" aria-live="polite">
+      <div id="aggregate" hidden><p id="what"></p><div class="result"><b id="pooled"></b><span>%</span></div></div>
+      <div class="annotation"><span id="label"></span><strong class="big"><span id="value"></span><span id="unit"></span></strong></div>
+      <p id="explain"></p>
+    </div>
+  </article>
+  <figure><div id="meter"><svg id="art" role="img" aria-label="两组比率和合并比率"></svg></div>
+    <figcaption><span id="key"></span><span id="axisDesc"></span></figcaption>
+    <div class="probeSlot"><div id="probe" hidden><label id="weightLabel" for="weight">试调占比</label><input id="weight" type="range" min="0" max="100" step=".1" aria-label="假设第一组占比"><output id="currentWeight"></output><button id="restore" type="button">恢复原数</button></div></div>
+  </figure>
+</div>
+<footer><nav id="tabs" aria-label="对比步骤"></nav><div class="ctrl"><button id="prev" type="button" aria-label="上一步">←</button><button id="next" type="button">下一步 →</button></div></footer></main>
+<dialog id="ledger" aria-labelledby="why"><div class="dialog-head"><h2 id="why">核对实际合计</h2><form method="dialog"><button class="close" type="submit">关闭 ×</button></form></div><p id="method"></p><div class="overflow"><table><caption id="cap"></caption><thead></thead><tbody></tbody><tfoot></tfoot></table></div><p id="formula"></p><p class="ref"><a id="ref" target="_blank" rel="noopener noreferrer"></a></p></dialog>
+<script type="application/json" id="brief">@@DATA@@</script><script>@@JS@@</script></body></html>

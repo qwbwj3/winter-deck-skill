@@ -1,0 +1,87 @@
+{
+  "format": "winter-edition/v2",
+  "title": "绕一点，\n反而近了？",
+  "subtitle": "从东京到洛杉矶，两条线的起点和终点相同。保持航向和走最短路线，能差多远？",
+  "folio": "地图读法",
+  "edition": "跨洋航路  /  几何课",
+  "notes": "先不报里程。请大家在屏幕上指一指，哪一条看起来更短。",
+  "pages": [
+    {
+      "id": "north",
+      "type": "study",
+      "kicker": "北太平洋",
+      "data": {
+        "kind": "globe",
+        "title": "{{origin}}到{{destination}}，哪条路线更短？",
+        "context": "跨北太平洋几何比较。橙线和蓝线的起点、终点完全相同。",
+        "source": "城市代表点：IANA tzdb，macOS zone.tab（配套 tzdata.zi 2026f-rearguard），Asia/Tokyo +353916+1394441；America/Los_Angeles +340308-1181434；位置表 https://data.iana.org/time-zones/tzdb/zone.tab 。海岸轮廓：Natural Earth 1:110m Land，公有领域 https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/ 。按 R = 6371 km 的球体计算；不代表实际航班或海运路径。",
+        "places": [
+          {
+            "label": "东京",
+            "lat": 35.6544444,
+            "lon": 139.7447222
+          },
+          {
+            "label": "洛杉矶",
+            "lat": 34.0522222,
+            "lon": -118.2427778
+          }
+        ]
+      },
+      "notes": "两条路线的起点和终点相同。先让大家估一估哪条更短，再比较两段里程。",
+      "title": "{{origin}}到{{destination}}，最短路线为什么向{{bend}}弯？"
+    },
+    {
+      "id": "distance",
+      "type": "statement",
+      "kicker": "两种走法",
+      "title": "{{origin}}到{{destination}}，看着绕远的路线反而更短",
+      "body": "在理想球体上，走最短路线比始终保持同一航向约少走 {{metric}}。实际航班还要考虑天气等条件。",
+      "notes": "只在理想球体上比较最短弧和恒向线。",
+      "from": "north",
+      "stop": 1
+    },
+    {
+      "id": "south",
+      "type": "study",
+      "kicker": "南太平洋",
+      "data": {
+        "kind": "globe",
+        "title": "{{origin}}到{{destination}}，哪条路线更短？",
+        "context": "跨南太平洋几何比较，用南半球城市复核。",
+        "source": "城市代表点：IANA tzdb，macOS zone.tab（配套 tzdata.zi 2026f-rearguard），Australia/Sydney -3352+15113；America/Santiago -3327-07040；位置表 https://data.iana.org/time-zones/tzdb/zone.tab 。海岸轮廓：Natural Earth 1:110m Land，公有领域 https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/ 。按 R = 6371 km 的球体计算；不代表实际航班或海运路径。",
+        "places": [
+          {
+            "label": "悉尼",
+            "lat": -33.8666667,
+            "lon": 151.2166667
+          },
+          {
+            "label": "圣地亚哥",
+            "lat": -33.45,
+            "lon": -70.6666667
+          }
+        ]
+      },
+      "notes": "换到南半球再看。不能把第一题的“向北”当成通用规则。",
+      "title": "{{origin}}到{{destination}}，最短路线为什么向{{bend}}弯？"
+    },
+    {
+      "id": "actions",
+      "type": "decide",
+      "kicker": "下一步",
+      "title": "读航路图，先核对两件事。",
+      "items": [
+        {
+          "head": "看端点",
+          "body": "两条线是否确实从同一点出发、到同一点结束？"
+        },
+        {
+          "head": "看目标",
+          "body": "要保持罗盘航向，还是比理想球面上的距离？这里没有把天气和实际航路算进去。"
+        }
+      ],
+      "notes": "这是几何比较，不是航班推荐。"
+    }
+  ]
+}

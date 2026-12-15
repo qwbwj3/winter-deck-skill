@@ -1,0 +1,1128 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Winter Deck</title><style>:root{
+  --paper:#f5f1e6;
+  --paper-hi:#fcfaf3;
+  --paper-lo:#e8e1d2;
+  --ink:#1a2622;
+  --gray:#4d5d57;
+  --muted:#7c8a83;
+  --line:rgba(26,38,34,.14);
+  --line-strong:rgba(26,38,34,.78);
+  --accent:#b0402c;
+  --accent-soft:rgba(176,64,44,.09);
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --serif:"Songti SC","STSong","Noto Serif CJK SC",Georgia,serif;
+  font:16px/1.5 var(--sans);
+  color:var(--ink);
+  background:var(--paper);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  color:var(--ink);
+  background:
+    radial-gradient(ellipse 88% 72% at 36% 32%,var(--paper-hi) 0%,var(--paper) 54%,var(--paper-lo) 100%);
+  -webkit-font-smoothing:antialiased;
+}
+button,a,summary{font:inherit;color:inherit}
+button,summary{cursor:pointer}
+button{background:transparent;border:0;padding:7px 12px;transition:color .2s ease,background-color .2s ease,border-color .2s ease,transform .16s ease,box-shadow .2s ease}
+a{color:inherit}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+button:disabled{opacity:.3;cursor:default;transform:none}
+
+main{
+  width:min(100%,1820px);
+  min-height:540px;
+  height:100svh;
+  margin:auto;
+  padding:0 clamp(18px,3.6vw,68px);
+  display:grid;
+  grid-template-rows:52px auto minmax(0,1fr) 66px;
+}
+
+header,footer,.phase,.controls,.eyebrow,figcaption,.brand-row,.head-actions{display:flex;align-items:center}
+header,footer,figcaption{justify-content:space-between}
+header{
+  border-bottom:1px solid var(--line-strong);
+  font-size:12px;
+  letter-spacing:.08em;
+}
+header strong,.eyebrow,figcaption,#count,.metric strong,#steps b,.telemetry{font-family:var(--mono)}
+header strong{font-size:13px;letter-spacing:.12em}
+header .slash{color:var(--muted);margin:0 9px}
+header .sub{color:var(--gray);letter-spacing:.06em}
+.head-actions{gap:8px}
+header button{
+  color:var(--gray);
+  letter-spacing:.02em;
+  min-height:34px;
+  border-radius:999px;
+  padding:5px 12px;
+  font-size:12px;
+  border:1px solid transparent;
+}
+header button:hover{color:var(--ink);background:rgba(26,38,34,.05);border-color:var(--line)}
+#resetOrbit{
+  color:var(--accent);
+  border-color:color-mix(in srgb,var(--accent) 32%,transparent);
+  background:color-mix(in srgb,var(--accent) 8%,var(--paper-hi));
+  font-family:var(--mono);
+  font-size:11px;
+}
+#resetOrbit[hidden]{display:none}
+#back{margin-right:16px;text-decoration:none;border-right:1px solid var(--line);padding-right:14px;color:var(--gray)}
+#back:hover{color:var(--accent)}
+
+.mast{margin-top:clamp(14px,2.8vh,32px)}
+.eyebrow{
+  gap:9px;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.12em;
+  color:var(--gray);
+  margin:0;
+  text-transform:uppercase;
+}
+.eyebrow b{color:var(--accent)}
+.eyebrow .dot{width:4px;height:4px;border-radius:50%;background:var(--accent);opacity:.65}
+h1{
+  margin:.14em 0 0;
+  font:650 clamp(27px,3.35vw,60px)/1.16 var(--serif);
+  letter-spacing:-.032em;
+  text-wrap:balance;
+}
+
+.body{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(248px,24%);
+  gap:clamp(22px,3vw,58px);
+  min-height:0;
+  align-items:center;
+  padding:clamp(10px,1.8vh,22px) 0;
+}
+
+figure.stage{
+  margin:0;
+  align-self:stretch;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  min-width:0;
+  min-height:0;
+}
+.stage-frame{
+  position:relative;
+  flex:1 1 auto;
+  min-height:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:14px;
+  border:1px solid rgba(26,38,34,.11);
+  background:
+    radial-gradient(circle at 50% 44%,rgba(255,254,249,.94) 0%,rgba(247,243,233,.72) 66%,rgba(235,229,215,.55) 100%),
+    radial-gradient(rgba(26,38,34,.08) 1px,transparent 1px);
+  background-size:100% 100%,22px 22px;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.9),
+    inset 0 -18px 36px rgba(34,45,41,.035),
+    0 14px 36px -22px rgba(24,35,31,.24);
+  overflow:hidden;
+}
+.corner{
+  position:absolute;
+  width:11px;
+  height:11px;
+  pointer-events:none;
+  border-color:rgba(26,38,34,.28);
+  border-style:solid;
+  border-width:0;
+  z-index:2;
+}
+.corner.tl{top:10px;left:10px;border-top-width:1.2px;border-left-width:1.2px}
+.corner.tr{top:10px;right:10px;border-top-width:1.2px;border-right-width:1.2px}
+.corner.bl{bottom:10px;left:10px;border-bottom-width:1.2px;border-left-width:1.2px}
+.corner.br{bottom:10px;right:10px;border-bottom-width:1.2px;border-right-width:1.2px}
+
+#art{
+  display:block;
+  width:100%;
+  min-height:0;
+  max-height:100%;
+  flex:1 1 auto;
+  overflow:hidden;
+  cursor:grab;
+  user-select:none;
+  touch-action:pan-y;
+}
+#art.orbiting{cursor:grabbing}
+#art text{
+  font-family:var(--sans);
+  paint-order:stroke fill;
+  stroke:#faf7ef;
+  stroke-width:4.4px;
+  stroke-linejoin:round;
+  letter-spacing:.01em;
+}
+.telemetry{
+  position:absolute;
+  left:14px;
+  right:14px;
+  bottom:10px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  font-size:10px;
+  letter-spacing:.08em;
+  color:var(--muted);
+  pointer-events:none;
+}
+.telemetry span{
+  background:rgba(250,247,239,.78);
+  backdrop-filter:blur(6px);
+  padding:2px 8px;
+  border-radius:999px;
+  border:1px solid rgba(26,38,34,.08);
+}
+
+figcaption{
+  min-height:28px;
+  margin-top:7px;
+  color:var(--gray);
+  font-size:10px;
+  letter-spacing:.09em;
+}
+figcaption b{font:600 11px/1.2 var(--sans);letter-spacing:.04em;color:var(--ink)}
+
+article{
+  min-width:0;
+  padding:clamp(14px,2.2vh,24px) 0;
+}
+.phase{
+  gap:10px;
+  color:var(--gray);
+  font:650 12px/1.4 var(--sans);
+  letter-spacing:.04em;
+}
+.phase b{
+  color:var(--accent);
+  background:color-mix(in srgb,var(--accent) 11%,transparent);
+  border:1px solid color-mix(in srgb,var(--accent) 26%,transparent);
+  padding:2px 8px;
+  border-radius:999px;
+  font-size:11px;
+  letter-spacing:.06em;
+}
+h2{
+  font-size:clamp(22px,1.95vw,36px);
+  line-height:1.24;
+  font-weight:700;
+  letter-spacing:-.035em;
+  margin:14px 0 11px;
+  text-wrap:balance;
+  overflow-wrap:anywhere;
+}
+#copy{
+  color:var(--gray);
+  line-height:1.78;
+  font-size:clamp(14px,1.02vw,18px);
+  margin:0;
+}
+.metric{
+  margin-top:clamp(20px,3.8vh,48px);
+  padding:14px 16px 14px 18px;
+  border-radius:10px;
+  border:1px solid color-mix(in srgb,var(--accent) 22%,rgba(26,38,34,.09));
+  border-left:3.5px solid var(--accent);
+  background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 7%,var(--paper-hi)) 0%,rgba(255,253,248,.68) 100%);
+  box-shadow:0 8px 24px -18px rgba(24,35,31,.25);
+}
+.metric strong{
+  display:block;
+  font-size:clamp(24px,2.25vw,42px);
+  line-height:1.15;
+  color:var(--accent);
+  letter-spacing:-.045em;
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+}
+.metric small{
+  display:block;
+  margin-top:5px;
+  color:var(--gray);
+  font-size:12px;
+  letter-spacing:.02em;
+}
+
+footer{
+  border-top:1px solid var(--line-strong);
+  gap:14px;
+}
+#steps{display:flex;gap:6px;min-width:0}
+#steps button{
+  position:relative;
+  font-size:12.5px;
+  white-space:nowrap;
+  min-height:40px;
+  color:var(--gray);
+  padding:6px 11px;
+  border-radius:8px;
+}
+#steps button:hover:not([aria-current=step]){color:var(--ink);background:rgba(26,38,34,.045)}
+#steps b{color:var(--muted);margin-right:6px;font-size:11px}
+#steps [aria-current=step]{
+  color:var(--accent);
+  font-weight:720;
+  background:color-mix(in srgb,var(--accent) 10%,transparent);
+}
+#steps [aria-current=step] b{color:var(--accent)}
+#steps [aria-current=step]::after{
+  content:'';
+  position:absolute;
+  left:10px;
+  right:10px;
+  bottom:3px;
+  height:2px;
+  border-radius:2px;
+  background:var(--accent);
+}
+
+.controls{gap:8px}
+.controls button{min-height:38px;border-radius:8px;font-size:13px;font-weight:580}
+#prev{border:1px solid var(--line);background:rgba(255,253,248,.7)}
+#prev:hover:not(:disabled){border-color:var(--ink);background:var(--paper-hi)}
+#next{
+  background:linear-gradient(180deg,#253630 0%,#16221e 100%);
+  color:#fcf8ec;
+  min-width:110px;
+  box-shadow:0 6px 16px -8px rgba(22,34,30,.55),inset 0 1px 0 rgba(255,255,255,.16);
+}
+#next:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 9px 20px -9px rgba(22,34,30,.65)}
+#next:active:not(:disabled){transform:translateY(0)}
+
+dialog{
+  color:var(--ink);
+  background:var(--paper-hi);
+  border:1px solid var(--line-strong);
+  border-radius:14px;
+  width:min(760px,94vw);
+  max-height:84svh;
+  padding:clamp(20px,3vw,34px);
+  box-shadow:0 28px 90px rgba(18,28,24,.34);
+  line-height:1.65;
+}
+dialog::backdrop{background:rgba(16,24,21,.56);backdrop-filter:blur(4px)}
+dialog form{float:right}
+dialog form button{border:1px solid var(--line);border-radius:7px;padding:4px 10px;font-size:12px}
+dialog h2{margin-top:6px;font-size:24px}
+dialog p{font-size:14px;overflow-wrap:anywhere}
+.table-scroll{overflow:auto;border:1px solid var(--line);border-radius:8px;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+td,th{border-bottom:1px solid var(--line);text-align:left;padding:9px 11px;min-width:4.5em}
+th{background:#ebe7db;font-weight:650}
+tbody tr:nth-child(even){background:rgba(26,38,34,.025)}
+pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:#efebe0;padding:12px;border-radius:8px}
+#source{color:var(--gray);font-size:12px}
+#source a{color:var(--accent);text-underline-offset:3px}
+
+@media(max-width:760px) and (orientation:portrait){
+  main{min-height:100svh;height:auto;padding:0 15px;grid-template-rows:44px auto 1fr auto}
+  .mast{margin:14px 0 0}
+  h1{font-size:clamp(25px,6.4vw,38px)}
+  .body{grid-template-columns:1fr;grid-template-rows:auto 1fr;gap:10px;align-content:start;align-items:start;padding:8px 0}
+  figure.stage{align-self:start}
+  .stage-frame{border-radius:10px}
+  #art{width:100%;height:auto;min-height:0;aspect-ratio:960/560}
+  .telemetry{display:none}
+  figcaption{margin-top:5px;min-height:22px}
+  article{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-content:start;padding:6px 0 14px}
+  .phase,h2,#copy,.metric{grid-column:1/3}
+  article h2{margin:6px 0;font-size:23px}
+  #copy{font-size:15px;line-height:1.56}
+  .metric{margin-top:12px;padding:10px 13px;display:flex;align-items:baseline;gap:11px}
+  .metric strong{font-size:24px}
+  .metric small{margin:0;font-size:12px}
+  footer{padding:7px 0 max(8px,env(safe-area-inset-bottom));gap:4px}
+  #steps button{font-size:0;padding:4px 9px}
+  #steps b{font-size:14px;margin:0}
+  .controls button{min-height:40px}
+  #prev{min-width:42px}
+  header strong{font-size:12px}
+  #back{margin-right:9px;padding-right:9px}
+}
+@media(max-height:540px) and (orientation:landscape){
+  main{height:100svh;min-height:312px;grid-template-rows:32px auto minmax(0,1fr) 42px;padding:0 16px}
+  .mast{margin-top:4px}
+  .eyebrow{font-size:9px}
+  h1{font-size:clamp(21px,3.2vw,31px)}
+  .body{grid-template-columns:minmax(0,1fr) minmax(195px,31%);gap:14px;padding:4px 0}
+  .telemetry{display:none}
+  article{padding:0}
+  h2{font-size:17px;margin:4px 0}
+  #copy{font-size:12px;line-height:1.4}
+  .phase{font-size:10px}
+  .metric{margin-top:6px;padding:6px 10px}
+  .metric strong{font-size:18px}
+  .metric small{font-size:10px;margin-top:1px}
+  .controls button{min-height:30px;padding:3px 10px;font-size:12px}
+  figcaption{min-height:16px;margin-top:2px;font-size:8px}
+  figcaption b{font-size:9px}
+}
+
+/* The exposition belongs to the model, not to a floating camera readout. */
+.stage-frame{border-color:transparent;box-shadow:none;background:transparent;overflow:visible}
+.stage-frame .corner,.stage-frame .telemetry,#plate{display:none}
+figcaption{justify-content:center;border:0}
+.metric{border:0;border-top:1px solid var(--line);border-radius:0;padding:12px 0 0;box-shadow:none;background:none}
+@media(max-width:760px),(max-height:540px){ .metric{padding:5px 0 0} }
+.trialBox{border:1px solid var(--rule,var(--line));padding:14px 18px;margin:1em 0;font-size:16px}.trialBox input{font:inherit;color:inherit;background:transparent;border:0;border-bottom:1px solid currentColor;padding:4px;width:5em;text-align:center}.trialBox output{display:block;font-weight:650;color:var(--accent);padding:.5em 0}
+[hidden]{display:none!important}#point,#copy,#title{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:760px) and (orientation:portrait) and (min-height:710px){
+ .body{align-content:center;grid-template-rows:auto auto;row-gap:2.8vh;padding-block:1.8vh 4vh}
+ .mast{margin-top:2.6vh}article h2{font-size:clamp(22px,6vw,28px)}#copy{font-size:clamp(16px,4.2vw,23px)}
+ .metric{margin-top:2vh;padding-top:1.6vh}.metric strong{font-size:clamp(28px,7.5vw,43px)}
+}
+/* Very short phones: the phase already names this view; keep the reading,
+   the original paragraph, the source control and navigation controls. */
+@media(orientation:portrait) and (max-height:709px) and (max-width:500px){
+  main{padding-inline:12px;grid-template-rows:36px auto 1fr auto}
+  header .slash,header .sub,.mast .eyebrow,figure.stage figcaption{display:none}
+  .mast{margin-top:5px}
+  .mast h1{font-size:clamp(19px,5.5vw,23px);line-height:1.18;margin-top:0;letter-spacing:-.02em}
+  .body{padding-block:3px;gap:4px;grid-template-rows:auto auto;align-content:center}
+  #art{max-height:29svh}
+  article{padding:0 0 3px}
+  article .phase{font-size:11px}
+  article h2{font-size:clamp(17px,5.5vw,21px);line-height:1.23;margin:4px 0}
+  #copy{font-size:clamp(14px,4.25vw,16px);line-height:1.48}
+  article .metric{margin-top:5px;padding-top:4px}
+  .metric strong{font-size:22px}
+  footer{padding:4px 0 max(4px,env(safe-area-inset-bottom))}
+  #steps button{padding-inline:8px}#next{min-width:94px}
+}
+.mast .eyebrow,figcaption:has(#cameraNote:empty){display:none}
+#topic{font-family:var(--sans);font-size:clamp(13px,1.15vw,21px);letter-spacing:.035em;color:var(--gray)}
+#cameraNote{font-size:clamp(12px,1.15vw,20px);color:var(--gray)}
+@media(min-width:960px) and (min-height:600px){
+ main{padding-inline:5.25vw;grid-template-rows:min(8.5vh,84px) auto minmax(0,1fr) min(9vh,90px)}
+ .body{grid-template-columns:minmax(0,1fr) 31.5%;gap:2.6vw}
+ .mast{margin-top:3vh} h1{font-size:min(4vw,7.2vh)}
+ #point{font:670 min(2.45vw,4.55vh)/1.25 var(--sans);margin:1.5vh 0 1.3vh}
+ #copy{font:460 min(1.52vw,2.8vh)/1.56 var(--sans);text-wrap:pretty}
+ .metric{margin-top:3vh;padding-top:2.4vh}
+ .metric strong{font:670 min(4vw,7.3vh)/1.1 var(--sans);letter-spacing:-.04em}
+ .metric small,.phase,header button,#steps button{font-size:clamp(14px,1.15vw,23px)}
+ #count{font-size:.89em;background:none;border:0;padding:0;letter-spacing:0}
+ #steps button{padding:.55em 1em}
+}
+#point,#copy,.metric{transition:opacity .18s ease-out}
+.reading-pending article :is(#point,#copy,.metric){opacity:0;transition-duration:.08s}
+[data-study=packing]{--paper:#f2f2e9;--paper-hi:#fdfdf7;--paper-lo:#e0e5dc}
+[data-study=packing] .metric strong{color:#a2361b}
+[data-study=packing] body:has(#steps button:last-child[aria-current]) .metric strong{color:var(--ink)}
+@media(max-height:540px) and (orientation:landscape){#topic{font-size:11px}#cameraNote{font-size:9px}}
+@media(prefers-reduced-motion:reduce){#point,#copy,.metric{transition:none}}
+article{position:relative}
+.duringTurn{display:none;position:absolute;inset-inline:0;top:40%;transform:translateY(-22%);white-space:pre-line;font-size:clamp(15px,1.85vw,34px);line-height:1.55;margin:0;color:var(--gray)}
+.reading-pending .duringTurn{display:block}
+[data-study=packing] #art text{stroke-width:3px}
+[data-study=packing] .stage-frame #art{filter:none}
+@media(max-height:550px){.duringTurn{font-size:13px}}
+</style></head>
+<body><main>
+<header><div class="brand-row"><a id="back" hidden href="index.html">← 图录</a><strong id="topic"></strong></div><div class="head-actions"><button id="resetOrbit" type="button" hidden>恢复视角 ↺</button><button id="data" type="button">核对数据 <span>↗</span></button></div></header>
+<section class="mast"><p class="eyebrow"><b id="num"></b><span class="dot" aria-hidden="true"></span><span id="series"></span></p><h1 id="title"></h1></section>
+<section class="body">
+<figure class="stage"><div class="stage-frame"><span class="corner tl" aria-hidden="true"></span><span class="corner tr" aria-hidden="true"></span><span class="corner bl" aria-hidden="true"></span><span class="corner br" aria-hidden="true"></span><svg id="art" viewBox="0 0 960 560" aria-labelledby="svgTitle svgDesc" role="img"><title id="svgTitle"></title><desc id="svgDesc"></desc><defs id="defs"></defs><g id="backdrop" aria-hidden="true"></g><g id="scene"></g></svg></div><figcaption><span id="plate"></span><b id="cameraNote"></b></figcaption></figure>
+<article aria-live="polite"><div class="phase"><b id="count"></b><span id="phase"></span></div><h2 id="point"></h2><p id="copy"></p><div class="metric"><strong id="value"></strong><small id="measure"></small></div></article>
+</section>
+<footer><div id="steps" aria-label="查看各步"></div><div class="controls"><button id="prev" type="button" aria-label="上一步">←</button><button id="next" type="button">下一步 →</button></div></footer>
+</main><dialog id="sheet"><form method="dialog"><button>关闭 ×</button></form><p class="eyebrow">核对原始记录</p><h2>原始条件与读数</h2><p id="context"></p><details><summary>这一步怎么看</summary><p id="method"></p></details><div class="table-scroll" tabindex="0"><table><thead></thead><tbody></tbody></table></div><p id="source"></p><details><summary>查看输入 JSON</summary><pre id="fields"></pre></details></dialog>
+<script type="application/json" id="brief">{"kind":"globe","title":"东京到洛杉矶，最短线为什么向北弯？","context":"跨北太平洋几何比较。橙线和蓝线的起点、终点完全相同。","source":"城市代表点：IANA tzdb，macOS zone.tab（配套 tzdata.zi 2026f-rearguard），Asia/Tokyo +353916+1394441；America/Los_Angeles +340308-1181434；位置表 https://data.iana.org/time-zones/tzdb/zone.tab 。海岸轮廓：Natural Earth 1:110m Land，公有领域 https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/ 。按 R = 6371 km 的球体计算；不代表实际航班或海运路径。","places":[{"label":"东京","lat":35.6544444,"lon":139.7447222},{"label":"洛杉矶","lat":34.0522222,"lon":-118.2427778}]}</script><script>'use strict';const makeStudy=(()=>{// Simplified/partitioned display geometry only. Natural Earth 1:110m land, public domain.
+// Upstream ne_110m_land.geojson sha256: 9e0729ee253ca7d7a5c4ae9395fb1902264c5377c52e224d13dd85010e2835d9
+const LAND_TENTHS = [[-600,-801,-600,-807,-602,-810,-632,-806,-663,-803,-631,-802],[-600,-801,-596,-800,-600,-807],[-1592,-795,-1637,-786,-1612,-784],[-452,-780,-439,-785,-433,-800,-469,-805,-505,-810,-542,-806,-514,-793,-487,-780],[-693,-700,-685,-710,-688,-722,-711,-725,-750,-717,-721,-712,-718,-700],[-693,-700,-718,-700,-717,-695,-703,-689],[-1560,-900,-1608,-900,-1656,-900,-1704,-900,-1752,-900,-1800,-900,-1800,-874,-1800,-847,-1791,-841,-1745,-840,-1700,-839,-1660,-844,-1620,-849,-1581,-854,-1560,-853,-1560,-813,-1568,-811,-1560,-811,-1560,-788,-1581,-780,-1584,-769,-1560,-771,-1560,-814,-1560,-857],[-1320,-900,-1368,-900,-1416,-900,-1464,-900,-1512,-900,-1560,-900,-1560,-853,-1517,-852,-1474,-851,-1431,-850,-1466,-846,-1501,-841,-1536,-837,-1529,-820,-1560,-813,-1560,-811,-1533,-812,-1506,-813,-1464,-803,-1509,-797,-1553,-791,-1560,-788,-1560,-771,-1513,-774,-1487,-769,-1461,-765,-1462,-754,-1425,-750,-1389,-747,-1352,-743,-1320,-744,-1320,-783,-1320,-822,-1320,-861],[-1080,-900,-1128,-900,-1176,-900,-1224,-900,-1272,-900,-1320,-900,-1320,-861,-1320,-822,-1320,-783,-1320,-744,-1284,-744,-1247,-745,-1211,-745,-1175,-741,-1139,-737,-1123,-747,-1080,-751,-1080,-801,-1080,-850],[-840,-900,-888,-900,-936,-900,-984,-900,-1032,-900,-1080,-900,-1080,-850,-1080,-801,-1080,-751,-1076,-752,-1038,-750,-1001,-749,-1025,-741,-1037,-726,-1000,-731,-963,-736,-932,-735,-901,-733,-892,-726,-866,-730,-840,-734,-840,-776,-840,-817,-840,-859],[-628,-700,-618,-707,-608,-737,-657,-752,-706,-766,-739,-767,-772,-767,-737,-779,-779,-784,-780,-792,-735,-801,-690,-810,-645,-819,-600,-829,-600,-864,-600,-900,-648,-900,-696,-900,-744,-900,-792,-900,-840,-900,-840,-859,-840,-817,-840,-776,-840,-734,-815,-739,-803,-731,-776,-735,-749,-739,-711,-732,-674,-725,-684,-700,-656,-700],[-600,-644,-620,-648,-626,-655,-621,-662,-657,-680,-628,-700,-656,-700,-684,-700,-685,-697,-674,-681,-677,-673,-630,-646,-600,-641],[-600,-700,-600,-743,-600,-786,-600,-829,-582,-832,-540,-825,-498,-817,-463,-819,-428,-821,-394,-817,-360,-812,-360,-856,-360,-900,-408,-900,-456,-900,-504,-900,-552,-900,-600,-900,-600,-850,-600,-800,-600,-750,-600,-700],[-586,-642,-600,-644,-600,-672,-600,-700,-600,-670,-600,-641,-572,-635],[-360,-812,-323,-808,-285,-803,-297,-793,-327,-794,-356,-795,-358,-783,-312,-775,-266,-767,-221,-759,-175,-751,-157,-745,-165,-739,-154,-731,-120,-719,-120,-764,-120,-809,-120,-855,-120,-900,-168,-900,-216,-900,-264,-900,-312,-900,-360,-900,-360,-856],[-120,-719,-103,-713,-74,-717,-69,-709,-35,-713,-2,-716,35,-708,73,-700,81,-700,108,-708,120,-704,120,-753,120,-802,120,-851,120,-900,72,-900,24,-900,-24,-900,-72,-900,-120,-900,-120,-855,-120,-809,-120,-764],[120,-704,133,-700,142,-700,185,-702,228,-703,271,-705,299,-700,330,-700,360,-700,360,-750,360,-800,360,-850,360,-900,312,-900,264,-900,216,-900,168,-900,120,-900,120,-851,120,-802,120,-753],[133,-700,134,-700,142,-700,181,-700,221,-700,260,-700,299,-700,320,-697,339,-685,360,-691,360,-700,315,-700,269,-700,224,-700,179,-700],[360,-700,408,-700,456,-700,504,-700,552,-700,600,-700,600,-750,600,-800,600,-850,600,-900,552,-900,504,-900,456,-900,408,-900,360,-900,360,-850,360,-800,360,-750],[360,-700,360,-691,386,-698,426,-688,466,-678,506,-668,545,-658,573,-667,600,-675,600,-700,552,-700,504,-700,456,-700,408,-700],[600,-700,642,-700,683,-700,678,-703,691,-707,679,-719,699,-723,737,-700,771,-700,806,-700,840,-700,840,-750,840,-800,840,-850,840,-900,792,-900,744,-900,696,-900,648,-900,600,-900,600,-850,600,-800,600,-750],[600,-700,600,-675,614,-680,652,-679,689,-679,697,-692,683,-700,710,-700,737,-700,739,-699,776,-695,802,-683,828,-672,840,-672,840,-700,792,-700,744,-700,696,-700,648,-700],[840,-700,888,-700,936,-700,984,-700,1032,-700,1080,-700,1080,-750,1080,-800,1080,-850,1080,-900,1032,-900,984,-900,936,-900,888,-900,840,-900,840,-850,840,-800,840,-750],[840,-700,840,-672,868,-672,880,-662,897,-672,927,-673,958,-674,997,-672,1028,-656,1062,-669,1080,-667,1080,-700,1032,-700,984,-700,936,-700,888,-700],[1080,-700,1128,-700,1176,-700,1224,-700,1272,-700,1320,-700,1320,-750,1320,-800,1320,-850,1320,-900,1272,-900,1224,-900,1176,-900,1128,-900,1080,-900,1080,-850,1080,-800,1080,-750],[1080,-700,1080,-667,1108,-663,1136,-659,1167,-666,1198,-673,1239,-670,1279,-667,1320,-664,1320,-700,1272,-700,1224,-700,1176,-700,1128,-700],[1320,-700,1368,-700,1416,-700,1464,-700,1512,-700,1560,-700,1560,-750,1560,-800,1560,-850,1560,-900,1512,-900,1464,-900,1416,-900,1368,-900,1320,-900,1320,-850,1320,-800,1320,-750],[1320,-700,1320,-664,1348,-662,1351,-653,1375,-670,1415,-669,1455,-669,1488,-684,1516,-685,1543,-686,1560,-690,1560,-700,1512,-700,1464,-700,1416,-700,1368,-700],[1560,-700,1595,-700,1616,-706,1664,-711,1712,-717,1693,-737,1661,-744,1636,-762,1647,-782,1670,-788,1644,-790,1618,-792,1598,-809,1646,-824,1694,-838,1729,-841,1765,-844,1800,-847,1800,-874,1800,-900,1752,-900,1704,-900,1656,-900,1608,-900,1560,-900,1560,-850,1560,-800,1560,-750],[1560,-700,1560,-690,1595,-700],[-678,-538,-650,-547,-692,-555,-719,-542,-747,-528,-711,-541,-693,-525],[703,-497,687,-498,689,-486,705,-491],[1454,-408,1483,-409,1479,-432,1460,-435,1447,-412],[1730,-409,1742,-413,1731,-439,1715,-442,1693,-466,1667,-462,1670,-451,1700,-430],[1746,-362,1768,-379,1785,-377,1752,-417,1749,-399,1738,-395,1747,-374,1726,-345],[501,-136,504,-157,497,-157,484,-203,471,-249,454,-256,440,-250,433,-221,444,-201,444,-162,477,-146,492,-120],[1320,-300,1320,-318,1313,-315,1287,-319,1261,-322,1237,-339,1199,-340,1180,-351,1150,-342,1157,-316,1150,-300,1192,-300,1235,-300,1277,-300],[1320,-300,1277,-300,1235,-300,1192,-300,1150,-300,1133,-261,1142,-263,1134,-244,1141,-218,1142,-225,1167,-207,1209,-197,1230,-164,1239,-171,1235,-166,1257,-142,1271,-138,1296,-150,1306,-125,1320,-122,1320,-115,1318,-113,1320,-112,1320,-159,1320,-206,1320,-253],[1530,-300,1529,-316,1514,-345,1500,-374,1463,-390,1450,-379,1436,-388,1406,-380,1396,-361,1381,-356,1382,-344,1368,-353,1378,-329,1360,-349,1343,-326,1320,-318,1320,-300,1362,-300,1404,-300,1446,-300,1488,-300],[1436,-138,1454,-150,1464,-190,1488,-204,1510,-232,1531,-261,1530,-300,1488,-300,1446,-300,1404,-300,1362,-300,1320,-300,1320,-256,1320,-211,1320,-167,1320,-122,1326,-121,1320,-115,1320,-112,1324,-111,1353,-122,1365,-119,1370,-124,1355,-150,1402,-177,1413,-164,1419,-135,1425,-107],[1247,-100,1244,-101,1235,-102,1237,-100],[1247,-100,1237,-100,1251,-87,1273,-84],[1080,-66,1080,-72,1054,-69,1061,-59],[1080,-66,1086,-68,1108,-65,1157,-84,1119,-78,1080,-72],[1520,-55,1502,-63,1483,-57,1508,-55,1515,-42,1523,-43],[1320,-28,1320,-15,1305,-9,1320,-5],[1501,-100,1507,-106,1479,-101,1477,-100],[1341,-12,1344,-28,1355,-34,1383,-17,1415,-28,1446,-39,1476,-61,1472,-74,1501,-100,1477,-100,1447,-76,1426,-93,1391,-81,1376,-84,1387,-73,1379,-54,1337,-35,1330,-41,1320,-28,1337,-22,1320,-15,1320,-5,1324,-4],[1252,14,1237,2,1202,2,1209,-14,1233,-6,1215,-19,1232,-53,1222,-53,1227,-45,1215,-46,1210,-26,1203,-29,1204,-55,1194,-54,1195,-35,1188,-28,1200,6,1209,13],[1287,11,1281,-9,1274,10,1279,22],[1058,-59,1026,-42,989,6,953,55,975,52,1007,27,1038,1,1034,-7,1061,-31],[1179,18,1190,9,1178,8,1161,-40,1132,-35,1102,-29,1091,-5,1097,20,1112,19,1114,27,1130,31,1167,69,1192,54,1173,32],[1264,84,1265,72,1262,63,1258,73,1254,68,1254,56,1242,62,1236,78,1219,72,1235,87,1255,90,1254,98],[812,62,799,68,801,98,818,75],[1238,100,1230,90,1224,97,1227,100],[1240,103,1238,100,1227,100,1241,112],[1255,122,1258,110,1250,113,1248,101,1243,126],[1213,185,1222,185,1225,171,1217,143,1240,138,1241,125,1206,139,1210,145,1201,150,1199,164],[-726,199,-683,186,-707,184,-714,176,-745,183,-723,187,-734,196],[1103,187,1087,185,1086,194,1108,201],[-840,221,-850,219,-840,224],[-797,228,-769,215,-742,203,-778,199,-771,204,-787,216,-818,226,-840,221,-840,224,-823,232],[1212,228,1207,220,1201,236,1215,253],[1346,341,1342,332,1324,330,1329,341],[155,382,151,366,124,376],[92,412,97,392,88,389,82,410],[1320,341,1310,339,1320,332,1320,331,1313,315,1302,314,1304,323,1294,333,1320,350],[1410,371,1403,351,1372,346,1358,335,1351,346,1320,341,1320,332,1320,331,1320,350,1326,354,1357,355,1367,373,1374,368,1394,382,1399,406,1414,414,1419,392],[1439,442,1453,444,1455,433,1432,420,1416,427,1411,416,1400,416,1398,426,1414,434,1420,456],[-1254,500,-1235,485,-1257,488,-1273,500],[-1254,500,-1273,500,-1284,508,-1258,503],[-567,500,-568,498,-535,492,-538,485,-531,487,-526,475,-531,467,-542,468,-542,478,-554,469,-563,476,-593,476,-578,500],[-561,507,-567,500,-578,500,-574,507,-554,516],[1441,500,1447,490,1432,493,1426,479,1435,461,1427,467,1421,460,1418,500],[1436,507,1441,500,1418,500,1416,519,1422,542],[-68,523,-100,518,-92,529,-97,539,-67,552,-57,546],[-30,586,-41,576,-20,577,-31,560,17,527,14,513,-18,506,-50,500,-54,500,-58,502,-34,514,-53,520,-42,523,-46,535,-29,540,-48,548,-50,558,-56,553,-61,568,-50,586],[-852,657,-840,652,-840,636,-872,635,-859,657],[-840,652,-801,637,-840,636],[-145,665,-147,658,-136,651,-161,643,-187,635,-228,640,-218,644,-240,649,-222,654,-243,656,-221,664,-206,657,-175,661],[-1750,666,-1719,669,-1699,660,-1725,654,-1730,643,-1757,648,-1784,654,-1787,661,-1799,659,-1800,650,-1800,690,-1775,681,-1749,672],[-979,700,-956,691,-998,694,-985,700],[-1560,700,-1560,657,-1560,615,-1560,572,-1584,560,-1616,552,-1648,544,-1613,560,-1577,576,-1570,589,-1620,587,-1619,596,-1638,598,-1661,615,-1646,631,-1608,638,-1615,644,-1608,648,-1650,644,-1681,657,-1645,666,-1617,661,-1642,672,-1668,684,-1640,692,-1612,700,-1586,700],[-1560,700,-1586,700,-1612,700,-1566,714,-1560,713],[-1320,559,-1341,581,-1384,590,-1428,600,-1471,609,-1517,592,-1506,613,-1540,594,-1533,589,-1542,581,-1560,572,-1560,615,-1560,657,-1560,700,-1525,700,-1490,700,-1455,700,-1410,694,-1365,689,-1320,698,-1320,651,-1320,605],[-1560,700,-1560,713,-1525,709,-1490,704,-1455,700,-1490,700,-1525,700],[-1080,300,-1080,274,-1080,247,-1122,290,-1127,300,-1146,300,-1120,266,-1094,232,-1100,228,-1122,247,-1123,260,-1151,277,-1142,286,-1152,300,-1116,300],[-1080,500,-1080,450,-1080,400,-1080,350,-1080,300,-1127,300,-1131,312,-1148,318,-1147,302,-1146,300,-1152,300,-1173,330,-1206,346,-1225,375,-1244,403,-1241,429,-1239,455,-1247,482,-1231,480,-1226,471,-1228,490,-1254,500,-1210,500,-1167,500,-1123,500],[-1080,500,-1123,500,-1167,500,-1210,500,-1254,500,-1274,508,-1279,523,-1291,528,-1320,559,-1320,605,-1320,651,-1320,698,-1307,700,-1270,700,-1258,695,-1247,700,-1244,700,-1243,694,-1215,698,-1177,691,-1139,684,-1153,679,-1121,676,-1089,674,-1080,678,-1080,680,-1088,683,-1082,687,-1080,687,-1080,640,-1080,593,-1080,547],[-1307,700,-1281,705,-1270,700,-1247,700,-1244,702,-1244,700,-1275,700],[-840,100,-840,90,-857,99,-857,100],[-840,300,-840,299,-840,300,-866,300,-892,300,-892,293,-902,291,-938,297,-966,283,-974,274,-979,224,-963,193,-944,181,-920,187,-908,193,-903,210,-871,215,-880,187,-889,159,-840,153,-840,127,-840,100,-857,100,-875,133,-912,139,-947,162,-966,157,-1000,170,-1035,183,-1055,199,-1060,228,-1080,247,-1080,274,-1080,300,-1032,300,-984,300,-936,300,-888,300],[-840,500,-840,450,-840,400,-840,350,-840,300,-841,301,-866,302,-892,303,-892,300,-939,300,-986,300,-1033,300,-1080,300,-1080,350,-1080,400,-1080,450,-1080,500,-1032,500,-984,500,-936,500,-888,500],[-905,695,-906,685,-892,693,-874,672,-856,688,-855,699,-840,698,-840,665,-858,666,-873,648,-902,634,-932,620,-947,589,-932,588,-923,571,-881,563,-840,555,-840,527,-840,500,-888,500,-936,500,-984,500,-1032,500,-1080,500,-1080,544,-1080,589,-1080,633,-1080,678,-1078,679,-1080,680,-1080,687,-1062,688,-1015,676,-984,678,-977,686,-961,682,-961,673,-942,691,-963,700,-919,700,-924,697],[-963,700,-965,701,-964,712,-952,719,-915,702,-919,700],[-682,-500,-691,-507,-682,-523,-708,-529,-710,-538,-749,-523,-754,-500,-718,-500],[-600,-300,-600,-344,-600,-387,-623,-388,-627,-410,-651,-411,-650,-421,-635,-426,-652,-435,-656,-450,-673,-456,-676,-463,-656,-472,-660,-481,-682,-500,-718,-500,-754,-500,-756,-487,-741,-469,-756,-466,-744,-441,-732,-445,-727,-424,-743,-432,-732,-393,-736,-372,-714,-324,-712,-300,-675,-300,-637,-300],[-600,-100,-600,-150,-600,-200,-600,-250,-600,-300,-637,-300,-675,-300,-712,-300,-709,-266,-705,-232,-702,-198,-715,-174,-760,-146,-783,-100,-738,-100,-692,-100,-646,-100],[-840,100,-827,100,-814,88,-796,96,-768,86,-758,100,-718,100,-717,91,-716,100,-670,100,-624,100,-624,99,-600,81,-600,36,-600,-9,-600,-55,-600,-100,-646,-100,-692,-100,-738,-100,-783,-100,-798,-72,-812,-61,-814,-47,-798,-27,-810,-22,-809,-11,-771,38,-782,83,-796,89,-809,72,-840,90],[-840,100,-840,150,-840,200,-840,250,-840,300,-809,300,-801,269,-804,252,-817,259,-840,299,-840,251,-840,202,-840,153,-834,153,-838,111,-827,100,-792,100,-758,100,-749,111,-718,124,-711,121,-719,114,-718,100,-716,100,-714,110,-699,122,-682,106,-649,101,-619,107,-624,100,-667,100,-710,100,-753,100,-797,100],[-840,300,-840,350,-840,400,-840,450,-840,500,-797,500,-754,500,-710,500,-667,500,-711,468,-681,480,-651,492,-642,487,-651,481,-645,462,-615,459,-605,470,-600,462,-600,458,-627,447,-654,435,-662,445,-644,453,-671,451,-707,430,-700,416,-737,409,-719,409,-740,408,-749,389,-755,395,-751,384,-759,372,-763,392,-763,381,-770,382,-757,356,-785,335,-813,314,-809,300],[-840,500,-840,549,-840,599,-840,648,-840,698,-826,697,-813,692,-820,681,-813,676,-833,664,-840,665,-840,628,-840,591,-840,555,-823,551,-821,533,-799,512,-786,526,-798,547,-765,565,-785,588,-773,599,-781,623,-738,624,-696,611,-693,590,-676,582,-646,603,-614,570,-618,563,-600,556,-600,530,-600,503,-600,502,-632,502,-664,502,-667,500,-710,500,-754,500,-797,500],[-600,-300,-550,-300,-500,-300,-538,-344,-562,-349,-584,-339,-568,-369,-592,-387,-600,-387,-600,-344],[-600,-300,-600,-250,-600,-200,-600,-150,-600,-100,-552,-100,-504,-100,-456,-100,-408,-100,-360,-100,-387,-131,-393,-179,-409,-219,-443,-234,-476,-249,-489,-287,-500,-300,-550,-300],[-600,-100,-600,-50,-600,0,-600,50,-600,100,-600,81,-571,60,-540,58,-513,42,-500,17,-504,-1,-486,-2,-486,-12,-478,-6,-449,-16,-446,-27,-400,-29,-360,-49,-360,-75,-360,-100,-408,-100,-456,-100,-504,-100,-552,-100],[-600,500,-600,528,-600,556,-573,546,-558,533,-557,521,-600,503,-600,500],[-360,-49,-356,-51,-347,-73,-351,-90,-360,-100,-360,-75],[-1080,700,-1080,686,-1107,686,-1133,685,-1173,700,-1169,700,-1124,700],[-1142,731,-1147,727,-1099,730,-1082,717,-1080,718,-1080,725,-1084,731,-1080,731,-1080,700,-1124,700,-1169,700,-1124,704,-1152,705,-1179,705,-1184,709,-1161,713,-1194,716,-1179,727],[-1080,700,-1050,700,-1021,700,-1011,696,-1027,695,-1024,688,-1052,687,-1080,686],[-1080,700,-1080,718,-1077,721,-1080,725,-1080,731,-1065,731,-1045,710,-1021,700,-1050,700],[-866,732,-858,725,-840,732,-840,700,-851,700,-899,712,-894,731,-858,738],[-840,700,-802,700,-764,700,-726,700,-688,700,-670,692,-688,687,-653,678,-619,669,-639,650,-680,663,-647,634,-650,627,-688,637,-662,619,-705,633,-748,647,-777,642,-786,646,-779,653,-740,655,-729,677,-757,689,-785,700,-812,700,-839,700,-840,700],[-840,700,-840,732,-823,738,-806,727,-807,721,-778,727,-741,713,-722,716,-688,700,-737,700,-785,700,-790,702,-839,700],[-1004,738,-974,738,-981,730,-965,726,-967,717,-993,714,-1025,725,-1004,727,-1015,734],[-932,728,-954,721,-960,734,-945,741,-905,739],[-1205,714,-1231,709,-1259,719,-1239,737,-1249,743,-1202,739,-1155,735,-1192,725],[1451,756,1443,748,1416,747,1390,746,1370,753,1388,761,1420,758],[-985,767,-977,763,-982,750,-1025,756,-1026,763],[-1082,762,-1080,761,-1080,751,-1122,744,-1139,747,-1118,752,-1148,752,-1177,752,-1154,765,-1122,760,-1091,755,-1105,764],[-1080,761,-1057,755,-1080,751],[575,707,537,708,515,720,556,751,600,760,600,746,585,743,554,724],[600,760,612,763,650,764,689,765,644,756,600,746],[-947,771,-919,764,-892,756,-866,756,-840,757,-840,748,-869,746,-898,745,-934,756,-971,768],[-840,757,-811,757,-798,749,-840,748],[-1162,776,-1171,765,-1200,763,-1229,761,-1195,769],[-120,100,-120,70,-124,73,-148,100],[-120,100,-148,100,-166,122,-176,147,-161,181,-170,219,-144,263,-120,281,-120,236,-120,190,-120,145],[120,-100,120,-142,120,-184,118,-181,118,-158,120,-152,120,-126,120,-100],[120,100,120,50,120,0,120,-50,120,-100,120,-53,119,-50,88,-11,94,37,85,48,59,43,43,63,12,55,-20,47,-55,48,-90,48,-120,70,-120,100,-72,100,-24,100,24,100,72,100],[120,300,120,250,120,200,120,150,120,100,72,100,24,100,-24,100,-72,100,-120,100,-120,145,-120,190,-120,236,-120,281,-96,299,-96,300,-52,300,-9,300,34,300,77,300],[120,500,120,450,120,400,120,350,120,300,77,300,34,300,-9,300,-52,300,-96,300,-93,326,-59,358,-22,352,15,366,55,370,95,374,111,369,103,338,120,331,120,377,120,423,89,444,65,431,31,431,30,419,8,410,1,387,-21,367,-54,359,-65,369,-89,369,-91,399,-94,430,-54,435,-14,440,-12,460,-46,487,-16,486,-19,498,2,500,41,500,81,500],[120,500,81,500,41,500,2,500,13,501,47,531,81,535,88,540,81,555,85,571,106,577,109,565,97,555,109,540,120,541,120,569,104,595,84,583,57,586,50,620,78,632,105,645,120,656,120,617,120,578,120,539],[310,-300,282,-328,258,-339,227,-344,196,-348,184,-341,182,-317,171,-300,217,-300,264,-300],[360,-100,360,-145,360,-190,348,-198,356,-237,326,-257,322,-288,310,-300,264,-300,217,-300,171,-300,152,-271,143,-221,120,-184,120,-152,137,-107,135,-100,180,-100,225,-100,270,-100,315,-100],[360,100,360,50,360,0,360,-50,360,-100,315,-100,270,-100,225,-100,180,-100,135,-100,120,-53,120,-15,120,23,120,62,120,100,168,100,216,100,264,100,312,100],[360,300,360,265,346,281,349,295,339,276,324,299,340,265,355,231,360,227,360,185,360,142,360,100,312,100,264,100,216,100,168,100,120,100,120,150,120,200,120,250,120,300,168,300,216,300,264,300,312,300],[360,500,360,450,360,400,360,350,360,300,312,300,264,300,216,300,168,300,120,300,120,331,155,317,191,303,201,322,215,328,252,319,289,309,310,316,338,310,360,346,360,347,360,367,318,367,276,367,262,395,292,412,335,420,360,415,360,440,360,465,350,463,360,454,360,450,339,444,325,453,333,461,307,466,277,426,288,411,264,402,249,409,237,407,239,400,226,403,240,377,231,379,232,364,225,364,194,403,195,417,163,437,131,457,123,454,126,441,155,421,185,402,169,404,171,389,161,380,154,400,120,423,120,462,120,500,168,500,216,500,264,500,312,500],[360,500,312,500,264,500,216,500,168,500,120,500,120,541,158,542,197,544,213,552,216,574,241,570,244,584,233,592,262,596,291,600,260,599,229,598,213,607,215,632,254,651,239,660,222,657,214,644,178,627,171,613,188,601,168,587,159,561,129,554,120,569,120,613,120,656,148,678,181,689,214,700,259,700,303,700,311,696,360,691,360,663,332,666,348,659,349,644,360,641,360,594,360,547],[214,700,245,710,282,712,313,705,300,702,303,700,259,700],[402,-100,405,-108,408,-147,395,-167,360,-190,360,-145,360,-100],[507,100,492,71,477,42,440,8,403,-26,392,-47,388,-65,402,-100,360,-100,360,-50,360,0,360,50,360,100,409,100,458,100],[600,300,600,256,574,257,565,271,547,265,515,279,502,300,483,300,480,300,494,274,508,248,510,260,516,258,518,240,540,241,564,264,568,242,598,223,578,202,577,189,553,172,520,156,487,140,461,133,435,126,426,168,391,213,385,237,360,265,360,227,369,220,375,186,404,155,433,124,427,117,446,104,479,112,511,120,510,106,507,100,458,100,409,100,360,100,360,150,360,200,360,250,360,300,408,300,456,300,504,300,552,300],[600,500,600,450,600,400,600,350,600,300,551,300,502,300,501,301,483,300,442,300,401,300,360,300,360,347,362,367,360,367,360,415,383,409,417,420,392,436,367,452,391,473,360,465,360,454,363,451,360,450,360,500,408,500,456,500,504,500,552,500],[600,500,552,500,504,500,456,500,408,500,360,500,360,548,360,596,360,643,360,691,365,691,411,675,411,668,384,660,360,663,360,641,370,638,365,648,372,651,396,645,404,648,398,655,421,665,439,661,445,668,435,686,463,683,468,677,456,670,463,667,500,678,537,689,545,688,535,682,561,685,588,689,599,683,600,683,600,637,600,592,600,546],[795,100,775,80,765,100],[840,300,840,261,840,223,840,184,803,159,801,131,799,104,795,100,765,100,750,130,735,160,731,187,726,214,705,209,664,254,632,255,600,256,600,300,648,300,696,300,744,300,792,300],[840,500,840,450,840,400,840,350,840,300,792,300,744,300,696,300,648,300,600,300,600,350,600,400,600,450,600,500,648,500,696,500,744,500,792,500],[840,700,840,650,840,600,840,550,840,500,792,500,744,500,696,500,648,500,600,500,600,546,600,592,600,637,600,683,611,689,600,695,606,699,645,690,685,681,692,686,669,695,668,700,698,700,727,700,726,690,737,684,713,663,724,662,751,678,749,690,736,696,739,700,773,700,806,700],[840,700,797,700,754,700,711,700,668,700,667,710,692,728,726,728,718,714,728,704,727,700,739,700,744,706,731,714,749,721,747,728,757,723,753,713,764,712,759,719,776,723,815,718,805,736,840,738],[1070,100,1052,86,1051,99,1050,100,1022,100,994,100,992,92,1030,55,1042,13,1014,28,1001,65,985,84,983,78,986,100,1028,100],[1080,300,1080,257,1080,213,1059,198,1080,159,1080,133,1080,108,1070,100,1050,100,1001,134,994,100,986,100,988,114,980,142,972,169,954,157,942,160,943,182,914,228,905,228,903,218,870,215,865,202,840,184,840,223,840,261,840,300,888,300,936,300,984,300,1032,300],[1080,500,1080,450,1080,400,1080,350,1080,300,1032,300,984,300,936,300,888,300,840,300,840,350,840,400,840,450,840,500,888,500,936,500,984,500,1032,500],[1080,700,1080,650,1080,600,1080,550,1080,500,1032,500,984,500,936,500,888,500,840,500,840,550,840,600,840,650,840,700,888,700,936,700,984,700,1032,700],[1070,770,1080,768,1080,734,1080,700,1032,700,984,700,936,700,888,700,840,700,840,738,868,739,860,745,872,751,917,756,962,760,1008,764,1044,777],[1080,300,1126,300,1173,300,1219,300,1221,298,1217,282,1187,245,1159,228,1133,221,1108,214,1104,203,1085,217,1080,213,1080,186,1080,159,1093,134,1092,117,1080,108,1080,156,1080,204,1080,252],[1080,300,1080,350,1080,400,1080,450,1080,500,1128,500,1176,500,1224,500,1272,500,1320,500,1320,465,1320,431,1275,398,1295,368,1291,351,1265,344,1261,367,1269,369,1247,381,1253,396,1211,389,1222,404,1216,409,1180,392,1175,387,1189,374,1224,375,1192,349,1219,317,1213,307,1219,300,1173,300,1126,300],[1080,500,1080,550,1080,600,1080,650,1080,700,1128,700,1176,700,1224,700,1272,700,1320,700,1320,650,1320,600,1320,550,1320,500,1272,500,1224,500,1176,500,1128,500],[1080,700,1080,734,1080,768,1111,763,1141,758,1094,742,1140,738,1186,734,1232,730,1233,737,1270,736,1313,708,1320,716,1320,700,1272,700,1224,700,1176,700,1128,700],[1320,500,1363,500,1406,500,1401,484,1382,463,1349,434,1323,433,1320,431,1320,465],[1320,500,1320,550,1320,600,1320,650,1320,700,1368,700,1416,700,1464,700,1512,700,1560,700,1560,659,1560,618,1560,577,1560,536,1554,554,1559,568,1560,568,1560,610,1542,598,1550,591,1513,588,1513,595,1498,597,1460,593,1422,590,1387,569,1351,547,1382,538,1399,542,1414,522,1406,500,1363,500],[1320,700,1320,716,1323,718,1361,717,1399,715,1391,724,1405,728,1450,725,1495,722,1530,708,1560,709,1560,700,1512,700,1464,700,1416,700,1368,700],[1560,700,1602,700,1609,694,1644,695,1678,696,1696,687,1708,690,1700,697,1704,700,1728,700,1757,699,1800,690,1800,650,1774,646,1792,623,1765,620,1737,617,1703,599,1689,606,1662,602,1635,599,1620,582,1632,576,1621,549,1604,543,1600,532,1585,530,1568,510,1560,536,1560,568,1598,590,1637,611,1645,626,1601,605,1593,618,1567,614,1560,610,1560,655],[1560,700,1560,709,1590,709,1602,700,1636,700,1670,700,1704,700,1705,701,1728,700,1686,700,1644,700,1602,700],[247,779,207,777,229,785],[-1001,783,-997,779,-1024,781,-1052,784,-1042,787,-1055,793,-1028,788],[1051,783,1023,781,994,779,1021,793],[120,797,120,788,104,797],[120,797,151,797,183,797,215,790,187,779,159,768,120,788],[254,804,274,801,230,794,202,799,174,803,214,804],[511,805,476,800,448,806,480,806],[999,789,950,790,912,803,959,813,1002,798],[-870,797,-858,793,-908,782,-938,792,-967,802,-924,813,-897,805],[-840,763,-867,764,-895,765,-878,772,-883,779,-850,775,-880,784,-851,793,-869,803,-840,804,-840,805,-876,805,-916,819,-878,823,-840,827,-840,795],[-685,831,-652,829,-618,826,-648,821,-677,815,-655,815,-683,807,-712,798,-740,796,-769,793,-754,785,-798,772,-779,768,-806,762,-840,763,-840,804,-818,805,-840,805,-840,827,-793,831,-757,831,-721,831],[-600,756,-643,758,-685,761,-714,770,-668,774,-700,777,-733,780,-695,787,-657,794,-680,801,-651,807,-622,813,-627,818,-600,819,-600,788],[-360,700,-360,665,-398,655,-428,627,-424,619,-434,601,-483,609,-516,636,-540,672,-509,699,-547,696,-546,700,-499,700,-453,700,-406,700],[-360,835,-360,790,-360,745,-360,700,-406,700,-453,700,-499,700,-546,700,-544,708,-514,706,-558,717,-547,726,-586,755,-600,756,-600,788,-600,819,-552,822,-504,824,-475,820,-445,817,-468,826,-427,831,-386,835],[-360,700,-316,700,-272,700,-228,700,-272,688,-316,677,-360,665],[-360,700,-360,745,-360,790,-360,835,-316,835,-271,835,-240,831,-208,827,-245,826,-282,824,-319,822,-270,820,-221,817,-232,812,-195,815,-158,819,-122,813,-161,807,-200,802,-177,801,-197,788,-197,776,-185,770,-217,766,-198,761,-196,752,-207,752,-194,743,-236,733,-223,722,-248,723,-218,707,-255,714,-252,708,-264,702,-223,701,-228,700,-272,700,-316,700]];
+const GDEG=Math.PI/180, R_EARTH=6371, GR=2.78;
+const gclip=(v,l,h)=>Math.max(l,Math.min(h,v));
+const gdot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const gscale=(p,k)=>p.map(x=>x*k);
+const gadd=(a,b)=>a.map((x,i)=>x+b[i]);
+const gcross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const gnormalize=p=>gscale(p,1/Math.hypot(...p));
+const gangle=(a,b)=>Math.atan2(Math.hypot(...gcross(a,b)),gdot(a,b));
+const gxyz=(lat,lon,r=GR)=>[r*Math.cos(lat*GDEG)*Math.sin(lon*GDEG),r*Math.sin(lat*GDEG),r*Math.cos(lat*GDEG)*Math.cos(lon*GDEG)];
+const glat=p=>Math.asin(gclip(p[1]/Math.hypot(...p),-1,1))/GDEG;
+const glon=p=>Math.atan2(p[0],p[2])/GDEG;
+const gunwrap=(lon,ref)=>ref+((lon-ref+540)%360+360)%360-180;
+const gpsi=lat=>Math.asinh(Math.tan(lat*GDEG)), ginv=q=>Math.atan(Math.sinh(q))/GDEG;
+const gsamples=(n,fn)=>Array.from({length:n+1},(_,i)=>fn(i/n));
+const gkm=n=>Math.round(n).toLocaleString('en-US');
+const gcoord=(v,p,n,digits=1)=>Math.abs(v).toFixed(digits)+'°'+(v<0?n:p);
+const gshort=p=>gcoord(p.lat,'N','S')+' / '+gcoord(p.lon,'E','W');
+const GLAND=LAND_TENTHS.map(flat=>{let out=[];for(let i=0;i<flat.length;i+=2)out.push(gxyz(flat[i+1]/10,flat[i]/10));return out;});
+const GGRID=[
+ ...Array.from({length:11},(_,i)=>(i-5)*15).map(lat=>({p:gsamples(96,t=>gxyz(lat,t*360-180)),equator:lat===0})),
+ ...Array.from({length:24},(_,i)=>({p:gsamples(48,t=>gxyz(t*180-90,i*15))})),
+];
+function gpolygon(poly,eye){
+ const out=[];let a=poly[poly.length-1],h0=gdot(a,eye);
+ for(const b of poly){const h1=gdot(b,eye);if((h0>=0)!==(h1>=0))out.push(gadd(a,gscale(gadd(b,gscale(a,-1)),h0/(h0-h1))));if(h1>=0)out.push(b);a=b;h0=h1;}return out;
+}
+function gsegments(poly,eye,fn){
+ let run=[];let a=poly[0],h0=gdot(a,eye);
+ if(h0>=0)run.push(a);
+ for(let i=1;i<poly.length;i++){const b=poly[i],h1=gdot(b,eye);
+  if((h0>=0)!==(h1>=0)){const edge=gadd(a,gscale(gadd(b,gscale(a,-1)),h0/(h0-h1)));run.push(edge);if(h0>=0){if(run.length>1)fn(run);run=[];}}
+  if(h1>=0)run.push(b);h0=h1;a=b;
+ }
+ if(run.length>1)fn(run);
+}
+function globeModel(brief){
+ if(!brief||brief.kind!=='globe'||!Array.isArray(brief.places)||brief.places.length!==2)throw Error('球面航路须恰有两处坐标。');
+ const [a,b]=brief.places;
+ for(const p of [a,b]){
+  if(!p||typeof p.label!=='string'||!p.label.trim()||p.label.length>18||!Number.isFinite(p.lat)||Math.abs(p.lat)>=89||!Number.isFinite(p.lon)||Math.abs(p.lon)>180)throw Error('地点须含短名、有限纬度（绝对值 < 89°）、经度（±180°内）。');
+ }
+ if(a.label.trim()===b.label.trim())throw Error('两个地点的短名须可区分。');
+ const u=gxyz(a.lat,a.lon,1),v=gxyz(b.lat,b.lon,1),theta=gangle(u,v);
+ const dl=gunwrap(b.lon,a.lon)-a.lon;
+ if(theta<1e-6||Math.abs(dl)>179.9999||theta>Math.PI-1e-6)throw Error('两点重合、对跖或相差180°时不能按这个版式唯一定向。');
+ const dp=(b.lat-a.lat)*GDEG, dq=gpsi(b.lat)-gpsi(a.lat);
+ const q=Math.abs(dp)>1e-6?dp/dq:Math.cos((a.lat+b.lat)*.5*GDEG);
+ const gcKm=theta*R_EARTH, rhKm=Math.hypot(dp,q*dl*GDEG)*R_EARTH;
+ const normal=gnormalize(gcross(u,v));
+ const north=gadd([0,1,0],gscale(normal,-normal[1]));
+ if(Math.hypot(...north)<1e-8)throw Error('赤道上两路重合，不宜用此组件。');
+ const ext=[gnormalize(north),gscale(gnormalize(north),-1)].find(w=>gangle(u,w)+gangle(w,v)<theta+1e-8&&Math.min(gangle(u,w),gangle(w,v))>2*GDEG);
+ if(!ext||Math.abs(dl)<1e-6)throw Error('短大圆弧没有可指认的内部纬度极值，应换常规地图。');
+ const apexLat=glat(ext),apexLon=glon(ext),tLon=(gunwrap(apexLon,a.lon)-a.lon)/dl;
+ const rhAtApex=ginv(gpsi(a.lat)+tLon*dq);
+ if(Math.abs(apexLat-rhAtApex)<3||rhKm-gcKm<25)throw Error('两路差异不足以在此版式上辨认，请用地图或表。');
+ const w=gnormalize(gcross(normal,u));
+ const pointGC=t=>gscale(gadd(gscale(u,Math.cos(t*theta)),gscale(w,Math.sin(t*theta))),GR);
+ const pointRh=t=>gxyz(ginv(gpsi(a.lat)+t*dq),a.lon+t*dl);
+ return {a,b,u,v,theta,normal,w,dl,gcKm,rhKm,apexLat,apexLon,rhAtApex,pointGC,pointRh};
+}
+function makeStudy(brief){
+ const m=globeModel(brief), {a,b,dl,apexLat,apexLon,rhAtApex,pointGC,pointRh,gcKm,rhKm}=m;
+ const sign=apexLat>=0?1:-1, mid=pointGC(.5), midLon=glon(mid), midLat=glat(mid), peak=sign>0?'最北点':'最南点';
+ // Only add decimals if the audience would subtract the visible latitudes
+ // and get a different result. Also handles a pair straddling the equator.
+ const gap=Math.abs(apexLat-rhAtApex).toFixed(1);
+ const latDecimals=[1,2,3,4].find(d=>{
+   const dist=Math.abs(Number(apexLat.toFixed(d))-Number(rhAtApex.toFixed(d)));
+   return Math.abs(dist-Number(gap))<.0499999;
+ });
+ const precision=latDecimals??3;
+ const eta=gunwrap(apexLon,midLon), coord=gcoord(apexLat,'N','S',precision), rhCoord=gcoord(rhAtApex,'N','S',precision);
+ const centers=[
+  {yaw:midLon-Math.sign(dl)*7,pitch:gclip((a.lat+b.lat)*.5*.36,-30,30),zoom:1.01},
+  {yaw:midLon,pitch:midLat,zoom:1.07},
+  {yaw:eta-Math.sign(dl)*23,pitch:gclip((apexLat+rhAtApex)/2-sign*19,-80,80),zoom:1.09,target:gscale(gxyz((apexLat+rhAtApex)/2,apexLon),.16)}
+ ];
+ const cities=[pointGC(0),pointGC(1)],gc=gsamples(80,pointGC),rh=gsamples(80,pointRh);
+ // In the opening shot both labelled endpoints and both routes must be in
+ // front. Near-polar or strongly asymmetric routes can otherwise lose one
+ // city, or already project the orange arc as a straight line. Keep the
+ // authored camera when possible; otherwise tilt the midpoint eye towards
+ // the plane normal (same endpoints, same arc, same projection function).
+ const forward=gnormalize(mid);
+ const complete=eye=>gc.every(p=>gdot(p,eye)>.018)&&rh.every(p=>gdot(p,eye)>.018);
+ const chord=gadd(cities[1],gscale(cities[0],-1)),offset=gadd(mid,gscale(cities[0],-1));
+ const opening=eye=>complete(eye)&&Math.abs(gdot(offset,gnormalize(gcross(eye,chord))))>=.08;
+ if(Math.abs(midLat)>89.89||!complete(forward))throw Error('中点视角不能完整保留两条航路，请用地图或表。');
+ const initial=gxyz(centers[0].pitch,centers[0].yaw,1);
+ if(!opening(initial)){
+  const alternatives=[31,-31,46,-46,60,-60,71,-71]
+    .map(d=>gadd(gscale(forward,Math.cos(d*GDEG)),gscale(m.normal,Math.sin(d*GDEG))))
+    .filter(e=>Math.abs(glat(e))<89.89&&opening(e))
+    .sort((u,v)=>gdot(v,initial)-gdot(u,initial));
+  if(!alternatives.length)throw Error('首镜无法同时看清两地与大圆弧的弯曲，请换地图或表。');
+  const eye=alternatives[0];
+  centers[0].pitch=glat(eye);
+  centers[0].yaw=gunwrap(glon(eye),midLon);
+ }
+ const ruler=gsamples(18,t=>gxyz(rhAtApex+(apexLat-rhAtApex)*t,apexLon));
+ const cut=gsamples(180,t=>gscale(gadd(gscale(m.u,Math.cos(2*Math.PI*t)),gscale(m.w,Math.sin(2*Math.PI*t))),GR));
+ // Independent whole-km rounding can make a visible subtraction differ by
+ // one km. Keep the physical difference; add only the necessary decimals to
+ // the two displayed distances, never alter an endpoint to force a fit.
+ const places=[0,1,2,3].find(n=>{
+   const f=10**n;
+   return Math.round((Math.round(rhKm*f)-Math.round(gcKm*f))/f)===Math.round(rhKm-gcKm);
+ });
+ const detail=places??3;
+ const length=n=>(Math.round(n*10**detail)/10**detail).toLocaleString('en-US',{minimumFractionDigits:detail,maximumFractionDigits:detail});
+ const diffText=length(rhKm)+' − '+length(gcKm)+' ≈ '+gkm(rhKm-gcKm)+' km';
+ const bend=sign>0?'北':'南';
+ const stops=[
+  {label:'两条路线',title:'两条线，起点和终点都相同',copy:'蓝色虚线始终保持同一航向。橙色实线途中会改变航向，看着绕，在球面上却更短。',method:'用同一对端点比较恒向线和大圆短弧，不代表真实航班。',camera:centers[0],metric:{value:length(rhKm)+' km',label:'蓝线里程 · 按理想球体计算'}},
+  {label:'比里程',title:'往'+bend+'弯的橙线更短',copy:'把两地之间的线贴着球面拉紧，就得到橙线。橙线约 '+length(gcKm)+' 公里，蓝线约 '+length(rhKm)+' 公里。'+(places===undefined?'差额在取整前计算。':''),method:'从大圆短弧的中点正上方看，短弧投影成直线；恒向线仍弯曲。里程差按未取整的路程计算。',camera:centers[1],metric:{value:gkm(rhKm-gcKm)+' km',label:'橙线比蓝线少走的里程（约）'}},
+  {label:'比纬度',title:'橙线的'+peak+'在 '+coord,copy:'沿这条经线看，蓝线经过 '+rhCoord+'。'+(latDecimals===undefined?'纬差按未取整的读数计算。':'这里只比两条路线在这条经线上的纬度。'),method:'在最短弧纬度达到极值的经线上量两条路线的纬度，不把它当作全程最大纬差。',camera:centers[2],metric:{value:gap+'°',label:peak+'处 · 两线纬差'}}
+ ];
+ const finish=style=>{
+  const night=style==='scope',blue=style==='block';
+  const sea=night?['#398191','#115064','#063248','#082130']:blue?['#f6fbff','#c4ddff','#95b1dd','#708fb6']:['#fafbf2','#c8e3e2','#89b2bc','#437083'];
+  const gradient=(name,cols,ratios,opacity)=>'<radialGradient id="'+name+'" cx="34%" cy="28%" r="79%">'+cols.map((c,i)=>'<stop offset="'+ratios[i]+'" stop-color="'+c+'" stop-opacity="'+(opacity?.[i]??1)+'"/>').join('')+'</radialGradient>';
+  return gradient('wd-sea',sea,[0,.38,.77,1])+gradient('wd-shade',['#fffdec','#fffde2','#142d48','#001831'],[0,.37,.74,1],[night?.09:.25,.01,.04,night?.3:.37]);
+ };
+ const labels=[a.label,b.label];
+ const draw=(api,step,t=step)=>{
+  const cam=api.camera||centers[step],eye=gxyz(cam.pitch,cam.yaw,1),right=[Math.cos(cam.yaw*GDEG),0,-Math.sin(cam.yaw*GDEG)],up=gcross(eye,right);
+  const ring=(r,n=112)=>gsamples(n,u=>gadd(gscale(right,r*Math.cos(u*2*Math.PI)),gscale(up,r*Math.sin(u*2*Math.PI))));
+  const M=api.mark,night=M?.style==='scope',block=M?.style==='block';
+  api.face(ring(GR),M?'url(#wd-sea)':'#d4e6e6','#627f84',{layer:-6,flat:true});
+  for(const poly of GLAND){const vis=gpolygon(poly,eye);if(vis.length>2)api.face(vis,'#9bbdb0','#9bbdb0',{layer:-5,strokeWidth:1.1});}
+  for(const o of GGRID)gsegments(o.p,eye,run=>api.line(run,o.equator?'#638f91':'#90acac',o.equator?1.3:.7,{layer:-3,opacity:o.equator?.8:.7}));
+  if(M){
+    api.face(ring(GR),'url(#wd-shade)','none',{layer:-2.7,flat:true});
+    api.line(ring(GR*.994),'#c4e4e2',2.7,{layer:-2.4,opacity:.47});
+    api.line(ring(GR*1.008),'#6b99a1',1.4,{layer:-2.3,opacity:.8});
+  }
+  api.line(ring(GR), '#658a8d',1.2,{layer:-2});
+  const drawRoute=(p,color,width,opt={})=>gsegments(p,eye,run=>api.line(run,color,width,{layer:1,...opt}));
+  const cutAlpha=.32*Math.max(0,1-Math.abs(t-1));
+  if(cutAlpha>.01)drawRoute(cut,'#a94e22',1.8,{dash:'4 6',opacity:cutAlpha*.85,layer:0});
+  drawRoute(rh,night?'#071e28':'#f1f6ed',7);drawRoute(rh,'#20516e',4.3,{dash:'9 6'});
+  drawRoute(gc,night?'#052030':'#fff7d6',9.2);drawRoute(gc,'#bb4a19',5.8);
+  const text=(p,s,opt)=>api.label(p,s,{color:'#132f35',size:17,weight:700,layer:4,...opt});
+  const station=(p,i,show)=>{
+   if(gdot(p,eye)<.01)return;
+   api.dot(p,'#fcf6e4',6.8,{layer:2});api.dot(p,'#193d45',4.55,{layer:3});
+   if(show&&M){
+     const [x,y]=M.project(p),left=x<480,sx=left?-1:1;
+     const near=labels[i].length>6||x<195||x>765;
+     const proposed=y+((i===0?-1:1)*sign)*(near?63:35);
+     M.point(p,labels[i],x+sx*74,M.cap(proposed,37,519),{size:23,max:M.small?208:241,color:'pen',opacity:1-gclip((t-1.06)*2.6,0,1)});
+   }else if(show){
+     // Long city names must stay inside even the narrower portrait plate.
+     // Move the label inward, not the actual marker or route endpoints.
+     const side=gdot(p,right)>0?1:-1;
+     const width=[...labels[i]].reduce((n,ch)=>n+(ch.codePointAt(0)>255?28:21),0);
+     const screenX=480+gdot(p,right)*79*cam.zoom;
+     const inside=side>0?screenX+width+14>868:screenX-width-14<92;
+     const dir=inside?-side:side;
+     text(p,labels[i],{anchor:dir>0?'start':'end',dx:dir*10,dy:inside?(i?39:-24):12});
+   }
+  };
+  cities.forEach((p,i)=>station(p,i,step!==2));
+  if(M&&!M.hero&&t<1.46){
+    const amounts=t>.68;
+    const opacity=1-gclip((t-1.05)*4.4,0,1);
+    const opacityMode=opacity*gclip(Math.abs(t-.64)/.23,0,1);
+    // Keep both readings tied to their actual arc. The paper stays put while
+    // the globe turns. Never project a hidden point through the Earth's back.
+    for(const [p,v,upper]of [[gc[40],amounts?length(gcKm)+' km':'球面最短',true],[rh[40],amounts?length(rhKm)+' km':'保持航向',false]]){
+      if(gdot(p,eye)<.05)continue;
+      const col=upper?'warm':'cool',north=upper?(sign>0):(sign<0);
+      const xx=north?M.right-122:M.left+122,yy=north?57:503;
+      M.point(p,v,xx,yy,{size:amounts?27:23,weight:740,color:col,border:col,opacity:opacityMode,max:254});
+    }
+  }
+  const focus=gclip(t-1,0,1);
+  if(focus>.01){
+   drawRoute(ruler,'#6c4687',2.8,{opacity:focus,layer:2});
+   for(let k=Math.min(apexLat,rhAtApex);k<=Math.max(apexLat,rhAtApex);){k=Math.floor(k/2)*2+2;if(k>=Math.max(apexLat,rhAtApex)-.6)break;
+    if(k-Math.min(apexLat,rhAtApex)>.6)drawRoute([gxyz(k,apexLon-1),gxyz(k,apexLon+1)],'#6c4687',1.1,{opacity:focus,layer:2});}
+   [[ruler.at(-1),coord,'#bb4a19'],[ruler[0],rhCoord,'#20516e']].forEach(([p,s,color],i)=>{
+    if(gdot(p,eye)<.02)return;api.dot(p,'#fff8e8',7,{opacity:focus,layer:2});api.dot(p,color,4.3,{opacity:focus,layer:3});
+    if(M){
+      const north=i===0?sign>0:sign<0,col=i===0?'warm':'cool';
+      M.point(p,(i?'蓝线 ':peak+' ')+s,north?M.right-128:M.left+128,north?104:453,
+        {color:col,size:25,max:257,border:col,opacity:gclip((focus-.34)*1.95,0,1)});
+    }else text(p,s,{dx:11,dy:i?sign*17:-sign*12,anchor:'start',size:17,color,opacity:focus});
+   });
+  }
+ };
+ const rows=[
+  [a.label,gshort(a),'起点坐标'],[b.label,gshort(b),'终点坐标'],
+  ['大圆短弧',gkm(gcKm)+' km','经过两端点、圆心的平面与球面相交'],
+  ['恒向线',gkm(rhKm)+' km','取较短经度方向；公里数各自取整。'+(detail?(places===undefined?'按未取整长度相减后取整':'核对差额：'+diffText):'')],
+  [peak,coord,gcoord(apexLon,'E','W')+' 经线上，蓝线为 '+rhCoord]
+ ];
+ return {name:'球面航路',topic:'球面距离 · 不代表实际航班',motionMs:[1400,1230],finish,orientation:a.label+'到'+b.label+'\n两条路线的端点不变。',bend,columns:['对象','位置 / 长度','读法'],rows,stops,draw};
+}
+;return makeStudy})();function presentStudy(model,data,page,loc='研究页'){
+  const check=(ok,msg)=>{if(!ok)throw Error(loc+'：'+msg)};
+  const short=(x,n)=>typeof x==='string'&&!!x.trim()&&[...x].length<=n;
+  const values={},sol=model.solution;
+  if(data.kind==='window'){
+    Object.assign(values,{people:data.lanes.length,duration:data.duration,focus:data.focus,shortest:sol.shortest,
+      startCount:sol.count,maximum:sol.maximum,together:sol.together,
+      limits:sol.limits.join('、'),ranges:sol.starts.map(([l,r])=>l===r?l:l+'–'+r).join('、')||'无'});
+    if(sol.count){values.firstStart=sol.starts[0][0];values.lastStart=sol.starts.at(-1)[1]}
+  }else if(data.kind==='timefold'){
+    const totals=new Map(),first=new Set();
+    for(const r of data.records){
+      const sum=Math.round((r.first+r.extra)*100)/100;
+      first.add(r.first);totals.set(sum,(totals.get(sum)||0)+1);
+    }
+    if(first.size===1)values.commonFirst=[...first][0];
+    const focused=data.focus??sol.hidden[0];
+    Object.assign(values,{focus:focused,distinct:totals.size,distribution:[...totals.entries()].sort((a,b)=>b[0]-a[0]).map(([sum,n])=>sum+' '+data.unit+'的有 '+n+' 个').join('，')});
+    Object.assign(values,{count:sol.count,late:sol.late.length,hidden:sol.hidden.length,
+      limit:data.limit,unit:data.unit,part:data.segments[0],extraName:data.segments[1]});
+  }else if(data.kind==='globe'){
+    values.bend=model.bend;values.origin=data.places[0].label;values.destination=data.places[1].label;
+  }else if(data.kind==='clocks'){
+    values.measure=data.measure;values.count=data.cohorts.length;
+    values.dateResult=sol.dated?'都在 '+data.dates[sol.periods[0]]+' 降得最多':'降幅最大的日期并不相同';
+    values.ageResult=sol.aged?'都在'+data.ages[sol.ages[0]]+'降得最多':'降幅最大的阶段并不相同';
+  }else if(data.kind==='helix'){
+    values.count=data.cycles.length;values.unit=data.unit;
+  }else if(data.kind==='packing'){
+    values.item=data.item;values.space=data.space;values.unit=data.unit;
+  }else if(data.kind==='clearance'){
+    values.required=data.required;values.unit=data.unit;
+  }else if(data.kind==='pareto'){
+    values.first=sol.options.find(o=>o.id===sol.pair[0]).label;
+    values.alternative=sol.options.find(o=>o.id===sol.pair[1]).label;
+    values.excluded=sol.options.find(o=>o.id===sol.witness).label;
+    values.count=sol.options.length;values.kept=sol.frontier.length;
+  }
+  check(page.verbatim===undefined||typeof page.verbatim==='boolean','verbatim 必须为布尔值');
+  const exact=!!page.verbatim;
+  function fill(str,limit,vars=values){
+    check(short(str,limit),'文案为空或超过 '+limit+' 字');
+    if(exact)return str;
+    const result=str.replace(/\{\{([^{}]+)\}\}/g,(_,name)=>{
+      check(Object.hasOwn(vars,name)&&vars[name]!==undefined,'没有可用读数 '+name+'，请改写或核对数据');
+      return String(vars[name]);
+    });
+    check(!/\{\{|\}\}/.test(result),'读数占位符不完整；原样展示双花括号请用 verbatim');
+    check(short(result,limit),'读数展开后超过 '+limit+' 字，请精简或拆页');
+    return result;
+  }
+  const {screen=[],body}=page;
+  check(Array.isArray(screen)&&screen.length<=model.stops.length,'screen 需要按镜头顺序提供，不多于 '+model.stops.length+' 项');
+  if(body!==undefined)fill(body,150);
+  const stops=model.stops.map((st,i)=>{
+    const o=screen[i]===undefined?{}:screen[i];
+    check(o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).every(k=>['title','copy','hide'].includes(k)),'第 '+(i+1)+' 步只接受 title、copy、hide');
+    const {hide=[]}=o;
+    check(Array.isArray(hide)&&hide.every(k=>['title','copy','metric'].includes(k))&&new Set(hide).size===hide.length,'hide 仅能列出 title、copy、metric');
+    const vars={...values,metric:st.metric.value,label:st.metric.label};
+    let title=o.title===undefined?(exact?'':st.title):fill(o.title,60,vars);
+    let copy=o.copy===undefined?(body!==undefined?fill(body,150):exact?'':st.audience??st.copy):fill(o.copy,150,vars);
+    if(hide.includes('title'))title='';
+    if(hide.includes('copy'))copy='';
+    return {...st,title,copy,hideMetric:hide.includes('metric'),autoTitle:st.title,autoCopy:st.audience??st.copy,vars};
+  });
+  // Projection-aware annotation. One ruler for single pages and bound books.
+  // Models supply data and actual projected anchors, never markup from a brief.
+  function lettering({project,hero=false,small=false,style='print',width=960,put}) {
+    const ink=style==='scope'?{pen:'#edf7f6',muted:'#bbd3db',page:'#092533',warm:'#ffb36b',cool:'#91ddf5',green:'#78e5bd',rule:'#689394',white:'#122c34'}:
+      style==='block'?{pen:'#11244a',muted:'#2a4467',page:'#f5f7fb',warm:'#ad3014',cool:'#1f49cf',green:'#125a53',rule:'#6982ac',white:'#ffffff'}:
+      {pen:'#172c31',muted:'#40585e',page:'#faf7ed',warm:'#9f331d',cool:'#155771',green:'#116348',rule:'#859690',white:'#ffffff'};
+    const round=x=>+(+x).toFixed(2),safe=v=>String(v).replace(/[<>&"']/g,k=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[k]));
+    const color=c=>ink[c]||c||ink.pen;
+    const out=(tag,opts,text)=>{
+      if(hero||opts.opacity<=.012)return;
+      const attrs=Object.entries(opts).filter(([,v])=>v!==undefined).map(([k,v])=>k+'="'+safe(v)+'"').join(' ');
+      put('<'+tag+' '+attrs+'>'+(text==null?'':safe(text))+'</'+tag+'>');
+    };
+    const left=(960-width)/2+15,right=960-left,cap=(n,a,b)=>Math.min(b,Math.max(a,n));
+    const size=(s=23)=>small?Math.max(30,s):s;
+    const length=(v,sz)=>[...String(v)].reduce((a,c)=>a+(c.codePointAt(0)>255?1:/[ .,:]/.test(c)?.34:.63),0)*sz;
+    const text=(x,y,v,o={})=>{
+      const sz=o.exact?o.size:size(o.size),halo=o.halo??4;
+      const pos=o.anchor||'middle',width=length(v,sz),usable=Math.min(o.max||right-left,width*1.05),factor=pos==='start'?0:pos==='end'?1:.5;
+      const tx=o.fixed?x:cap(x,left+usable*factor,right-usable*(1-factor));
+      out('text',{x:round(tx),y:round(y),fill:color(o.color),'font-size':sz,'text-anchor':pos,'font-weight':o.weight||640,
+        'textLength':width>usable?round(usable):undefined,'lengthAdjust':width>usable?'spacingAndGlyphs':undefined,
+        'style':'font-family:var(--sans,PHT,system-ui,sans-serif);stroke:'+(halo?color(o.back||'page'):'none')+';stroke-width:'+halo+'px;paint-order:stroke;stroke-linejoin:round;',
+        opacity:o.opacity},v);
+    };
+    const line=(points,c='pen',w=2,o={})=>out('polyline',{points:points.map(([x,y])=>round(x)+','+round(y)).join(' '),stroke:color(c),fill:'none','stroke-width':w,'stroke-dasharray':o.dash,'stroke-linecap':'round','stroke-linejoin':'round',opacity:o.opacity});
+    const box=(x,y,w,h,c='page',o={})=>out('rect',{x:round(x),y:round(y),width:round(Math.max(0,w)),height:round(Math.max(0,h)),rx:o.radius||0,fill:color(c),stroke:color(o.stroke||'none'),'stroke-width':o.weight||1.5,opacity:o.opacity});
+    const dot=(x,y,r,c,o={})=>out('circle',{cx:round(x),cy:round(y),r,fill:color(c),stroke:color(o.stroke||'none'),'stroke-width':o.weight||2,opacity:o.opacity});
+    const tag=(x,y,v,o={})=>{
+      const sz=size(o.size),h=sz+15,w=Math.min(right-left,Math.min(o.max||600,length(v,sz)+24)),cx=cap(x,left+w/2,right-w/2),cy=cap(y,12+h/2,548-h/2);
+      box(cx-w/2,cy-h/2,w,h,o.back||'page',{opacity:o.opacity,radius:o.radius??3,stroke:o.border||'none'});
+      text(cx,cy+.34*sz,v,{...o,anchor:'middle',max:w-18,halo:0});return [cx,cy,w,h];
+    };
+    const point=(v,title,x,y,opts={})=>{
+      const [a,b]=project(v),c=opts.color||'pen',op=opts.opacity,ox=cap(x,left+5,right-5),oy=cap(y,30,530);
+      if(a<left-10||a>right+10||b<0||b>560)return;
+      line([[a,b],[ox,oy]],'page',4,{opacity:op});
+      line([[a,b],[ox,oy]],c,1.8,{opacity:op});
+      dot(a,b,4.4,c,{stroke:'page',opacity:op});
+      tag(ox,oy,title,opts);
+    };
+    return {small,hero,style,left,right,project,text,line,box,dot,tag,point,ink,cap,length,size};
+  }
+  return {...model,stops,values,lettering,heading:fill(page.title??data.title,120),
+    notes:page.notes?fill(page.notes,3000):''};
+}
+(()=>{
+// A trackpad scroll to reach Apply should not change a focused amount.
+window.addEventListener('wheel',e=>{
+ const el=e.target;if(el?.type==='number'&&el===document.activeElement)el.blur();
+},{capture:true,passive:true});
+ const $=id=>document.getElementById(id);
+ const brief=JSON.parse($('brief').textContent),study=presentStudy(makeStudy(brief),brief,brief);
+ const registry={
+   clearance:['01','SECTION','交叉净距','#b33f2e'],
+   packing:['02','ENVELOPE','转向装箱','#9e5114'],
+   globe:['03','GEODESIC','球面航路','#b84324'],
+   frontier:['04','OPTIMUM','收益斜面','#1f6b58'],
+   helix:['05','PHASE','周期螺旋','#ad4421'],
+   timefold:['06','ELAPSED','工时折带','#9d4325'],
+   window:['08','WINDOW','会期量尺','#aa4629'],
+   pareto:['09','DOMINANCE','三维取舍','#ad4526'],
+   clocks:['07','COHORT','双时钟','#986031']
+ };
+ const [n,english,name,accent]=registry[brief.kind]||['00','STUDY',study.name||'空间读法','#2c5f54'];
+ document.documentElement.style.setProperty('--accent',accent);
+ document.title=study.heading+' · '+name;
+ const set=(k,v)=>{const el=$(k);if(el)el.textContent=v;};
+ document.documentElement.dataset.study=brief.kind;set('topic',study.topic||name);set('num','');set('series','');set('title',study.heading);set('context',brief.context);
+ set('plate','');
+ if(new URLSearchParams(location.search).get('gallery')==='1')$('back').hidden=false;
+
+ const makeRow=(arr,tag)=>{const tr=document.createElement('tr');arr.forEach(s=>{const c=document.createElement(tag);c.textContent=s;tr.append(c)});return tr;};
+ document.querySelector('thead').append(makeRow(study.columns,'th'));
+ study.rows.forEach(r=>document.querySelector('tbody').append(makeRow(r,'td')));
+ $('source').append('资料：');
+ for(const piece of brief.source.split(/(https?:\/\/[^\s，。；）]+)/g)){
+   if(/^https?:\/\//.test(piece)){
+     const a=document.createElement('a');a.href=piece;a.textContent='查看来源 ↗';a.target='_blank';a.rel='noopener noreferrer';$('source').append(a);
+   }else $('source').append(piece);
+ }
+ set('fields',JSON.stringify(brief,null,2));
+ if(study.solutionFor){
+   $('data').textContent='核对与试排 ↗';
+   const box=document.createElement('div');
+   box.className='trialBox';box.innerHTML='<label>试约 <input type="number" id="trial" step="1" min="5" value="'+brief.duration+'"> 分钟</label><output id="actual" aria-live="polite"></output><small>试排不改原表。关闭后恢复 '+brief.duration+' 分钟。</small>';
+   $('context').after(box);
+   const trial=$('trial');trial.max=String(study.trialMax);
+   trial.oninput=()=>{try{set('actual',study.trialText(trial.valueAsNumber))}
+     catch{set('actual','请填 5 至 '+study.trialMax+' 之间的整数分钟。')}};
+   $('trial').oninput();
+ }
+ $('data').onclick=()=>{
+    // Closing discards a what-if. The next presenter starts from the real agenda.
+    const trial=$('trial');
+    if(trial){trial.value=String(brief.duration);trial.oninput()}
+    $('sheet').showModal();
+  };
+ $('sheet').addEventListener('click',e=>{
+   if(e.target===$('sheet')){
+     const b=e.target.getBoundingClientRect();
+     if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)e.target.close();
+   }
+ });
+
+ // Optical SVG shader defs (100% offline, deterministic)
+ $('defs').innerHTML=
+   '<filter id="wd-shadow" x="-18%" y="-18%" width="136%" height="146%">'+
+     '<feDropShadow dx="0" dy="11" stdDeviation="8" flood-color="#192824" flood-opacity="0.16"/>'+
+   '</filter>'+
+   '<filter id="wd-glow-warm" filterUnits="userSpaceOnUse" x="-120" y="-120" width="1200" height="800">'+
+     '<feGaussianBlur stdDeviation="3.2" result="b"/>'+
+     '<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>'+
+   '</filter>'+
+   '<filter id="wd-glow-soft" filterUnits="userSpaceOnUse" x="-120" y="-120" width="1200" height="800">'+
+     '<feGaussianBlur stdDeviation="2.0" result="b"/>'+
+     '<feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>'+
+   '</filter>'+
+   '<radialGradient id="wd-globe-ocean" cx="35%" cy="29%" r="72%" fx="29%" fy="23%">'+
+     '<stop offset="0%" stop-color="#f2faf9"/>'+
+     '<stop offset="28%" stop-color="#d4e8e8"/>'+
+     '<stop offset="68%" stop-color="#a5c7cc"/>'+
+     '<stop offset="92%" stop-color="#769fa8"/>'+
+     '<stop offset="100%" stop-color="#58808b"/>'+
+   '</radialGradient>'+
+   '<radialGradient id="wd-globe-atmo" cx="50%" cy="50%" r="50%">'+
+     '<stop offset="78%" stop-color="#6fa5b0" stop-opacity="0"/>'+
+     '<stop offset="93%" stop-color="#7db7c4" stop-opacity="0.22"/>'+
+     '<stop offset="100%" stop-color="#9ad0db" stop-opacity="0"/>'+
+   '</radialGradient>'+
+   '<radialGradient id="wd-floor-shadow" cx="50%" cy="50%" r="50%">'+
+     '<stop offset="0%" stop-color="#1b2b27" stop-opacity="0.20"/>'+
+     '<stop offset="58%" stop-color="#1b2b27" stop-opacity="0.08"/>'+
+     '<stop offset="100%" stop-color="#1b2b27" stop-opacity="0"/>'+
+   '</radialGradient>';
+
+ if(study.orientation&&!brief.verbatim&&!brief.screen&&!brief.body){
+   const rolling=document.createElement('p');rolling.className='duringTurn';rolling.textContent=study.orientation;
+   document.querySelector('article').append(rolling);
+ }
+ if(study.finish)$('defs').insertAdjacentHTML('beforeend',study.finish('print'));
+ const art=$('art'),rad=Math.PI/180;
+ const clip=(v,l,h)=>Math.max(l,Math.min(h,v));
+ const mix=(a,b,p)=>a+(b-a)*p;
+ const dec=v=>Number(v.toFixed(2));
+ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const ang=(a,b,p)=>a+(((b-a+540)%360)-180)*p;
+ const easeInOut=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+
+ // Fast hex color optical modulation (warm highlight / cool shadow)
+ const hexCache=new Map();
+ function parseHex(c){
+   if(!c||c[0]!=='#')return null;
+   if(hexCache.has(c))return hexCache.get(c);
+   const h=c.length===4?c[1]+c[1]+c[2]+c[2]+c[3]+c[3]:c.slice(1,7);
+   if(h.length!==6)return null;
+   const n=parseInt(h,16);
+   if(Number.isNaN(n))return null;
+   const rgb=[(n>>16)&255,(n>>8)&255,n&255];
+   hexCache.set(c,rgb);
+   return rgb;
+ }
+ function shadeColor(hex,lit,rim=0){
+   const rgb=parseHex(hex);
+   if(!rgb)return hex;
+   const k=0.80+lit*0.30;
+   const warm=Math.max(0,lit-0.58)*16;
+   const cool=Math.max(0,0.45-lit)*14;
+   const r=clip(Math.round(rgb[0]*k+warm-cool*0.4+rim*26),0,255);
+   const g=clip(Math.round(rgb[1]*k+warm*0.6+rim*24),0,255);
+   const b=clip(Math.round(rgb[2]*k+cool*0.9+rim*22),0,255);
+   return 'rgb('+r+','+g+','+b+')';
+ }
+
+ // Studio 3-point light directions in camera view space
+ const norm3=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return[v[0]/l,v[1]/l,v[2]/l];};
+ const dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+ const LKEY=norm3([-0.52,0.62,0.59]),LFILL=norm3([0.58,0.34,0.74]);
+
+ let t=0,goal=0,raf=0,orbitYaw=0,orbitPitch=0,orbitRaf=0;
+ const cams=study.stops.map(s=>({zoom:1,target:[0,0,0],...s.camera}));
+ const maxStop=study.stops.length-1;
+
+ function interp(pos){
+   const i=Math.min(maxStop-1,Math.floor(pos)),s=pos-i,a=cams[i],b=cams[i+1];
+   return{
+     yaw:ang(a.yaw,b.yaw,s)+orbitYaw,
+     pitch:clip(mix(a.pitch,b.pitch,s)+orbitPitch,-89.9,90),
+     zoom:mix(a.zoom,b.zoom,s),
+     target:a.target.map((x,k)=>mix(x,b.target[k],s))
+   };
+ }
+
+ function paint(){
+   const camera=interp(t),ya=camera.yaw*rad,pi=camera.pitch*rad;
+   const cy=Math.cos(ya),sy=Math.sin(ya),cp=Math.cos(pi),sp=Math.sin(pi),u=79*camera.zoom;
+   const toView=p=>{
+     const x=p[0]-camera.target[0],y=p[1]-camera.target[1],z=p[2]-camera.target[2];
+     const d=x*sy+z*cy;
+     return [x*cy-z*sy,y*cp-d*sp,y*sp+d*cp];
+   };
+   const project=p=>{const v=toView(p);return[480+v[0]*u,280-v[1]*u,v[2]];};
+   const pieces=[],pos=p=>dec(p[0])+','+dec(p[1]);
+   const mobile=matchMedia('(max-width:760px) and (orientation:portrait)').matches;
+   const width=mobile?({globe:805,frontier:850,clearance:950,packing:950,helix:826,timefold:812,clocks:960,window:960,pareto:920}[brief.kind]||900):960;
+   const vb=((960-width)/2)+' 0 '+width+' 560';
+   if(art.getAttribute('viewBox')!==vb){art.setAttribute('viewBox',vb);art.style.aspectRatio=width+' / 560';}
+
+   const isGlobe=brief.kind==='globe';
+   const technical=['clocks','timefold','window','pareto'].includes(brief.kind)||(brief.kind==='clearance'&&t>1.55)||(brief.kind==='frontier'&&t>1.67);
+   if(technical){$('backdrop').replaceChildren()}else if(isGlobe){
+     const gr=2.78*u;
+     const center=project([0,0,0]);
+     $('backdrop').innerHTML=
+       '<ellipse cx="'+dec(center[0])+'" cy="'+dec(center[1]+gr*1.03)+'" rx="'+dec(gr*0.78)+'" ry="'+dec(gr*0.11)+'" fill="url(#wd-floor-shadow)"/>'+
+       '<circle cx="'+dec(center[0])+'" cy="'+dec(center[1])+'" r="'+dec(gr*1.11)+'" fill="url(#wd-globe-atmo)"/>';
+   }else{
+     $('backdrop').innerHTML=
+       '<ellipse cx="480" cy="'+(brief.kind==='packing'?dec(280+u*(study.baseHeight||2.05)+12):492)+'" rx="280" ry="25" fill="url(#wd-floor-shadow)" opacity="0.52"/>';
+   }
+
+   const add=(depth,opts,code)=>pieces.push([opts.layer??0,depth,code]);
+   const attrs=o=>(o.opacity!=null?' opacity="'+dec(o.opacity)+'"':'')+(o.dash?' stroke-dasharray="'+esc(o.dash)+'"':'');
+   const warmHero=new Set(['#bb4a19','#bc5227','#a03729','#9d352c','#d15738','#e65d2e']);
+
+   function faceShade(pp,fill,opts){
+     if(!fill||fill==='none'||opts.flat)return fill;
+     if(isGlobe){
+       if(fill==='#d4e6e6')return 'url(#wd-globe-ocean)';
+       if(fill==='#9bbdb0'){
+         let cx=0,cy0=0,cz=0;
+         for(const pt of pp){const v=toView(pt);cx+=v[0];cy0+=v[1];cz+=v[2];}
+         const n=norm3([cx,cy0,Math.max(0.05,cz)]);
+         const lit=clip(0.32+0.62*Math.max(0,dot3(n,LKEY))+0.18*Math.max(0,dot3(n,LFILL)),0.15,1.08);
+         const rim=Math.pow(1-clip(n[2],0,1),2.4)*0.35;
+         return shadeColor('#7ea898',lit,rim);
+       }
+     }
+     if(pp.length>=3){
+       const v0=toView(pp[0]),v1=toView(pp[1]),v2=toView(pp[2]);
+       const ax=v1[0]-v0[0],ay=v1[1]-v0[1],az=v1[2]-v0[2];
+       const bx=v2[0]-v0[0],by=v2[1]-v0[1],bz=v2[2]-v0[2];
+       const nx=ay*bz-az*by,ny=az*bx-ax*bz,nz=ax*by-ay*bx;
+       const nl=Math.hypot(nx,ny,nz);
+       if(nl>1e-7){
+         const s=nz<0?-1:1;
+         const n=[s*nx/nl,s*ny/nl,s*nz/nl];
+         const lit=clip(0.28+0.64*Math.max(0,dot3(n,LKEY))+0.20*Math.max(0,dot3(n,LFILL)),0.22,1.10);
+         const rim=Math.pow(1-clip(n[2],0,1),2.8)*0.22;
+         return shadeColor(fill,lit,rim);
+       }
+     }
+     return fill;
+   }
+
+   const poly=(pp,fill,stroke,w,opts,closed)=>{
+     if(!pp.length)return;
+     const ps=pp.map(project),depth=ps.reduce((s,p)=>s+p[2],0)/ps.length;
+     const realFill=closed?faceShade(pp,fill,opts):fill;
+     let realStroke=stroke;
+     if(closed&&stroke===fill&&realFill!==fill&&!realFill.startsWith('url('))realStroke=realFill;
+     const isHeroLine=!closed&&w>=3.2&&warmHero.has(stroke);
+     const glowAttr=opts.glow||isHeroLine?' filter="url(#wd-glow-warm)"':'';
+     const strokeW=closed&&realStroke&&realStroke!=='none'?(opts.strokeWidth??(isGlobe&&fill==='#d4e6e6'?1.4:0.85)):w;
+     add(depth,opts,'<'+(closed?'polygon':'polyline')+' points="'+ps.map(pos).join(' ')+'" fill="'+esc(realFill)+'" stroke="'+esc(realStroke)+'" stroke-width="'+dec(strokeW)+'" stroke-linejoin="round" stroke-linecap="round"'+attrs(opts)+glowAttr+'/>');
+   };
+
+   const api={
+     camera,
+     project,
+     line:(pp,c,w=1,o={})=>poly(pp,'none',c,w,o,false),
+     face:(pp,f,s='none',o={})=>poly(pp,f,s||'none',1,o,true),
+     dot:(p,c,r=3,o={})=>{
+       const a=project(p),glow=r>=4.2&&warmHero.has(c)?' filter="url(#wd-glow-soft)"':'';
+       add(a[2],o,'<circle cx="'+dec(a[0])+'" cy="'+dec(a[1])+'" r="'+dec(r)+'" fill="'+esc(c)+'"'+attrs(o)+glow+'/>');
+     },
+     label:(p,s,o={})=>{
+       const a=project(p),size=Math.max(o.size??16,mobile?28:15);
+       add(a[2],{layer:o.layer??2},'<text x="'+dec(a[0]+(o.dx||0))+'" y="'+dec(a[1]+(o.dy||0))+'" text-anchor="'+esc(o.anchor||'middle')+'" font-size="'+dec(size)+'" font-weight="'+esc(o.weight||620)+'" fill="'+esc(o.color||'#1d2f2a')+'"'+attrs(o)+'>'+esc(s)+'</text>');
+     }
+   };
+
+   const annotations=[];
+   api.mark=study.lettering?.({project,small:mobile,width,put:v=>annotations.push(v)});
+   study.draw(api,Math.round(t),t);
+   let printed=$('wd-annotations');
+   if(!printed){printed=document.createElementNS('http://www.w3.org/2000/svg','g');printed.id='wd-annotations';art.append(printed)}
+   printed.innerHTML=annotations.join('');
+   pieces.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+   const sceneEl=$('scene');
+   sceneEl.innerHTML=pieces.map(v=>v[2]).join('');
+   if(!isGlobe&&!technical&&!study.noShadow)sceneEl.setAttribute('filter','url(#wd-shadow)');
+   else sceneEl.removeAttribute('filter');
+
+   if(brief.kind==='packing'){
+    const rotating=t>1.09&&t<1.87;
+    document.body.classList.toggle('measuring-turn',rotating);
+    if(rotating)set('cameraNote','只比较转向前后的尺寸');
+    else set('cameraNote',study.stops[Math.round(t)].caption||'');
+   }
+   const orbActive=Math.abs(orbitYaw)>.05||Math.abs(orbitPitch)>.05;
+   const resetBtn=$('resetOrbit');
+   if(resetBtn)resetBtn.hidden=!orbActive;
+
+   art.dataset.t=t.toFixed(4);
+   art.dataset.view=[dec(camera.yaw),dec(camera.pitch),dec(camera.zoom)].join(',');
+   art.dataset.moving=String(!!raf);document.body.classList.toggle('reading-pending',!!raf&&Math.abs(t-goal)>.22);
+ }
+
+ function words(){
+   const s=study.stops[goal];
+   set('count','0'+(goal+1)+' / 0'+study.stops.length);
+   set('phase',s.label);set('point',s.title);set('copy',s.copy);
+   $('point').hidden=!s.title;$('copy').hidden=!s.copy;
+   document.querySelector('.metric').hidden=s.hideMetric;
+   set('method',s.method||'原始条件与读数见下表。');
+   set('value',s.metric.value);set('measure',s.metric.label);
+   set('svgTitle',name+' · '+s.label);set('svgDesc',s.title+'。'+s.copy);
+   set('cameraNote',s.caption||'');
+   $('prev').disabled=goal===0;$('next').disabled=goal===maxStop;
+   $('next').textContent=goal===maxStop?'已到最后':'下一步 →';
+   document.querySelectorAll('#steps button').forEach((x,i)=>{
+     if(i===goal)x.setAttribute('aria-current','step');else x.removeAttribute('aria-current');
+   });
+ }
+
+ function resetOrbit(smooth=true){
+   cancelAnimationFrame(orbitRaf);orbitRaf=0;
+   if(!smooth||matchMedia('(prefers-reduced-motion: reduce)').matches){orbitYaw=0;orbitPitch=0;paint();return;}
+   const sy=orbitYaw,sp=orbitPitch,from=performance.now(),dur=420;
+   const step=now=>{
+     const p=clip((now-from)/dur,0,1),e=1-Math.pow(1-p,3);
+     orbitYaw=sy*(1-e);orbitPitch=sp*(1-e);
+     orbitRaf=p<1?requestAnimationFrame(step):0;
+     if(!orbitRaf){orbitYaw=0;orbitPitch=0;}
+     paint();
+   };
+   orbitRaf=requestAnimationFrame(step);
+ }
+
+ function go(v,options={}){
+   if(!Number.isInteger(v))return;
+   const dest=clip(v,0,maxStop);
+   if(dest===goal&&Math.abs(orbitYaw)<.05&&Math.abs(orbitPitch)<.05&&(!options.immediate||t===goal))return;
+   goal=dest;
+   if(!options.immediate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.body.classList.add('reading-pending');
+   words();
+   if(location.hash!=='#'+(goal+1))try{history.replaceState(null,'','#'+(goal+1))}catch{}
+   cancelAnimationFrame(raf);cancelAnimationFrame(orbitRaf);raf=0;orbitRaf=0;
+   if(options.immediate||matchMedia('(prefers-reduced-motion: reduce)').matches){orbitYaw=0;orbitPitch=0;t=goal;paint();return;}
+   const start=t,sy=orbitYaw,sp=orbitPitch,from=performance.now();
+   const duration=(study.motionMs?.[Math.min(maxStop-1,Math.floor(Math.min(goal,start)))]||1040)*Math.max(.55,Math.abs(goal-start));
+   const frame=now=>{
+     const p=clip((now-from)/duration,0,1),e=study.motionMs?p*p*(3-2*p):easeInOut(p);
+     t=mix(start,goal,e);orbitYaw=sy*(1-e);orbitPitch=sp*(1-e);
+     raf=p<1?requestAnimationFrame(frame):0;
+     if(!raf){t=goal;orbitYaw=0;orbitPitch=0;}
+     paint();
+   };
+   raf=requestAnimationFrame(frame);
+ }
+
+ study.stops.forEach((s,i)=>{
+   const x=document.createElement('button'),b=document.createElement('b');
+   x.type='button';b.textContent='0'+(i+1);x.append(b,s.label);
+   x.setAttribute('aria-label','第 '+(i+1)+' 步：'+s.label);
+   x.onclick=()=>go(i);$('steps').append(x);
+ });
+ $('prev').onclick=()=>go(goal-1);
+ $('next').onclick=()=>go(goal+1);
+ if($('resetOrbit'))$('resetOrbit').onclick=()=>resetOrbit(true);
+
+ document.addEventListener('keydown',e=>{
+   if($('sheet').open||e.altKey||e.ctrlKey||e.metaKey)return;
+   const k=e.key;if(k===' '&&e.target.tagName==='BUTTON')return;
+   if(['ArrowRight','ArrowDown',' ','PageDown','ArrowLeft','ArrowUp','PageUp','Home','End'].includes(k)){
+     e.preventDefault();
+     go(k==='Home'?0:k==='End'?maxStop:['ArrowLeft','ArrowUp','PageUp'].includes(k)?goal-1:goal+1);
+   }else if(k==='r'||k==='R'){if(Math.abs(orbitYaw)>.05||Math.abs(orbitPitch)>.05)resetOrbit(true);}
+ });
+
+ // Mouse drag for interactive 3D free-orbit peek; touch swipe stays step navigation
+ let drag=null,startX=null,startY=0;
+ art.addEventListener('pointerdown',e=>{
+   if(e.pointerType==='touch'||e.button!==0)return;
+   cancelAnimationFrame(orbitRaf);orbitRaf=0;
+   drag={x:e.clientX,y:e.clientY,yaw:orbitYaw,pitch:orbitPitch,moved:false};
+   art.setPointerCapture?.(e.pointerId);
+ });
+ art.addEventListener('pointermove',e=>{
+   if(!drag)return;
+   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+   if(!drag.moved&&Math.hypot(dx,dy)<4)return;
+   drag.moved=true;art.classList.add('orbiting');
+   orbitYaw=drag.yaw-dx*0.32;
+   orbitPitch=clip(drag.pitch+dy*0.26,-75,75);
+   paint();
+ });
+ const endDrag=()=>{if(drag){drag=null;art.classList.remove('orbiting');}};
+ art.addEventListener('pointerup',endDrag);
+ art.addEventListener('pointercancel',endDrag);
+ art.addEventListener('dblclick',()=>resetOrbit(true));
+
+ art.addEventListener('touchstart',e=>{startX=e.touches[0].clientX;startY=e.touches[0].clientY;},{passive:true});
+ art.addEventListener('touchend',e=>{
+   if(startX===null)return;
+   const dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;startX=null;
+   if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)go(goal+(dx<0?1:-1));
+ },{passive:true});
+
+ window.addEventListener('resize',()=>{if(!raf)paint();});
+ window.WinterScene={get index(){return goal},get moving(){return !!(raf||orbitRaf)},count:study.stops.length,go};
+ const deep=()=>{const a=/^#([1-3])$/.exec(location.hash);if(a)go(+a[1]-1,{immediate:true})};
+ addEventListener('hashchange',deep);deep();
+ words();paint();
+})();
+</script></body></html>

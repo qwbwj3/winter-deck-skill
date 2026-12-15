@@ -1,5 +1,7 @@
 # deck · 整份演示
 
+所有页型手册里的标题建议都用于从散料拟稿，不是要求重写用户交来的标题。按现成大纲制作时，先看[原话与读数](audience.md)。涉及变量、不显示某字段的页型或 == 等标记，要在实际画面核对。
+
 > 独立 Skill 版：31 个页型：compare-bars、funnel、trend、share、kpi、media、chapter、figures、matrix、quote、flow、timeline、versus、points、features、actions、risks、people、testimonial、table、roadmap、tree、pyramid、cycle、venn、gauge、treemap、radar、sankey、forces、diamond。8 个预设：keynote-dark、keynote-light、journal-dark、journal-light、pinboard-dark、pinboard-light、isoplan-dark、isoplan-light。命令里的 `<SKILL>` 换成 Skill 绝对路径，在用户工作目录运行。5 份示例及全部引用图片在 examples/，使用时复制其中的内容到工作目录。
 
 ## 组织页面
@@ -10,8 +12,8 @@
 
 | 字段 | 必填 | 说明 |
 |---|---|---|
-| `preset` | 是 | 启动风格 id，须在[预设列表](presets.md)中存在。 |
-| `presets` | 否 | 非空风格 id 数组，全部有效且包含 `preset`；省略时提供全部风格。 |
+| `preset` | 是 | 样章确认的唯一放映风格与深浅，须在[预设列表](presets.md)中存在。 |
+| `presets` | 否 | 仅留存旧稿的候选名单，新稿省略。常规打包始终只用 `preset`；复刻旧交互须[明确另存兼容稿](presets.md#旧稿复刻)。 |
 | `title` | 否 | 整份演示名称，用于页脚和浏览器标签。 |
 | `brand` | 否 | 品牌主色，写成六位十六进制 `#RRGGBB`，随深浅模式调整可读性。 |
 | `pages` | 是 | 非空页面对象数组，不可在单页内再次嵌套 `pages`。 |
@@ -55,7 +57,6 @@
 {
   "title": "运维季度复盘（示例数据）",
   "preset": "keynote-dark",
-  "presets": ["keynote-dark", "keynote-light"],
   "brand": "#1F6FEB",
   "pages": [
     {

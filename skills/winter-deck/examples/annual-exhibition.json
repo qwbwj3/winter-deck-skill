@@ -1,0 +1,119 @@
+{
+  "format": "winter-edition/v2",
+  "title": "换模培训\n年度复盘",
+  "subtitle": "培训组  /  年会案例　·　模拟数据",
+  "folio": "示例 · 培训组",
+  "edition": "年度示例",
+  "venue": "stage",
+  "pages": [
+    {
+      "id": "work-1-1",
+      "type": "statement",
+      "title": "今年的培训覆盖到了谁？",
+      "kicker": "年度示例",
+      "verbatim": true,
+      "body": "今年白班操作员上岗前培训覆盖率达到 100%。\n\n仅统计三条试点产线新上岗的白班操作员，不含其他产线和夜班。"
+    },
+    {
+      "id": "work-2-1",
+      "type": "statement",
+      "title": "八份图版，哪几份用得最多？",
+      "kicker": "年度示例",
+      "verbatim": true,
+      "body": "四月培训班按每份图版登记学习人次。同一人可以学习多份，下面比较的是使用量，不能拿它当参训人数。"
+    },
+    {
+      "id": "catalog",
+      "type": "cover-space",
+      "kicker": "TRAINING / 04",
+      "title": "{{count}} 份培训图版",
+      "data": {
+        "measure": "学习人次",
+        "unit": "人次",
+        "counter": "份",
+        "byline": "四月培训班　/　示例数据",
+        "scope": "示例：四月份每份资料的学习登记人次，同一人可学习多份。",
+        "source": "演示用虚构登记；示意图来自随包的设备培训素材，不代表真实企业。",
+        "labels": [
+          "准备环节",
+          "其余环节"
+        ],
+        "focusTitle": "换模前的 {{a}} 份图版",
+        "depthTitle": "每份图版的学习人次",
+        "rule": {
+          "ids": [
+            "clock",
+            "line",
+            "lift"
+          ],
+          "order": "input"
+        },
+        "theme": {
+          "bg": "#071517",
+          "ink": "#f3fcf9",
+          "hot": "#74e7c3",
+          "cold": "#f8b99b"
+        },
+        "items": [
+          {
+            "id": "align",
+            "name": "模具对正",
+            "value": 165,
+            "cover": "assets/img/die-align-day.jpg"
+          },
+          {
+            "id": "clock",
+            "name": "计时准备",
+            "value": 114,
+            "cover": "assets/img/die-timer.jpg"
+          },
+          {
+            "id": "fasten",
+            "name": "夹具固定",
+            "value": 102,
+            "cover": "assets/img/die-clamp-day.jpg"
+          },
+          {
+            "id": "line",
+            "name": "产线巡检",
+            "value": 67,
+            "cover": "assets/img/stamping-wide-day.jpg"
+          },
+          {
+            "id": "downtime",
+            "name": "停机登记",
+            "value": 0,
+            "cover": "assets/img/mes-downtime.png"
+          },
+          {
+            "id": "verify",
+            "name": "复位核验",
+            "value": 114,
+            "cover": "assets/img/die-align.jpg"
+          },
+          {
+            "id": "lift",
+            "name": "吊装准备",
+            "value": 98,
+            "cover": "assets/img/die-lift-day.jpg"
+          },
+          {
+            "id": "accept",
+            "name": "试冲确认",
+            "value": 196,
+            "cover": "assets/img/stamping-wide.jpg"
+          }
+        ]
+      }
+    },
+    {
+      "id": "work-3-1",
+      "type": "statement",
+      "title": "停机登记为什么是零？",
+      "kicker": "年度示例",
+      "verbatim": true,
+      "body": "先确认这份图版是否发到了班组，再核对学习记录。没查到登记，不等于没人需要这份图版。"
+    }
+  ],
+  "direction": "scope"
+}

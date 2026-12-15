@@ -1,0 +1,205 @@
+{
+  "format": "winter-lightbox/v1",
+  "title": "一批裁得越多，偏差就越大？",
+  "subtitle": "印刷厂 · 18 批裁切复核",
+  "source": "原创印刷车间教学题。每批记录同一台裁切机的一次作业，按相同抽样规则量得最大绝对偏差（mm）。数值为演示设定，不代表厂商实测或合格标准。",
+  "example": true,
+  "xLabel": "单批张数",
+  "xUnit": "张",
+  "yLabel": "最大偏差",
+  "yUnit": "mm",
+  "xScale": "linear",
+  "xDomain": [
+    0,
+    1000
+  ],
+  "yDomain": [
+    0,
+    2
+  ],
+  "defaultCutX": 500,
+  "defaultCutY": 1,
+  "heroPair": [
+    "lot03",
+    "lot14"
+  ],
+  "xCompare": "delta",
+  "yOrder": "asc",
+  "quadrants": {
+    "darkhorse": {
+      "title": "小批 · 偏差大"
+    },
+    "giant": {
+      "title": "大批 · 偏差大"
+    },
+    "flat": {
+      "title": "小批 · 偏差小"
+    },
+    "graveyard": {
+      "title": "大批 · 偏差小"
+    }
+  },
+  "categories": [
+    {
+      "id": "card",
+      "label": "卡纸",
+      "color": "#276258"
+    },
+    {
+      "id": "text",
+      "label": "书纸",
+      "color": "#365990"
+    },
+    {
+      "id": "coat",
+      "label": "铜版纸",
+      "color": "#a6572f"
+    }
+  ],
+  "slides": [
+    {
+      "id": "lot01",
+      "category": "card",
+      "name": "卡纸 · 01 批",
+      "short": "批次 01",
+      "xValue": 125,
+      "yValue": 0.12
+    },
+    {
+      "id": "lot02",
+      "category": "card",
+      "name": "卡纸 · 02 批",
+      "short": "批次 02",
+      "xValue": 225,
+      "yValue": 0.6
+    },
+    {
+      "id": "lot03",
+      "category": "card",
+      "name": "卡纸 · 03 批",
+      "short": "批次 03",
+      "xValue": 300,
+      "yValue": 0.45
+    },
+    {
+      "id": "lot04",
+      "category": "card",
+      "name": "卡纸 · 04 批",
+      "short": "批次 04",
+      "xValue": 400,
+      "yValue": 0.9
+    },
+    {
+      "id": "lot05",
+      "category": "card",
+      "name": "卡纸 · 05 批",
+      "short": "批次 05",
+      "xValue": 750,
+      "yValue": 1.75
+    },
+    {
+      "id": "lot06",
+      "category": "card",
+      "name": "卡纸 · 06 批",
+      "short": "批次 06",
+      "xValue": 900,
+      "yValue": 1.3
+    },
+    {
+      "id": "lot07",
+      "category": "text",
+      "name": "书纸 · 07 批",
+      "short": "批次 07",
+      "xValue": 800,
+      "yValue": 0.9
+    },
+    {
+      "id": "lot08",
+      "category": "text",
+      "name": "书纸 · 08 批",
+      "short": "批次 08",
+      "xValue": 850,
+      "yValue": 0.7
+    },
+    {
+      "id": "lot09",
+      "category": "text",
+      "name": "书纸 · 09 批",
+      "short": "批次 09",
+      "xValue": 170,
+      "yValue": 0
+    },
+    {
+      "id": "lot10",
+      "category": "text",
+      "name": "书纸 · 10 批",
+      "short": "批次 10",
+      "xValue": 340,
+      "yValue": 0.45
+    },
+    {
+      "id": "lot11",
+      "category": "text",
+      "name": "书纸 · 11 批",
+      "short": "批次 11",
+      "xValue": 400,
+      "yValue": 1.15
+    },
+    {
+      "id": "lot12",
+      "category": "text",
+      "name": "书纸 · 12 批",
+      "short": "批次 12",
+      "xValue": 500,
+      "yValue": 1
+    },
+    {
+      "id": "lot13",
+      "category": "coat",
+      "name": "铜版纸 · 13 批",
+      "short": "批次 13",
+      "xValue": 225,
+      "yValue": 1.2
+    },
+    {
+      "id": "lot14",
+      "category": "coat",
+      "name": "铜版纸 · 14 批",
+      "short": "批次 14",
+      "xValue": 900,
+      "yValue": 0.45
+    },
+    {
+      "id": "lot15",
+      "category": "coat",
+      "name": "铜版纸 · 15 批",
+      "short": "批次 15",
+      "xValue": 650,
+      "yValue": 0.55
+    },
+    {
+      "id": "lot16",
+      "category": "coat",
+      "name": "铜版纸 · 16 批",
+      "short": "批次 16",
+      "xValue": 820,
+      "yValue": 1.65
+    },
+    {
+      "id": "lot17",
+      "category": "coat",
+      "name": "铜版纸 · 17 批",
+      "short": "批次 17",
+      "xValue": 350,
+      "yValue": 1.35
+    },
+    {
+      "id": "lot18",
+      "category": "coat",
+      "name": "铜版纸 · 18 批",
+      "short": "批次 18",
+      "xValue": 680,
+      "yValue": 1.25
+    }
+  ]
+}

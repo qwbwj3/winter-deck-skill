@@ -1,0 +1,18 @@
+{
+  "format": "winter-conduit/v1",
+  "title": "装配提速了，为什么每小时还只能交 180 件？",
+  "subtitle": "五站流水线 · 工位改造教学题",
+  "context": "一件成品依次经过下料、装配、检测、贴标和装箱。每个工位独立工作，物料充足、缓冲充分，不计换线、故障和返工。每站额定能力同按合格件/小时统计。以稳态连续运行为前提，不用这组数反推首件交付时间。",
+  "unit": "件/小时",
+  "metricName": "稳态交付上限",
+  "source": "原创排产教学题，非工厂实测。基线按一小时满负荷运行设定，检测台每件 20 秒，装箱每件 15 秒。截面积编码额定产能，液面仅示意流动。",
+  "illusionStage": "assembly",
+  "illusionBoost": 1.4,
+  "stages": [
+    {"id":"cut","label":"自动下料","short":"下料","capacity":360,"min":60,"max":480},
+    {"id":"assembly","label":"工位装配","short":"装配","capacity":300,"min":80,"max":540,"note":"本次改造仅提升装配速度。"},
+    {"id":"inspection","label":"逐件检测","short":"检测","capacity":180,"min":60,"max":480,"note":"初始节拍 20 秒/件。"},
+    {"id":"label","label":"自动贴标","short":"贴标","capacity":420,"min":90,"max":540},
+    {"id":"pack","label":"成品装箱","short":"装箱","capacity":240,"min":60,"max":480,"note":"初始节拍 15 秒/件。"}
+  ]
+}

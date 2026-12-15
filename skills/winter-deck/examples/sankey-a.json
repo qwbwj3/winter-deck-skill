@@ -1,0 +1,365 @@
+{
+  "format": "winter-sankey/v1",
+  "title": "一笔 AI 订阅费，最后还剩多少？",
+  "subtitle": "分账试算  /  教学假设",
+  "context": "本例只分配一笔订阅收入。前三项按用户实付比例计，研发与运维按固定金额计；余额是题设列示成本扣完后的税前结余，非企业财报净利润。",
+  "currency": "¥",
+  "unit": "元",
+  "totalFlow": 100,
+  "source": "原创教学算例。金额与费率均为假设，未引用具体平台收费规则或任何公司的实测数据。",
+  "columns": [
+    {
+      "id": "col_pay",
+      "label": "实付"
+    },
+    {
+      "id": "col_split",
+      "label": "初次分配"
+    },
+    {
+      "id": "col_amort",
+      "label": "用途归并"
+    },
+    {
+      "id": "col_final",
+      "label": "最终去向"
+    }
+  ],
+  "controls": [
+    {
+      "id": "storeFee",
+      "label": "渠道占比",
+      "short": "渠道占比",
+      "unit": "%",
+      "min": 5,
+      "max": 30,
+      "default": 30,
+      "step": 1,
+      "linkId": "pay_to_store",
+      "note": "以本次实付为基数；仅模拟这一项的占比变化。",
+      "mode": "rate",
+      "basis": "total"
+    },
+    {
+      "id": "aiCost",
+      "label": "推理占比",
+      "short": "推理占比",
+      "unit": "%",
+      "min": 8,
+      "max": 26,
+      "default": 26,
+      "step": 1,
+      "linkId": "pay_to_ai",
+      "note": "以本次实付为基数；仅模拟这一项的占比变化。",
+      "mode": "rate",
+      "basis": "total"
+    },
+    {
+      "id": "cac",
+      "label": "获客占比",
+      "short": "获客占比",
+      "unit": "%",
+      "min": 10,
+      "max": 22,
+      "default": 22,
+      "step": 1,
+      "linkId": "pay_to_cac",
+      "note": "以本次实付为基数；仅模拟这一项的占比变化。",
+      "mode": "rate",
+      "basis": "total"
+    }
+  ],
+  "presets": [
+    {
+      "id": "web_direct",
+      "label": "渠道降至 5%",
+      "values": {
+        "storeFee": 5,
+        "aiCost": 26,
+        "cac": 22
+      }
+    },
+    {
+      "id": "distill_opt",
+      "label": "推理降至 8%",
+      "values": {
+        "storeFee": 30,
+        "aiCost": 8,
+        "cac": 22
+      }
+    },
+    {
+      "id": "full_opt",
+      "label": "三项联调",
+      "values": {
+        "storeFee": 5,
+        "aiCost": 8,
+        "cac": 14
+      }
+    },
+    {
+      "id": "baseline",
+      "label": "恢复初始",
+      "values": {
+        "storeFee": 30,
+        "aiCost": 26,
+        "cac": 22
+      }
+    }
+  ],
+  "focusPresets": {
+    "profit": {
+      "label": "税前结余",
+      "targetNodeId": "final_profit",
+      "summary": "从最终结余往回追到最初的实付金额。"
+    },
+    "drain": {
+      "label": "外部支出",
+      "targetNodeId": "final_external",
+      "summary": "渠道、推理和获客费用汇入同一去向。"
+    },
+    "ops": {
+      "label": "内部成本",
+      "targetNodeId": "final_ops",
+      "summary": "研发和运维是两笔固定支出。"
+    }
+  },
+  "nodes": [
+    {
+      "id": "user_pay",
+      "col": 0,
+      "order": 0,
+      "label": "用户实付",
+      "short": "用户实付",
+      "category": "source"
+    },
+    {
+      "id": "store_fee",
+      "col": 1,
+      "order": 1,
+      "label": "商店抽成",
+      "short": "商店抽成",
+      "category": "drain"
+    },
+    {
+      "id": "ai_compute",
+      "col": 1,
+      "order": 2,
+      "label": "推理算力",
+      "short": "推理算力",
+      "category": "drain"
+    },
+    {
+      "id": "cac_ads",
+      "col": 1,
+      "order": 3,
+      "label": "获客投放",
+      "short": "获客投放",
+      "category": "drain"
+    },
+    {
+      "id": "gross_margin",
+      "col": 1,
+      "order": 4,
+      "label": "分配余额",
+      "short": "分配余额",
+      "category": "retained"
+    },
+    {
+      "id": "ext_platform",
+      "col": 2,
+      "order": 5,
+      "label": "渠道与算力",
+      "short": "渠道与算力",
+      "category": "drain"
+    },
+    {
+      "id": "ext_growth",
+      "col": 2,
+      "order": 6,
+      "label": "获客结算",
+      "short": "获客结算",
+      "category": "drain"
+    },
+    {
+      "id": "rd_eng",
+      "col": 2,
+      "order": 7,
+      "label": "研发摊销",
+      "short": "研发摊销",
+      "category": "ops"
+    },
+    {
+      "id": "ops_base",
+      "col": 2,
+      "order": 8,
+      "label": "运维摊销",
+      "short": "运维摊销",
+      "category": "ops"
+    },
+    {
+      "id": "profit_pre",
+      "col": 2,
+      "order": 9,
+      "label": "税前结余",
+      "short": "税前结余",
+      "category": "profit"
+    },
+    {
+      "id": "final_external",
+      "col": 3,
+      "order": 10,
+      "label": "外部支出",
+      "short": "外部支出",
+      "category": "drain"
+    },
+    {
+      "id": "final_ops",
+      "col": 3,
+      "order": 11,
+      "label": "内部成本",
+      "short": "内部成本",
+      "category": "ops"
+    },
+    {
+      "id": "final_profit",
+      "col": 3,
+      "order": 12,
+      "label": "最终结余",
+      "short": "最终结余",
+      "category": "profit"
+    }
+  ],
+  "links": [
+    {
+      "id": "pay_to_store",
+      "source": "user_pay",
+      "target": "store_fee",
+      "value": 30,
+      "rule": "control",
+      "controlId": "storeFee",
+      "category": "drain"
+    },
+    {
+      "id": "pay_to_ai",
+      "source": "user_pay",
+      "target": "ai_compute",
+      "value": 26,
+      "rule": "control",
+      "controlId": "aiCost",
+      "category": "drain"
+    },
+    {
+      "id": "pay_to_gross",
+      "source": "user_pay",
+      "target": "gross_margin",
+      "value": 22,
+      "rule": "residual",
+      "category": "retained"
+    },
+    {
+      "id": "pay_to_cac",
+      "source": "user_pay",
+      "target": "cac_ads",
+      "value": 22,
+      "rule": "control",
+      "controlId": "cac",
+      "category": "drain"
+    },
+    {
+      "id": "store_to_ext",
+      "source": "store_fee",
+      "target": "ext_platform",
+      "value": 30,
+      "rule": "passthrough",
+      "category": "drain"
+    },
+    {
+      "id": "ai_to_ext",
+      "source": "ai_compute",
+      "target": "ext_platform",
+      "value": 26,
+      "rule": "passthrough",
+      "category": "drain"
+    },
+    {
+      "id": "gross_to_rd",
+      "source": "gross_margin",
+      "target": "rd_eng",
+      "value": 11,
+      "rule": "fixed",
+      "category": "ops"
+    },
+    {
+      "id": "gross_to_ops",
+      "source": "gross_margin",
+      "target": "ops_base",
+      "value": 6,
+      "rule": "fixed",
+      "category": "ops"
+    },
+    {
+      "id": "gross_to_profit",
+      "source": "gross_margin",
+      "target": "profit_pre",
+      "value": 5,
+      "rule": "residual",
+      "category": "profit"
+    },
+    {
+      "id": "cac_to_growth",
+      "source": "cac_ads",
+      "target": "ext_growth",
+      "value": 22,
+      "rule": "passthrough",
+      "category": "drain"
+    },
+    {
+      "id": "ext_plat_to_final",
+      "source": "ext_platform",
+      "target": "final_external",
+      "value": 56,
+      "rule": "passthrough",
+      "category": "drain"
+    },
+    {
+      "id": "rd_to_final",
+      "source": "rd_eng",
+      "target": "final_ops",
+      "value": 11,
+      "rule": "passthrough",
+      "category": "ops"
+    },
+    {
+      "id": "ext_growth_to_final",
+      "source": "ext_growth",
+      "target": "final_external",
+      "value": 22,
+      "rule": "passthrough",
+      "category": "drain"
+    },
+    {
+      "id": "ops_to_final",
+      "source": "ops_base",
+      "target": "final_ops",
+      "value": 6,
+      "rule": "passthrough",
+      "category": "ops"
+    },
+    {
+      "id": "profit_to_final",
+      "source": "profit_pre",
+      "target": "final_profit",
+      "value": 5,
+      "rule": "passthrough",
+      "category": "profit"
+    }
+  ],
+  "defaultFocus": "ai_compute",
+  "outcomeId": "final_profit",
+  "traceOptions": [
+    "ai_compute",
+    "drain",
+    "profit"
+  ]
+}

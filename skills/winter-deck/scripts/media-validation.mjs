@@ -1,5 +1,5 @@
 // 图文数据结构与尺寸离线校验。不判断截图真伪，也不启动浏览器。
-import { readFileSync, statSync } from 'node:fs';
+import { readFileSync, statSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 
 const own = (v, key) => v != null && Object.hasOwn(v, key);
@@ -8,42 +8,14 @@ const number = (v) => typeof v === 'number' && Number.isFinite(v);
 const text = (v) => typeof v === 'string' && v.trim().length > 0;
 const count = (v) => [...v.replace(/\*\*(.+?)\*\*/g, '$1')].length;
 
-// 只探测 PNG / JPEG / WebP 的原始像素宽高；不是完整图片解码或可显示性验证。
-export function imageDimensions(b) {
-  let width, height;
-  if (b.length >= 24 && b.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])) && b.toString('ascii', 12, 16) === 'IHDR') {
-    width = b.readUInt32BE(16); height = b.readUInt32BE(20);
-  } else if (b.length >= 4 && b[0] === 0xff && b[1] === 0xd8) {
-    let p = 2;
-    const sof = new Set([0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf]);
-    while (p < b.length) {
-      if (b[p++] !== 0xff) break;
-      while (p < b.length && b[p] === 0xff) p++;
-      const marker = b[p++];
-      if (marker === 0xd9 || marker === 0xda) break;
-      if (marker === 0x01 || marker >= 0xd0 && marker <= 0xd8) continue;
-      if (p + 2 > b.length) break;
-      const length = b.readUInt16BE(p);
-      if (length < 2 || p + length > b.length) break;
-      if (sof.has(marker) && length >= 8) { height = b.readUInt16BE(p + 3); width = b.readUInt16BE(p + 5); break; }
-      p += length;
-    }
-  } else if (b.length >= 20 && b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP') {
-    for (let p = 12; p + 8 <= b.length;) {
-      const type = b.toString('ascii', p, p + 4), size = b.readUInt32LE(p + 4), start = p + 8;
-      if (start + size > b.length) break;
-      if (type === 'VP8X' && size >= 10) { width = 1 + b.readUIntLE(start + 4, 3); height = 1 + b.readUIntLE(start + 7, 3); break; }
-      if (type === 'VP8 ' && size >= 10 && b.subarray(start + 3, start + 6).equals(Buffer.from([0x9d, 0x01, 0x2a]))) {
-        width = b.readUInt16LE(start + 6) & 0x3fff; height = b.readUInt16LE(start + 8) & 0x3fff; break;
-      }
-      if (type === 'VP8L' && size >= 5 && b[start] === 0x2f) {
-        const bits = b.readUInt32LE(start + 1);
-        width = (bits & 0x3fff) + 1; height = ((bits >>> 14) & 0x3fff) + 1; break;
-      }
-      p = start + size + (size & 1);
-    }
-  }
-  return width > 0 && height > 0 ? { width, height } : null;
+// Classic also reads legacy animated PNG and WebP files. Artwork
+// specifically documented as a still uses the stricter default instead.
+import { stillMeta } from '../runtime/photo-meta.mjs';
+export function imageDimensions(b,allowAnimation=true) {
+  try {
+    const {width,height}=stillMeta(b,'本地图片','',allowAnimation);
+    return {width,height};
+  } catch { return null; }
 }
 
 export function validateMedia(data, { root, fail, warn }) {
@@ -68,6 +40,7 @@ export function validateMedia(data, { root, fail, warn }) {
     else data.points.forEach((point, i) => { if (typeof point !== 'string') fail(`points[${i}]`, '必须是字符串'); });
   }
   if (own(data, 'aspect') && (!number(data.aspect) || data.aspect <= 0)) fail('aspect', '必须是大于 0 的有限数字（原图宽 / 高）');
+  if (own(data,'fit') && (mode!=='gallery'||!['cover','contain'].includes(data.fit))) fail('fit','组图可选 cover（同一比例）或 contain（完整原图）；其他页请勿填写 fit。');
   if (own(data, 'grade') && (!number(data.grade) || data.grade < 0 || data.grade > 1)) fail('grade', '必须是 0～1 的有限数字');
   if (own(data, 'focus')) {
     if (!object(data.focus)) fail('focus', '必须是包含 x、y、w、h 的对象');
@@ -102,7 +75,17 @@ export function validateMedia(data, { root, fail, warn }) {
     try {
       const file = path.resolve(root, src);
       if (!statSync(file).isFile()) throw new Error();
-      dimensions = imageDimensions(readFileSync(file));
+      const base=realpathSync(root);
+      if (!realpathSync(file).startsWith(base+path.sep)) error='请先把图片放进本次项目文件夹，再用相对路径引用：'+src;
+      else {
+        const bytes=readFileSync(file);
+        dimensions=imageDimensions(bytes);
+        const magic=bytes[0]===137?'png':bytes[0]===255?'jpg':'webp';
+        const ext=path.extname(src).slice(1).toLowerCase().replace('jpeg','jpg');
+        if (!dimensions) error='无法识别图片尺寸或图片数据不完整，请重新导出 PNG、JPEG 或 WebP：'+src;
+        else if (ext!==magic) error='图片实际格式与扩展名不一致：'+src;
+      }
+      if(error)fail(location,error);
     } catch { error = `图片文件不存在或不可读取：${src}`; fail(location, error); }
     cache.set(src, { dimensions, error });
     return dimensions;
@@ -140,7 +123,7 @@ export function validateMedia(data, { root, fail, warn }) {
   else if (['photo', 'evidence'].includes(mode)) fail('image', '此模式必须填写一张 image');
   if (mode === 'cover') {
     mainVariants.forEach(({ src, location, dimensions }) => {
-      if (dimensions && dimensions.width <= dimensions.height) fail(location, 'cover 只用一张横图，建议 16:9');
+      if (dimensions && dimensions.width <= dimensions.height) fail(location, '封面只用横图，建议 16:9。旋转后的原图为 '+dimensions.width+' × '+dimensions.height+'；竖图请用原图查验页。');
       if (text(src) && !dimensions && !cache.get(src)?.error) fail(location, '无法读取图片宽高，不能确认 cover 使用横图');
     });
   }
@@ -193,16 +176,19 @@ export function validateMedia(data, { root, fail, warn }) {
   });
   if (mode === 'gallery') {
     if (images.length < 2 || images.length > 5) fail('images', 'gallery 必须有 2～5 张图片');
-    sizes.forEach((variants) => {
+    sizes.forEach((variants,index) => {
       variants.forEach(({ src, location, dimensions: size, key }) => {
         if (!size && text(src) && !cache.get(src)?.error)
           fail(location, '无法读取图片宽高，不能确认同组比例一致');
         // 单图会用于两种模式；双版按各自模式比较，允许一个像素的缩放舍入误差。
         // 第一张可能仍是图位；继续比较其余真实图片，不能因此漏掉比例冲突。
-        const firsts = sizes.flat().filter((v) => v.dimensions && (key === 'single' || v.key === 'single' || v.key === key));
-        for (const { dimensions: first } of firsts)
-          if (size && first && Math.abs(size.width / size.height - first.width / first.height) > Math.max(1 / size.height, 1 / first.height) + 1e-12)
-            fail(location, 'gallery 同组图片比例必须一致，建议 4:3');
+        if (data.fit==='contain'||!size) return;
+        const earlier=sizes.slice(0,index).flat().filter(v=>v.dimensions&&(key==='single'||v.key==='single'||v.key===key));
+        const conflict=earlier.find(({dimensions:d})=>Math.abs(size.width/size.height-d.width/d.height)>Math.max(1/size.height,1/d.height)+1e-12);
+        if(conflict){
+          const n=Number(conflict.location.match(/images\[(\d+)\]/)?.[1])+1;
+          fail(location,'第 '+(index+1)+' 张与第 '+n+' 张照片的比例不同。要保留整张原件，请在此页设置 fit: "contain"；铺满画框时请选择同一比例的照片。')
+        }
       });
     });
     if (own(data, 'image')) warn('image', 'gallery 使用 images，顶层 image 会被忽略');
@@ -220,9 +206,9 @@ export function validateMedia(data, { root, fail, warn }) {
     const validAspect = number(data.aspect) && data.aspect > 0;
     if (!validAspect && !main && !slots.includes('image')) fail('aspect', 'evidence 必须填写有效 aspect，或使用能读出宽高的图片');
     if (!own(data, 'aspect') && main)
-      warn('aspect', `已读取原图比例 ${(main.width / main.height).toFixed(4)}；建议显式填写 aspect，引擎不会自动读取宽高，省略时按 1.95 显示`);
+      warn('aspect', `原图宽高比 ${(main.width / main.height).toFixed(4)}。实播从原图取比例；为迁移到旧稿，建议填写 aspect`);
     if (validAspect && main && Math.abs(data.aspect / (main.width / main.height) - 1) > 0.01)
-      warn('aspect', 'aspect 与原图宽高比相差超过 1%，证据截图可能被拉伸；请填写原始比例');
+      warn('aspect', 'aspect 与原图宽高比相差超过 1%，实播按原图比例显示；为兼容旧稿请填写原始比例');
     if (own(data, 'grade')) warn('grade', 'evidence 不使用氛围调色，grade 会被忽略');
   }
 }

@@ -1,0 +1,19 @@
+{
+  "kind": "pareto",
+  "title": "稳达更慢也更贵，为什么还要留？",
+  "context": "同一出发地、目的地、包裹和承诺时限，比较五条虚构配送线路。用时是平均耗时；准点率按承诺时限统计。只按表中三项初筛，不替客户决定偏好。",
+  "source": "原创教学数据。五个名称、费用、平均用时、准点率均为设定，不对应真实承运商或运营记录。",
+  "axes": [
+    { "label": "运费", "unit": "元", "direction": "min" },
+    { "label": "用时", "unit": "小时", "direction": "min" },
+    { "label": "准点率", "unit": "%", "direction": "max" }
+  ],
+  "options": [
+    { "id": "morning", "label": "晨达", "values": [9, 24, 91] },
+    { "id": "steady", "label": "稳达", "values": [12, 36, 98] },
+    { "id": "combined", "label": "联运", "values": [14, 48, 88] },
+    { "id": "express", "label": "特急", "values": [16, 12, 94] },
+    { "id": "economy", "label": "平邮", "values": [7, 42, 90] }
+  ],
+  "pair": ["morning", "steady"]
+}

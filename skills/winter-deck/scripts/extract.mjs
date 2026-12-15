@@ -2,6 +2,8 @@
 // 将浏览器保存的演示还原为可继续编辑的数据；不执行 HTML 里的脚本。
 import { readFileSync, writeFileSync, mkdirSync, existsSync, realpathSync, statSync, unlinkSync } from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
+import { stillMeta } from '../runtime/photo-meta.mjs';
 import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 
@@ -103,7 +105,7 @@ export function extractDeck(htmlFile, { root = process.cwd(), out, force = false
   root = path.resolve(root);
   const html = readFileSync(htmlFile, 'utf8');
   const deck = readEmbeddedJson(html, 'slide-data'), assets = readEmbeddedJson(html, 'deck-assets');
-  if (!object(deck) || (!Array.isArray(deck.pages) && typeof deck.component !== 'string')) throw new Error('slide-data 必须是演示数据对象（包含 pages 或 component）');
+  if (!object(deck) || (!Array.isArray(deck.pages) && !Array.isArray(deck.scenes) && typeof deck.component !== 'string')) throw new Error('slide-data 必须是演示数据对象（包含 scenes、pages 或 component）');
   if (!object(assets)) throw new Error('deck-assets 必须是图片键到 data URI 的对象');
   const name = path.basename(htmlFile).replace(/\.html?$/i, '');
   const sameName = path.join(root, 'decks', `${name}.json`);
@@ -120,28 +122,52 @@ export function extractDeck(htmlFile, { root = process.cwd(), out, force = false
   const slots = imageSlots(deck);
   for (const [ref, uri] of Object.entries(assets)) {
     let dest = ref;
+    let bytes;
+    try {
+      bytes=decodeImage(uri);
+      if(!/\.(?:jpe?g|png|webp)$/i.test(ref))throw Error('只还原 PNG / JPEG / WebP');
+      const {mime}=stillMeta(bytes,'内嵌图片',path.posix.extname(ref).slice(1),true);
+      const declaration=uri.slice(5).split(/[,;]/,1)[0].toLowerCase().replace(/^image\/jpg$/,'image/jpeg');
+      if(declaration!=='image/'+mime)throw Error('声明的图片类型与原件不符。');
+    } catch(error) { throw new Error(ref+'：'+error.message) }
     if (ref.startsWith('edited/')) {
       let filename = ref.slice('edited/'.length).replace(/^\d+-/, '');
       if (!filename || filename === '.' || filename === '..' || /[\/\\\0]/.test(filename)) throw new Error(`不安全的编辑图片名：${ref}`);
       const ext = path.posix.extname(filename), stem = filename.slice(0, filename.length - ext.length);
       dest = `assets/img/edited/${filename}`;
       let n = 2;
-      while (existsSync(assetPath(root, dest)) || reserved.has(dest)) dest = `assets/img/edited/${stem}-${n++}${ext}`;
+      // Extracting the same HTML again must not create new copies. The
+      // filename alone cannot identify an image from two source folders.
+      for(;;){
+        const file=assetPath(root,dest);
+        const prior=plannedFiles.get(file);
+        if(prior?prior.equals(bytes):!(existsSync(file)||reserved.has(dest))||
+            (existsSync(file)&&statSync(file).isFile()&&readFileSync(file).equals(bytes)))break;
+        dest = `assets/img/edited/${stem}-${n++}${ext}`;
+      }
       mapping.set(ref, dest);
     }
-    const file = assetPath(root, dest);
+    let file = assetPath(root, dest);
     // a.jpg 与 ./a.jpg 等价路径只规划一次；内嵌数据若冲突则先失败、不落盘。
     if (plannedFiles.has(file)) {
-      if (!plannedFiles.get(file).equals(decodeImage(uri))) throw new Error('同一图片路径对应不同内容：' + ref);
+      if (!plannedFiles.get(file).equals(bytes)) throw new Error('同一图片路径对应不同内容：' + ref);
       reserved.add(dest); continue;
     }
     if (existsSync(file)) {
       if (!statSync(file).isFile()) throw new Error(`图片路径不是文件：${dest}`);
-      continue; // 原有图片保留，不用 HTML 内嵌副本覆盖。
+      if(readFileSync(file).equals(bytes))continue;
+      // Same path, different image: keep both and make the recovered JSON
+      // point at the exact bytes embedded in the presentation.
+      const ext=path.posix.extname(dest),hash=createHash('sha256').update(bytes).digest('hex').slice(0,16);
+      const name='assets/img/recovered/'+hash;
+      let n=1;
+      do{
+        dest=name+(n===1?'':'-'+n)+ext;file=assetPath(root,dest);n++;
+      }while((existsSync(file)&&(!statSync(file).isFile()||!readFileSync(file).equals(bytes)))||
+             (plannedFiles.has(file)&&!plannedFiles.get(file).equals(bytes)));
+      mapping.set(ref,dest);
+      if(existsSync(file)||plannedFiles.has(file))continue;
     }
-    // 先验证所有待写内容，再开始落盘。
-    let bytes;
-    try { bytes = decodeImage(uri); } catch (error) { throw new Error(`${ref}：${error.message}`); }
     plannedFiles.set(file, bytes); reserved.add(dest); plans.push({ ref, dest, file, bytes, edited: ref.startsWith('edited/') });
   }
   for (const slot of slots) {
@@ -164,31 +190,36 @@ export function extractDeck(htmlFile, { root = process.cwd(), out, force = false
     for (const file of created) unlinkSync(file);
     throw error;
   }
-  return { deck, output, requested, baseline: before === undefined ? null : baseline, changes, images: plans.map(({ ref, dest, edited }) => ({ ref, dest, edited })) };
+  return { deck, output, requested, baseline: before === undefined ? null : baseline, changes, images: plans.map(({ ref, dest, edited }) => ({ ref, dest, edited })), mapping:Object.fromEntries(mapping) };
 }
 
 export function runCli(args) {
   if (args.length === 1 && ['--help', '-h'].includes(args[0])) {
-    console.log('用法：node <SKILL>/scripts/extract.mjs <编辑过的.html> [--out decks/名称.json] [--force]\n默认写到当前工作目录 decks/同名.json；已存在时另存 .edited.json，仍重名则加序号。--force 才覆盖。'); return 0;
+    console.log('用法：node <SKILL>/scripts/extract.mjs <编辑过的.html> [--root 已有工作目录] [--out decks/名称.json] [--force]\n相对 --out 与还原的素材都从 --root 开始（未指定则用当前目录）；默认 decks/同名.json；已存在时另存 .edited.json，仍重名则加序号。--force 才覆盖。'); return 0;
   }
-  let input, out, force = false;
+  let input, root, out, force = false;
   try {
     for (let i = 0; i < args.length; i++) {
       const arg = args[i];
       if (arg === '--force' && !force) force = true;
+      else if (arg === '--root' && !root && args[i+1] && !args[i+1].startsWith('-')) root=path.resolve(args[++i]);
       else if (arg === '--out' && !out && args[i + 1] && !args[i + 1].startsWith('-')) out = args[++i];
       else if (!arg.startsWith('-') && !input) input = arg;
       else throw new Error(`参数无效：${arg}`);
     }
     if (!input) throw new Error('请指定编辑过的 HTML 文件');
-    const result = extractDeck(path.resolve(input), { out, force });
+    root=root||process.cwd();
+    if (!existsSync(root)||!statSync(root).isDirectory())throw Error('请指定已创建的工作目录：'+root);
+    const result = extractDeck(path.resolve(input), { root, out:out?path.resolve(root,out):undefined, force });
+    console.log('图片与重建使用的工作目录：'+root);
+    for(const [ref,dest] of Object.entries(result.mapping))if(!ref.startsWith('edited/'))console.log('同名原图不同，保留两份。已将恢复稿中的 '+ref+' 指向 '+dest);
     if (result.output !== result.requested) console.log(`原数据已存在，未覆盖；另存为：${result.output}`);
     console.log(`提取完成：${result.output}`);
     console.log(result.baseline ? `字段对比：${result.baseline}` : '未找到同名源数据，以下字段为新增；无法还原编辑前的内容。');
     if (!result.changes.length) console.log('字段无变化。');
     for (const change of result.changes) console.log(`${label(change.field)}：${shortValue(change.before)} → ${shortValue(change.after)}`);
     console.log(`新增图片：${result.images.length} 张`);
-    for (const image of result.images) console.log(`  ${image.dest}（${image.edited ? `编辑替换：${image.ref}` : '原图本地缺失，从内嵌数据恢复'}）`);
+    for (const image of result.images) console.log(`  ${image.dest}（${image.edited ? `编辑替换：${image.ref}` : '从内嵌数据恢复'}）`);
     return 0;
   } catch (error) { console.error(`提取失败：${error.message}`); return 1; }
 }

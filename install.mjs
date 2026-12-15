@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 零依赖安装器；所有用户目录由系统返回，兼容 Windows、macOS 和 Linux。
-import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, realpathSync, renameSync, rmSync } from 'node:fs';
+import { readFileSync, cpSync, existsSync, lstatSync, mkdirSync, readdirSync, realpathSync, renameSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -87,14 +87,15 @@ function main(args) {
     }
     console.log('备份位置：' + backups + (existsSync(backups) ? '（仅保留最近 3 份）' : '（尚无备份；升级时仅保留最近 3 份）'));
     console.log('已安装：' + target);
+    console.log('Winter Deck 版本：' + JSON.parse(readFileSync(path.join(target, 'runtime', 'manifest.json'), 'utf8')).version);
   }
   if (!uninstall) {
-    console.log('对你的 Agent 说：用 winter-deck 帮我把这份材料做成演示');
+    console.log('安装或更新后新开会话，对 Agent 说：调用 Winter Deck，先用我的大纲出三版可试讲的样张。');
     console.log('');
-    console.log('【重要提醒｜播放机 WebGL 2 兼容性】');
-    console.log('- 本 Skill 导出的 3D HTML 演示依赖播放机浏览器的 WebGL 2 与图形加速（推荐最新版 Chrome / Edge）。');
+    console.log('【播放兼容性】普通 Studio 页面无需 WebGL 2。请在实际放映电脑上试播。');
+    console.log('- Classic 演示和原生三维作品展依赖播放机浏览器的 WebGL 2 与图形加速（推荐最新版 Chrome / Edge）。');
     console.log('- 老旧电脑（老集显/旧驱动）、关闭硬件加速的浏览器、或部分远程桌面/云桌面（VDI）可能无法渲染，且不会自动退化成普通 2D PPT。');
-    console.log('- 拷到别的电脑或会议室上台前，务必先在目标播放机试播一页 3D 图表并连续翻页；能打开但略卡可按 Q 降画质（地址栏输 chrome://gpu 或 edge://gpu 可查 WebGL2 状态）。');
+    console.log('- 拷到别的电脑或会议室上台前，务必先在目标播放机试播一页 3D 图表并连续翻页；Classic 能打开但略卡可按 Q 降画质（地址栏输 chrome://gpu 或 edge://gpu 可查 WebGL2 状态）。');
   }
 }
 try { main(process.argv.slice(2)); }

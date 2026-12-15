@@ -1,0 +1,18 @@
+{
+  "kind": "globe",
+  "title": "东京到洛杉矶，最短线为什么向北弯？",
+  "context": "跨北太平洋几何比较。橙线和蓝线的起点、终点完全相同。",
+  "source": "城市代表点：IANA tzdb，macOS zone.tab（配套 tzdata.zi 2026f-rearguard），Asia/Tokyo +353916+1394441；America/Los_Angeles +340308-1181434；位置表 https://data.iana.org/time-zones/tzdb/zone.tab 。海岸轮廓：Natural Earth 1:110m Land，公有领域 https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/ 。按 R = 6371 km 的球体计算；不代表实际航班或海运路径。",
+  "places": [
+    {
+      "label": "东京",
+      "lat": 35.6544444,
+      "lon": 139.7447222
+    },
+    {
+      "label": "洛杉矶",
+      "lat": 34.0522222,
+      "lon": -118.2427778
+    }
+  ]
+}

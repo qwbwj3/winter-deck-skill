@@ -1,0 +1,18 @@
+{
+  "kind": "globe",
+  "title": "悉尼到圣地亚哥，向南走反而更短？",
+  "context": "跨南太平洋几何比较，用南半球城市复核。",
+  "source": "城市代表点：IANA tzdb，macOS zone.tab（配套 tzdata.zi 2026f-rearguard），Australia/Sydney -3352+15113；America/Santiago -3327-07040；位置表 https://data.iana.org/time-zones/tzdb/zone.tab 。海岸轮廓：Natural Earth 1:110m Land，公有领域 https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/ 。按 R = 6371 km 的球体计算；不代表实际航班或海运路径。",
+  "places": [
+    {
+      "label": "悉尼",
+      "lat": -33.8666667,
+      "lon": 151.2166667
+    },
+    {
+      "label": "圣地亚哥",
+      "lat": -33.45,
+      "lon": -70.6666667
+    }
+  ]
+}

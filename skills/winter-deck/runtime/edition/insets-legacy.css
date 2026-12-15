@@ -1,0 +1,311 @@
+/* Projected into the five trusted legacy insets after their own stylesheet.
+   No edition attribute -> no overrides. Keep native SVG fills and the original
+   board, status markers and ledger colours; art-direct the page around them. */
+html[data-edition] {
+  --ed-sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  --ed-serif:"Songti SC","STSong","Source Han Serif SC","Noto Serif CJK SC","SimSun",serif;
+  --ed-mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  --ed-u:min(1vw,1.88vh);
+}
+html[data-edition="print"] {
+  --ed-paper:#f6f3e9;--ed-ink:#1a2824;--ed-sub:#3f514a;--ed-accent:#ae321f;--ed-rule:#c6c5b5;
+  --ed-sel:#a62f1c;--ed-face:var(--ed-serif);--ed-weight:720;--ed-gutter:5.4vw;
+  --ed-tab-bg:transparent;--ed-tab-ink:#ae321f;--ed-tab-line:#ae321f;--ed-scheme:light;
+}
+html[data-edition="scope"] {
+  --ed-paper:#071d25;--ed-ink:#e2f4ec;--ed-sub:#b8d4cf;--ed-accent:#ffac66;--ed-rule:#375961;
+  --ed-sel:#9ee8d9;--ed-face:var(--ed-sans);--ed-weight:560;--ed-gutter:5.1vw;
+  --ed-tab-bg:#ffac66;--ed-tab-ink:#071d25;--ed-tab-line:transparent;--ed-scheme:dark;
+}
+html[data-edition="block"] {
+  --ed-paper:#f7f6ef;--ed-ink:#10172a;--ed-sub:#3b435a;--ed-accent:#163ed9;--ed-rule:#c5c9d6;
+  --ed-sel:#163ed9;--ed-face:var(--ed-sans);--ed-weight:840;--ed-gutter:4.65vw;
+  --ed-tab-bg:#e2fb68;--ed-tab-ink:#10172a;--ed-tab-line:transparent;--ed-scheme:light;
+  --ed-blue:#173edd;--ed-lime:#e2fb68;
+}
+html[data-edition],html[data-edition] body {background:var(--ed-paper)}
+html[data-edition="scope"] body {
+  background-image:radial-gradient(circle,#b4ece51f .85px,transparent 1px);
+  background-size:25px 25px;
+}
+/* Deliberately local to main: the original source dialog is outside main. */
+html[data-edition] main {
+  --ink:var(--ed-ink);--soft:var(--ed-sub);--grey:var(--ed-sub);--muted:var(--ed-sub);
+  --teal:var(--ed-sel);--red:var(--ed-accent);--brass:var(--ed-accent);--signal:var(--ed-accent);
+  --line:var(--ed-rule);--hair:var(--ed-rule);--rule:var(--ed-rule);--rule-strong:var(--ed-rule);
+  --paper:var(--ed-paper);--base:var(--ed-paper);--sans:var(--ed-sans);--font:var(--ed-sans);
+  --serif:var(--ed-face);--mono:var(--ed-mono);
+  color-scheme:var(--ed-scheme);color:var(--ink);font-family:var(--ed-sans);
+  font-variant-numeric:tabular-nums;
+}
+html[data-edition] :is(#sheet,#deck,#paper,.studio) {
+  padding-inline:var(--ed-gutter);max-width:none;
+}
+html[data-edition] main > header {
+  gap:1em;justify-content:flex-start;border-color:var(--ed-rule);
+  color:var(--ink);letter-spacing:.06em;line-height:1.2;
+}
+html[data-edition] main > header > div:last-child {margin-inline-start:auto}
+html[data-edition] main > header::before {
+  content:"";flex:none;width:1.22em;height:1.32em;transform:skew(-17deg);
+  background:linear-gradient(currentColor 0 0) 0 50%/.27em 83% no-repeat,
+    linear-gradient(currentColor 0 0) 50% 50%/.27em 56% no-repeat,
+    linear-gradient(currentColor 0 0) 100% 50%/.27em 100% no-repeat;
+  color:var(--ed-accent);
+}
+html[data-edition] main > header :is(b,strong) {font-family:var(--ed-face);font-weight:650}
+html[data-edition] main > header i {background:var(--ed-accent);box-shadow:none}
+html[data-edition] main > header button {
+  border-radius:0;color:var(--ed-sub);background:transparent;border-color:transparent;
+  padding-inline:.3em;font-family:var(--ed-sans);letter-spacing:0;
+}
+html[data-edition] main > header button:hover {color:var(--ed-accent);text-decoration:underline;text-underline-offset:.25em}
+html[data-edition] main :is(h1,h2,.lens strong) {
+  font-family:var(--ed-face);font-weight:var(--ed-weight);letter-spacing:-.035em;
+}
+html[data-edition] main :is(#folio,#stopno) {
+  border:1px solid var(--hair);background:none;color:var(--red);box-shadow:none;
+  border-radius:0;font-family:var(--mono);padding:.16em .45em;
+}
+html[data-edition] main :is(.annotation,.copy .reading) {
+  background:none;box-shadow:none;border:0;border-top:1px solid var(--hair);
+  border-radius:0;padding-inline:0;
+}
+html[data-edition] main :is(#value,#num) {color:var(--ed-accent);text-shadow:none}
+html[data-edition] main .who {color:var(--ink);border-radius:0;background:none;border-inline:0}
+html[data-edition] main #detail select {border:1px solid var(--hair);background:var(--base);color:var(--ink);border-radius:0}
+html[data-edition] main #summary .row[data-missing=true] {
+  border-radius:0;border-color:var(--hair);background:transparent;box-shadow:inset 2px 0 var(--red);
+}
+html[data-edition] main #summary .row[data-missing=true] i {color:var(--red)}
+html[data-edition] #paper #probe {border-radius:0;background:none;border-color:var(--rule)}
+html[data-edition] main input[type=range] {accent-color:var(--ed-accent)}
+html[data-edition] main :is(button,select,input):focus-visible {outline:2px solid var(--ed-accent);outline-offset:2px}
+/* Tabs select a particular reading. A single outer transport turns pages. */
+html[data-edition] main footer > :is(.arrows,.transport,.ctrl,.ctl) {display:none}
+html[data-edition] main > footer {border-color:var(--ed-rule);padding-block:0}
+html[data-edition] main > footer nav {gap:.44em}
+html[data-edition] main footer :is(#tabs,#stations,#views,nav) button {
+  border-radius:0;border:0;border-bottom:2px solid transparent;padding:.38em .78em;
+  background:none;box-shadow:none;color:var(--ed-sub);font-weight:560;line-height:1.35;
+  white-space:nowrap;
+}
+html[data-edition] main footer #stations button::before {display:none}
+html[data-edition] main footer :is(#tabs,#stations,#views,nav) button:hover {color:var(--ed-accent)}
+html[data-edition] main footer :is(#tabs,#stations,#views,nav) button:is([aria-current=true],.active) {
+  background:var(--ed-tab-bg);color:var(--ed-tab-ink);font-weight:730;border-color:var(--ed-tab-line);
+}
+/* Keep the artwork in its native luminance range. Never invert, filter, or
+   tint an observation: red still identifies the aggregate / an open hole. */
+html[data-edition] :is(#sheet,#deck) figure {
+  --ink:#192f2a;--muted:#354e47;--red:#a43521;--hair:#b4c4ba;--mint:#276b5e;
+  color-scheme:light;color:var(--ink);box-shadow:none;border-radius:0;
+  border:1px solid var(--ed-rule);background:#faf9f1;
+}
+html[data-edition] #deck figure #probe {border-radius:0;background:none}
+html[data-edition] #deck figure #weight {accent-color:var(--mint)}
+html[data-edition] #deck figure :is(button,input):focus-visible {outline-color:var(--red)}
+html[data-edition] #paper #plot {
+  --grey:#c4d2e9;--rule:#4b648c;
+  background:radial-gradient(ellipse at 52% 48%,#1d3868,#101f3b 69%,#0c172d);
+  border-color:var(--ed-rule);border-radius:0;box-shadow:none;color:#ebf3ff;
+}
+/* The film tray carries fixed sample, category and A/B colours. Change only
+   its bezel and surrounding copy; the loupe's A/B keys match the actual pins. */
+html[data-edition] .studio .bezel {
+  border-radius:0;box-shadow:none;padding:clamp(4px,.43vw,9px);background:var(--ed-rule);
+}
+html[data-edition] .studio .glass-table {
+  --teal:#7edcc6;--orange:#ff9a76;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  border-radius:0;
+}
+html[data-edition] .studio .glass-table .slide:focus-visible {outline-color:#233d39}
+html[data-edition] .studio :is(.cat-btn .swatch) {filter:none;box-shadow:0 0 0 1px #0001}
+html[data-edition] .studio aside {--teal:#145f52;--orange:#9a3a20}
+html[data-edition] .studio aside :is(#bannerSub,.control label) {color:var(--muted)}
+html[data-edition] .studio .control input[type=number] {border-color:var(--brass);background:none}
+html[data-edition] .studio .pick select {color:var(--ink);border-radius:0;border:1px solid var(--line);background:var(--base)}
+html[data-edition] .studio #bannerVal {color:var(--ed-sel)}
+html[data-edition] .studio #bannerSub {max-width:32em}
+
+/* FOLIO: ruled head, reading column on the left, serif annotations. */
+html[data-edition="print"] main > header {border-bottom:1.5px solid var(--ed-ink)}
+html[data-edition="print"] main :is(#comment,#hint,#explain,#bannerSub,.lens strong,footer nav button) {
+  font-family:var(--ed-serif);font-weight:580;
+}
+html[data-edition="print"] main > footer {justify-content:flex-end}
+html[data-edition="print"] #sheet .lens small {border-color:transparent;padding-inline:0}
+html[data-edition="print"] .studio .bezel {background:#c2bca8}
+html[data-edition="print"] :is(#sheet,#deck) figure {background:#f8f6ee;border-inline:0}
+
+/* NIGHT WATCH: dashed calibration rail and cooler illuminated plate, not an
+   all-page inversion. The dark arc painting needs no paper mat. */
+html[data-edition="scope"] main > header {border-bottom:0;color:#b1e8d8}
+html[data-edition="scope"] main > header :is(b,strong) {font-family:var(--mono);letter-spacing:.09em}
+html[data-edition="scope"] main > header::after {
+  content:"";order:1;flex:1;height:2px;background:repeating-linear-gradient(90deg,#375961 0 1px,transparent 1px 8px);
+}
+html[data-edition="scope"] main > header > div:last-child {order:2}
+html[data-edition="scope"] main :is(#headline,#title) {letter-spacing:-.025em}
+html[data-edition="scope"] main :is(#point,.lens strong) {color:#9ee8d9}
+html[data-edition="scope"] main :is(#value,#num) {font-family:var(--mono);letter-spacing:-.055em}
+html[data-edition="scope"] main footer nav button {font-family:var(--mono)}
+html[data-edition="scope"] :is(#sheet,#deck) figure {
+  background:radial-gradient(ellipse at 50% 48%,#f3f7ee,#dceae4);
+  border-color:#8dbbb0;
+}
+html[data-edition="scope"] #paper #plot {
+  background:radial-gradient(ellipse at 52% 48%,#163354,#0a2031 72%,#071d25);
+}
+html[data-edition="scope"] .studio .bezel {background:#345d62}
+html[data-edition="scope"] .studio .cat-btn .swatch {box-shadow:0 0 0 1px #d4eee5aa}
+html[data-edition="scope"] .studio aside {--teal:#8be5cf;--orange:#ff9a76}
+
+/* CUTOUT: a cobalt argument, one lime readout, no recolouring of the evidence. */
+html[data-edition="block"] main > header {border-bottom:0;font-weight:720}
+html[data-edition="block"] main > header::before {
+  transform:skew(-25deg);background:linear-gradient(to right,var(--ed-blue) 0 40%,transparent 40% 60%,var(--ed-blue) 60% 100%);
+}
+html[data-edition="block"] main h1 {color:var(--ed-blue)}
+html[data-edition="block"] main :is(.story,.copy,#read,aside,#sheet > .reading) {
+  --ink:#fff;--muted:#f2f6ff;--grey:#f2f6ff;--soft:#f2f6ff;--red:var(--ed-lime);
+  --line:#94adff;--hair:#94adff;--rule:#94adff;--brass:var(--ed-lime);
+  --signal:var(--ed-lime);--base:#1236bd;--teal:#adf8df;--orange:#ffceac;
+  background:var(--ed-blue);color:white;border:0;
+  padding:clamp(14px,1.8vw,36px);
+}
+html[data-edition="block"] main :is(.story,.copy) h1 {color:white}
+html[data-edition="block"] main :is(#value,#num,#point,.lens strong),
+html[data-edition="block"] .studio #bannerVal {color:var(--ed-lime)}
+html[data-edition="block"] main :is(#value,#num) {font-family:var(--ed-sans);font-weight:770;line-height:1.05;letter-spacing:-.05em}
+html[data-edition="block"] main :is(.story,.copy,#read,aside) :is(button,input,select):focus-visible {outline-color:var(--ed-lime)}
+html[data-edition="block"] main :is(.story,.copy,#read,aside) input[type=range] {accent-color:var(--ed-lime)}
+html[data-edition="block"] main :is(.story,.copy,#read,aside) :is(option,select) {color:white;background:#1236bd}
+html[data-edition="block"] main #detail select {background:#1236bd;color:white}
+html[data-edition="block"] main .row[data-missing=true] {color:var(--ed-lime)}
+html[data-edition="block"] main footer nav {gap:0}
+html[data-edition="block"] main footer nav button {font-weight:700}
+html[data-edition="block"] .studio .bezel {background:#c2c9d9}
+
+/* The host owns its own bottom row. All sizing below uses the inset viewport,
+   not a presumed slideshow height. Respect the players' original mobile grids. */
+@media(min-width:761px) {
+  html[data-edition="print"] .studio .workspace {
+    grid-template-columns:clamp(290px,28vw,480px) minmax(0,1fr);
+  }
+  html[data-edition="print"] .studio .workspace aside {grid-column:1;grid-row:1}
+  html[data-edition="print"] .studio .workspace figure {grid-column:2;grid-row:1}
+  html:is([data-edition="scope"],[data-edition="block"]) .spread {
+    grid-template-columns:minmax(0,1.88fr) minmax(0,1fr);gap:2.35vw;
+  }
+  html:is([data-edition="scope"],[data-edition="block"]) .spread figure {grid-row:1;grid-column:1}
+  html:is([data-edition="scope"],[data-edition="block"]) .spread article {grid-row:1;grid-column:2;min-width:0}
+  html[data-edition="block"] .spread {gap:1.4vw}
+  html[data-edition="block"] .spread article {
+    align-self:stretch;display:flex;flex-direction:column;justify-content:safe center;min-height:0;overflow:auto;scrollbar-width:thin;
+  }
+  html[data-edition="block"] .spread article > * {flex-shrink:0}
+  html[data-edition="block"] main#sheet .reading {padding:1.25vh 1.75vw;align-items:center}
+  html[data-edition="block"] .studio .workspace {grid-template-columns:minmax(0,1fr) clamp(312px,31.6vw,570px);gap:1.4vw}
+}
+@media(min-width:761px) and (min-height:546px) {
+  html[data-edition] main > header,html[data-edition] main > header :is(b,strong) {font-size:clamp(13px,1.05vw,22px)}
+  html[data-edition] main > header button {font-size:clamp(13px,1vw,19px)}
+  html[data-edition] main footer :is(#tabs,#stations,#views,nav) button {font-size:clamp(13px,1.1vw,22px)}
+  html[data-edition] main :is(#value,#num) {font-size:clamp(40px,calc(5.15 * var(--ed-u)),100px)}
+  html[data-edition="scope"] main :is(#value,#num) {font-size:clamp(37px,calc(4.4 * var(--ed-u)),90px)}
+  html[data-edition] .spread article h1 {font-size:clamp(28px,calc(3.25 * var(--ed-u)),58px)}
+  html[data-edition] main :is(.story .annotation,.copy .reading) {margin-top:clamp(16px,3.5vh,50px)}
+  html[data-edition] main :is(#explain,#hint) {font-size:clamp(14px,1.15vw,22px)}
+  html[data-edition="block"] .studio aside {gap:clamp(12px,2.5vh,38px)}
+  html[data-edition="print"] .studio .workspace {column-gap:3.55vw}
+  html[data-edition="scope"] .studio .workspace {grid-template-columns:minmax(0,1fr) clamp(285px,29.8vw,535px)}
+  html[data-edition="print"] main > footer nav {gap:1.9vw}
+}
+@media(max-width:760px) and (orientation:portrait), (max-width:530px) {
+  html[data-edition] {--ed-gutter:3.85vw}
+  html[data-edition] main > header {gap:7px;font-size:11px}
+  html[data-edition] main > header :is(b,strong,button) {font-size:11px}
+  html[data-edition] main > header::after {display:none}
+  html[data-edition] .studio .brand span {display:none}
+  html[data-edition] main > footer {justify-content:center}
+  html[data-edition] main > footer nav {width:100%;justify-content:space-between;gap:0}
+  html[data-edition] main footer :is(#tabs,#stations,#views,nav) button {padding:.35em .52em;font-size:clamp(11px,3vw,14px)}
+  html[data-edition] main footer nav button[data-mode] {min-height:34px;padding-inline:1.2em}
+  html[data-edition] main #num {font-size:clamp(28px,8.4vw,50px)}
+  html[data-edition] main #value {font-size:32px}
+  html[data-edition] #sheet {grid-template-rows:41px auto 1fr auto 46px;align-content:stretch}
+  html[data-edition] #sheet .reading {min-height:0}
+  html[data-edition] #sheet #title {font-size:clamp(25px,6.8vw,40px)}
+  html[data-edition] #sheet #chart {height:clamp(290px,50svh,455px);min-height:0}
+  html[data-edition="block"] main :is(.story,.copy,#read,aside,#sheet > .reading) {padding:9px 12px}
+  html[data-edition="block"] .studio #bannerVal {font-size:19px}
+  html[data-edition="block"] .studio #loupePair {gap:8px}
+  html[data-edition="block"] .studio aside {gap:5px}
+  html[data-edition] .studio .workspace {gap:8px;padding-bottom:6px}
+  html[data-edition] .studio .mast {padding-top:9px}
+  html[data-edition] .studio footer {padding-block:2px}
+  html[data-edition] .studio .bezel {padding:4px}
+}
+@media(min-height:325px) and (min-width:340px) {
+  /* Two balanced lines retain the actual short name instead of 36 tiny
+     indistinguishable "AI …" labels. Numbers stay in the loupe. */
+  html[data-edition] .studio .mode-grid.micro .film {padding-inline:2px}
+  html[data-edition] .studio .mode-grid.micro .name {
+    display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+    white-space:normal;text-wrap:balance;overflow-wrap:anywhere;line-height:1.12;text-align:center;
+  }
+}
+@media(max-height:545px) and (orientation:landscape) {
+  html[data-edition] {--ed-gutter:3.4vw}
+  html[data-edition] main > header {gap:.64em}
+  html[data-edition] main > header :is(b,strong,button) {font-size:10.5px}
+  html[data-edition] main > header button {min-height:0;padding-block:2px}
+  html[data-edition] main footer :is(#tabs,#stations,#views,nav) button {font-size:11px;min-height:0;padding:.23em .68em}
+  html[data-edition] main :is(#num,#value) {font-size:32px}
+  html[data-edition] .spread article h1 {font-size:clamp(18px,2.8vw,30px)}
+  html[data-edition] .spread :is(#hint,#explain,#summary) {font-size:11px;line-height:1.38}
+  html[data-edition] main :is(.story .annotation,.copy .reading) {margin-top:6px;padding-block:6px}
+  html[data-edition] main#sheet .reading {padding:3px 7px}
+  html[data-edition="block"] main :is(.story,.copy,#read,aside,#sheet > .reading) {padding:7px 10px}
+  html[data-edition] .studio .workspace {gap:12px;padding-bottom:3px;grid-template-columns:minmax(0,1fr) clamp(236px,31vw,340px)}
+  html[data-edition="print"] .studio .workspace {grid-template-columns:clamp(228px,31vw,340px) minmax(0,1fr)}
+  html[data-edition] .studio aside {gap:6px}
+  html[data-edition] .studio .pick select {padding:1px 3px}
+  html[data-edition] .studio #bannerVal {font-size:16px}
+  html[data-edition] .studio :is(#bannerSub,#loupeDelta) {font-size:11px;line-height:1.36}
+  html[data-edition] .studio #loupeDelta {padding-left:8px}
+  /* In compact landscape the host transport occupies another 35px. Keep the
+     threshold controls, selected pair and conclusion together in the panel. */
+  html[data-edition] .studio {grid-template-rows:28px auto minmax(0,1fr) 32px}
+  html[data-edition] body[data-mode=scatter] .studio aside {gap:3px}
+  html[data-edition] .studio #thresholds {margin-top:4px;gap:1px}
+  html[data-edition] .studio .control {
+    grid-template-columns:minmax(0,1.53fr) minmax(50px,.87fr) minmax(34px,.5fr);
+    gap:5px;min-height:19px;
+  }
+  html[data-edition] .studio .control label {grid-column:auto;font-size:10px;line-height:1.2;text-wrap:balance}
+  html[data-edition] .studio .control input[type=range] {height:18px}
+  html[data-edition] .studio .control input[type=number] {font-size:12px;appearance:textfield;padding:1px}
+  html[data-edition] .studio .control input[type=number]::-webkit-inner-spin-button {appearance:none;margin:0}
+  html[data-edition] .studio :is(.threshold-note,.loupe-head,.pair-reading) {font-size:10.5px}
+  html[data-edition] .studio :is(#defaults,#btnHeroPair) {min-height:19px}
+  html[data-edition] .studio #loupeDrawer {padding-top:2px}
+  html[data-edition] .studio #loupeDrawer h3 {font-size:12px}
+  html[data-edition] .studio #loupePair {margin:2px 0 4px}
+  html[data-edition] .studio .pair-reading {padding-top:1px;gap:1px 3px}
+  html[data-edition] .studio .pair-reading strong {font-size:11px}
+}
+
+/* register.js uses its stacked, portrait-sized camera below 550px.
+   Leave room for the landscape rig even inside the narrower night/block spread. */
+@media(min-width:790px) and (max-height:545px) and (orientation:landscape) {
+  html:is([data-edition="scope"],[data-edition="block"]) #deck:has(#read) {padding-inline:2vw}
+  html:is([data-edition="scope"],[data-edition="block"]) #deck:has(#read) .spread {
+    grid-template-columns:minmax(0,1fr) clamp(184px,calc(96vw - 571px),25vw);gap:8px;
+  }
+}
+
+/* The host marks the mounted frame after two paints. Position every sample
+   immediately on first measurement; subsequent transitions stay native. */
+html[data-edition]:not([data-inset-ready="1"]) .studio .glass-table .slide {transition:none}

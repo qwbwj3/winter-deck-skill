@@ -1,6 +1,6 @@
 {
-  "version": "1.0.0",
-  "builtAt": "2026-11-01T08:26:01.160Z",
+  "version": "2.0.0",
+  "builtAt": "2026-12-15T11:21:30.988Z",
   "components": [
     "compare-bars",
     "funnel",
@@ -93,5 +93,328 @@
       "familyName": "等轴测图",
       "scheme": "light"
     }
-  ]
+  ],
+  "studio": {
+    "directions": [
+      "object-theatre",
+      "field-notes",
+      "signal-room"
+    ],
+    "scenes": [
+      "hero",
+      "layers",
+      "journey",
+      "evidence",
+      "comparison",
+      "dispatch",
+      "closing"
+    ],
+    "camera": {
+      "modes": [
+        "cut",
+        "carry",
+        "inspect",
+        "tally"
+      ],
+      "anchors": [
+        "visual",
+        "detail",
+        "measure"
+      ]
+    }
+  },
+  "performance": {
+    "version": 1,
+    "layouts": [
+      "accordion",
+      "ticket-bank"
+    ],
+    "shots": [
+      "cut",
+      "carry",
+      "unfold",
+      "count"
+    ]
+  },
+  "objects": {
+    "version": 1,
+    "models": [
+      "cardset",
+      "document"
+    ],
+    "modes": [
+      "cardset",
+      "document",
+      "combined"
+    ],
+    "steps": [
+      "overview",
+      "extract",
+      "original",
+      "focus",
+      "restore-original",
+      "return-to-slot"
+    ],
+    "pair": "objects-pair.mjs"
+  },
+  "profiles": {
+    "version": 1,
+    "scope": "grouped-ordered-series",
+    "geometry": "value-profiles",
+    "views": [
+      "overview",
+      "group-a",
+      "group-b",
+      "orthographic-overlay"
+    ],
+    "script": "profiles.mjs"
+  },
+  "intervalArcs": {
+    "version": 1,
+    "status": "optional",
+    "defaultRecommend": false,
+    "script": "interval-arcs.mjs",
+    "example": "examples/interval-arcs-fixture.json",
+    "views": [
+      "overview",
+      "peak-section",
+      "tail"
+    ]
+  },
+  "rateCenter": {
+    "version": 1,
+    "status": "accepted",
+    "category": "interactive-data-layout",
+    "cameraChoreography": false,
+    "countsAs3D": false,
+    "script": "rate-center.mjs",
+    "example": "examples/rate-center-fixture.json",
+    "views": [
+      "equal-weights",
+      "actual-weights",
+      "compare-result"
+    ]
+  },
+  "threeMask": {
+    "version": 1,
+    "status": "accepted",
+    "category": "3d-camera-component",
+    "cameraChoreography": true,
+    "countsAs3D": true,
+    "script": "three-mask.mjs",
+    "example": "examples/three-mask-fixture.json",
+    "views": [
+      "oblique-overview",
+      "registered-intersection",
+      "near-miss-inspection"
+    ]
+  },
+  "templates": {
+    "red-fold-11": {
+      "script": "red-fold.mjs",
+      "input": "examples/red-fold-11/brief.json",
+      "pages": 11,
+      "stops": 22,
+      "scope": "fixed-layout",
+      "version": 1,
+      "pageIds": [
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06",
+        "07",
+        "08",
+        "09",
+        "10",
+        "11"
+      ]
+    },
+    "short-4": {
+      "script": "perform-layouts.mjs",
+      "input": "examples/live-quality-brief.json",
+      "pages": 4,
+      "stops": 4,
+      "scope": "fixed-layout",
+      "version": 1,
+      "pageIds": [
+        "span",
+        "field",
+        "pile",
+        "total"
+      ]
+    }
+  },
+  "edition": {
+    "format": "winter-edition/v2",
+    "script": "edition.mjs",
+    "status": "review-only",
+    "directions": [
+      "print",
+      "scope",
+      "block"
+    ],
+    "styleSelection": "before-build",
+    "examples": [
+      "thursday",
+      "meeting",
+      "decision",
+      "clock",
+      "ocean",
+      "australia",
+      "product",
+      "evidence"
+    ],
+    "native": [
+      "study",
+      "statement",
+      "receipt",
+      "decide",
+      "exhibit",
+      "change",
+      "contribution",
+      "cover-space"
+    ],
+    "embedded": [
+      "profiles",
+      "three-mask",
+      "rate-center",
+      "interval-arcs",
+      "lightbox",
+      "conduit",
+      "sankey",
+      "objects"
+    ],
+    "opening": "cover"
+  },
+  "cameraLab": {
+    "status": "candidate",
+    "script": "camera-lab.mjs",
+    "previous": [
+      "clearance",
+      "packing",
+      "globe",
+      "frontier"
+    ],
+    "recovered": [
+      "helix"
+    ],
+    "new": [
+      "timefold",
+      "clocks",
+      "window",
+      "pareto"
+    ]
+  },
+  "proReview": {
+    "conduit": "camera-candidate",
+    "sankey": "conditional-camera-candidate",
+    "lightbox": "interactive-layout-candidate"
+  },
+  "annual": {
+    "format": "winter-annual/v1",
+    "script": "annual.mjs",
+    "status": "review-only",
+    "venues": [
+      "review",
+      "stage"
+    ],
+    "examples": [
+      "support",
+      "design",
+      "operations"
+    ]
+  },
+  "operations": {
+    "objects-pair": {
+      "entry": "scripts/objects-pair.mjs",
+      "source": "runtime/objects/pair.js",
+      "related": [
+        "runtime/objects/pair.html",
+        "runtime/objects/pair.css"
+      ]
+    },
+    "board": {
+      "entry": "scripts/storyboard.mjs",
+      "source": "scripts/storyboard-view.mjs",
+      "related": [
+        "scripts/storyboard-art.mjs"
+      ]
+    },
+    "sheet": {
+      "entry": "scripts/storyboard.mjs",
+      "source": "scripts/storyboard-sheet.mjs",
+      "related": [
+        "scripts/storyboard-proof.mjs"
+      ]
+    },
+    "picker": {
+      "entry": "scripts/edition.mjs",
+      "source": "runtime/edition/choose.js",
+      "related": [
+        "runtime/edition/choose.css"
+      ]
+    },
+    "annual": {
+      "entry": "scripts/annual.mjs",
+      "source": "runtime/edition/annual-ui.js",
+      "related": [
+        "runtime/edition/annual-ui.css",
+        "runtime/edition/annual.mjs"
+      ]
+    },
+    "edition": {
+      "entry": "scripts/edition.mjs",
+      "source": "runtime/edition/editor.js",
+      "related": [
+        "runtime/edition/play.js"
+      ]
+    },
+    "studio": {
+      "entry": "scripts/studio-build.mjs",
+      "source": "runtime/studio/player.js",
+      "related": [
+        "runtime/studio/player.css",
+        "runtime/photo-region.mjs"
+      ]
+    },
+    "classic": {
+      "entry": "scripts/build.mjs",
+      "source": "runtime/classic/workbench.js",
+      "related": [
+        "runtime/classic/art.css",
+        "runtime/runtime.js",
+        "runtime/photo-region.mjs"
+      ]
+    },
+    "performance": {
+      "entry": "scripts/perform.mjs",
+      "source": "runtime/performance/player.js",
+      "related": [
+        "scripts/performance-schema.mjs"
+      ]
+    },
+    "images": {
+      "entry": "scripts/build.mjs",
+      "source": "scripts/media-validation.mjs",
+      "related": [
+        "runtime/photo-meta.mjs",
+        "runtime/photo-region.mjs",
+        "scripts/extract.mjs"
+      ]
+    },
+    "catalog": {
+      "entry": "scripts/build-review.mjs",
+      "source": "scripts/camera-lab-gallery.mjs",
+      "related": [
+        "scripts/edition-catalog.mjs"
+      ]
+    },
+    "styles": {
+      "entry": "scripts/style-sample.mjs",
+      "source": "scripts/style-sample.mjs",
+      "related": []
+    }
+  }
 }

@@ -1,0 +1,38 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><title>双原件核对</title><style>@@CSS@@</style></head><body>
+<header><div><span class="pairMark" aria-hidden="true"></span><h1 id="heading">双原件核对</h1></div>
+ <div><button id="full" type="button">全屏</button><button id="play" class="main" type="button" disabled>连播</button></div>
+</header>
+<main>
+ <div id="panes">
+  <section aria-labelledby="lt">
+   <div class="casehead"><div><small>A</small><span id="lc"></span></div><div class="caselinks"><a data-solo="0" target="_blank" rel="noopener">单独放映 ↗</a><button data-zoom="0" type="button" aria-pressed="false">放大</button></div></div>
+   <h2 id="lt">第一份材料</h2>
+   <iframe title="左侧原件" allow="fullscreen"></iframe>
+   <div class="caption"><b id="ll"></b><p id="ln"></p></div>
+   <div class="local"><select aria-label="左侧资料卡"></select><button data-src="0" type="button">出处</button><button data-card-next="0" type="button">只进 A →</button></div>
+  </section>
+  <section aria-labelledby="rt">
+   <div class="casehead"><div><small>B</small><span id="rc"></span></div><div class="caselinks"><a data-solo="1" target="_blank" rel="noopener">单独放映 ↗</a><button data-zoom="1" type="button" aria-pressed="false">放大</button></div></div>
+   <h2 id="rt">第二份材料</h2>
+   <iframe title="右侧原件" allow="fullscreen"></iframe>
+   <div class="caption"><b id="rl"></b><p id="rn"></p></div>
+   <div class="local"><select aria-label="右侧资料卡"></select><button data-src="1" type="button">出处</button><button data-card-next="1" type="button">只进 B →</button></div>
+  </section>
+ </div>
+ <div class="desk">
+  <div class="transport">
+   <button id="prev" type="button" disabled aria-label="同步上一步">←</button><strong id="status" aria-live="polite">正在打开两份原件…</strong>
+   <button id="align" type="button" hidden>对齐到 A</button>
+   <button id="next" type="button" disabled aria-label="同步下一步">同步下一步 →</button>
+  </div>
+  <nav id="stops" aria-label="两边一起看"></nav>
+ </div>
+ <p id="help">左右键同时翻两份材料。想单看一边，用图下的箭头；选下方任一步可重新对齐。</p>
+</main>
+<dialog id="provenance" aria-labelledby="source-title">
+ <h2 id="source-title"></h2><h3 id="record-label"></h3><p id="record-data"></p><p id="licence"></p>
+ <a id="external-record" target="_blank" rel="noopener noreferrer" hidden>打开出处 ↗</a>
+ <a id="external-licence" target="_blank" rel="noopener noreferrer" hidden>查看许可 ↗</a>
+ <button id="close" type="button" autofocus>关闭</button>
+</dialog>
+<script type="application/json" id="pair-data">@@DATA@@</script><script>@@JS@@</script></body></html>

@@ -8,33 +8,33 @@
         "dark": "assets/img/stamping-wide.jpg",
         "light": "assets/img/stamping-wide-day.jpg"
       },
-      "eyebrow": "三号厂区 · 2026 年三季度经营复盘",
-      "title": "效率丢在哪里\n就从哪里找回来",
-      "body": "制造中心 · 运营管理部",
+      "eyebrow": "三号厂区 · 三季度经营复盘 · 模拟",
+      "title": "六条产线，先改哪条？",
+      "body": "从设备停机记录里找出值得先做的改动。",
       "meta": "2026 年 10 月 · 内部汇报"
     },
     {
       "component": "media",
       "mode": "reading",
       "eyebrow": "这次复盘要回答的三个问题",
-      "title": "先把问题问对",
+      "title": "先查产线，再查停机记录",
       "paragraphs": [
         {
-          "text": "第一，六条产线里，**谁拖了整体的后腿**？过去我们只盯产量，产量达标掩盖了大量看不见的停机。",
+          "text": "六条产线里，**哪几条没达到设备效率目标**？产量达标不等于停机时间短。",
           "image": {
             "dark": "assets/img/stamping-wide.jpg",
             "light": "assets/img/stamping-wide-day.jpg"
           }
         },
         {
-          "text": "第二，拖后腿的那条线，**时间到底丢在了哪一环**？这需要把设备综合效率拆开，一项一项看。",
+          "text": "效率最低的产线，**损失最大的是哪一项**？先分清停机、降速和不良品。",
           "image": {
             "dark": "assets/img/die-timer.jpg",
             "light": "assets/img/die-timer-day.jpg"
           }
         },
         {
-          "text": "第三，**先改哪里最划算**？资源有限，我们只挑一个突破口，要求三个月内见到效果。",
+          "text": "如果只给三个月，**先试哪一个改动**？要能从原记录里找到依据。",
           "image": {
             "dark": "assets/img/die-clamp.jpg",
             "light": "assets/img/die-clamp-day.jpg"
@@ -46,7 +46,7 @@
       "component": "compare-bars",
       "eyebrow": "三号厂区 · 2026 年三季度 · 设备综合效率 OEE",
       "unit": "%",
-      "diffUnit": "点",
+      "diffUnit": " 个百分点",
       "max": 100,
       "maxLabel": "满负荷",
       "target": {
@@ -108,16 +108,16 @@
       "steps": [
         {
           "title": "{n} 条产线，{pass} 条达标",
-          "body": "三季度各产线的设备综合效率（OEE）：开机时间里，真正产出合格品的比例。"
+          "body": "设备综合效率目标是 {target}%。"
         },
         {
-          "title": "{focus.code} {focus.name}线\n比目标低 {gap} 个点",
-          "body": "目标线 {target}%：够到的标{okName}，没够到的标{badName}。",
+          "title": "{focus.code} {focus.name}线\n实际 {focus.value}%",
+          "body": "目标 {target}%，{vsTarget}。",
           "legend": true
         },
         {
-          "title": "{focus.name}线丢掉的效率\n{top.share}% 是{top.name}",
-          "body": "其他产线退场，把{focus.name}线的缺口按三类损失拆开。",
+          "title": "{focus.name}线损失里\n{top.name}占 {top.share}%",
+          "body": "{focus.name}线实际效率为 {focus.value}%。这里按满负荷计算损失，分项已四舍五入。",
           "chips": [
             "可用率 {focus.A}%",
             "×",
@@ -129,18 +129,19 @@
           "result": "OEE {focus.value}%"
         }
       ],
-      "breakdownBase": "max"
+      "breakdownBase": "max",
+      "breakdownRounding": true
     },
     {
       "component": "media",
       "mode": "evidence",
       "image": "assets/img/mes-downtime.png",
       "aspect": 1.951,
-      "eyebrow": "证据 · 设备管理系统停机记录",
-      "title": "停机记录里\n换模占了一半以上",
-      "body": "三季度 L4 冲压线停机 214 次、186 小时，其中换模 54%，平均每次 48 分钟。",
+      "eyebrow": "L4 冲压线 · 三季度停机时长",
+      "title": "换模占停机时间的\n54.2%",
+      "body": "停机 214 次，共 186.4 小时。每次换模平均用 48 分钟。",
       "points": [
-        "原样截图，未做任何修改"
+        "按停机时长计算"
       ],
       "caption": "示意截图 · 停机记录（L4 冲压线）",
       "focus": {
@@ -154,8 +155,8 @@
       "component": "media",
       "mode": "gallery",
       "eyebrow": "换模现场",
-      "title": "48 分钟\n花在这四个动作上",
-      "body": "按一下看一步：每一步都还有压缩空间。",
+      "title": "一次换模的 48 分钟",
+      "body": "吊出旧模具和对正新模具，两步合计约 30 分钟。",
       "images": [
         {
           "image": {
@@ -195,8 +196,8 @@
         "light": "assets/img/stamping-wide-day.jpg"
       },
       "eyebrow": "下一步",
-      "title": "把换模时间\n砍掉一半",
-      "body": "在 L4 试点快速换模：三个月内，单次换模从 48 分钟降到 24 分钟。"
+      "title": "三个月试点：\n换模时间减半",
+      "body": "先在 L4 冲压线试，目标从平均 48 分钟降到 24 分钟。"
     }
   ],
   "presets": [
@@ -208,5 +209,6 @@
     "pinboard-light",
     "isoplan-dark",
     "isoplan-light"
-  ]
+  ],
+  "title": "三号厂区 · 设备效率"
 }

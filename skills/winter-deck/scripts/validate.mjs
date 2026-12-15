@@ -3,6 +3,9 @@
 import { readFileSync, readdirSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {trendWords,cubeScale,averageText,ordinaryPct,magnitude,trendDomain} from '../runtime/classic/readings.mjs';
+import {barFacts} from '../runtime/classic-facts.mjs';
+import { isStudio, validateStudio } from './studio-schema.mjs';
 import { validateMedia } from './media-validation.mjs';
 import { validatePhotoBrightness } from './photo-brightness.mjs';
 import { fill, prune, MISSING, numStr, pctStr, reachIndex } from './text-util.mjs';
@@ -15,7 +18,7 @@ const number = (v) => typeof v === 'number' && Number.isFinite(v);
 // 打包适配与校验共用：只识别明确贴合满分差额、却不贴合目标缺口的有效拆分。
 // 不推翻显式配置；自动焦点按最小值选，并列取第一项，与 compare-bars 一致。
 export function hasMaxBasedBreakdown(deck) {
-  if (deck?.component !== 'compare-bars' || own(deck, 'breakdownBase')) return false;
+  if (deck?.component !== 'compare-bars' || deck.better==='down' || own(deck, 'breakdownBase')) return false;
   const max = deck.max ?? 100, target = deck.target?.value, items = deck.items;
   if (!number(max) || max <= 0 || !number(target) || target < 0 || target > max
     || !Array.isArray(items) || !items.length
@@ -23,14 +26,13 @@ export function hasMaxBasedBreakdown(deck) {
   let fi = deck.focus;
   if (!own(deck, 'focus') || fi === 'auto') {
     fi = 0;
-    items.forEach((item, i) => { if (item.value < items[fi].value) fi = i; });
+    items.forEach((item, i) => { if (deck.better==='down'?item.value>items[fi].value:item.value<items[fi].value) fi = i; });
   }
   if (!Number.isInteger(fi) || fi < 0 || fi >= items.length) return false;
   const focus = items[fi], parts = focus.breakdown;
   if (!Array.isArray(parts) || parts.length < 1 || parts.length > 5
     || !parts.every((part) => number(part?.value) && part.value > 0)) return false;
-  const sum = parts.reduce((total, part) => total + part.value, 0);
-  return Math.abs(sum - (max - focus.value)) <= 1 && Math.abs(sum - (target - focus.value)) > 1;
+  return barFacts(deck,'max').validParts && !barFacts(deck,'target').validParts;
 }
 const validateBetter = (holder, fail, location = 'better') => {
   if (own(holder, 'better') && !['up', 'down', ''].includes(holder.better))
@@ -38,7 +40,7 @@ const validateBetter = (holder, fail, location = 'better') => {
 };
 // 对应 components/compare-bars.js 的 vars()；详细来源见 references/compare-bars.md。
 export const TEMPLATE_VARIABLES = Object.freeze([
-  'n', 'pass', 'fail', 'unit', 'target', 'gap', 'max', 'maxLabel', 'okName', 'badName',
+  'n', 'pass', 'fail', 'unit', 'target', 'gap', 'vsTarget', 'max', 'maxLabel', 'okName', 'badName',
   'focus', 'focus.code', 'focus.name', 'focus.value', 'focus.breakdown',
   'top', 'top.name', 'top.value', 'top.share', 'top.index',
 ]);
@@ -99,9 +101,12 @@ function validateFunnel(deck, presets, fail, warn) {
   let fi = 1;
   for (let i = 2; i < stages.length; i++)
     if (deck.focusBy === 'lost' ? lost[i] > lost[fi] : rates[i] < rates[fi]) fi = i;
-  if (Number.isInteger(deck.focus) && deck.focus >= 1 && deck.focus < stages.length) fi = deck.focus;
-  const fc = (value) => new Intl.NumberFormat('zh-CN').format(Math.round(value));
-  const pct = (ratio) => { const p = ratio * 100; return p < 10 ? pctStr(p, 1) : pctStr(p, 0); };
+  if (Number.isInteger(deck.focus) && deck.focus >= 1 && deck.focus < stages.length) {
+    fi = deck.focus;
+    if(v[fi-1]===0)fail('focus','所选步骤没有进入记录，无法计算留下的比例。');
+  }
+  const fc = value => Number(value.toPrecision(12)).toLocaleString('zh-CN',{maximumSignificantDigits:12});
+  const pct = (ratio) => { const p = ratio * 100; return p<100&&p>99.9?">99.9":p < 10 || p>99 ? pctStr(p, 1) : pctStr(p, 0); };
   const totalLost = (v[0] ?? 0) - (v.at(-1) ?? 0);
   const colors = presets.find((p) => p?.id === deck.preset)?.colors;
   const vars = {
@@ -110,7 +115,7 @@ function validateFunnel(deck, presets, fail, warn) {
     last: { name: stages.at(-1)?.name, value: fc(v.at(-1) ?? 0) },
     overall: pct(v[0] > 0 ? v.at(-1) / v[0] : 0), totalLost: fc(totalLost),
     focus: { from: stages[fi - 1]?.name, to: stages[fi]?.name, rate: pct(rates[fi] ?? 0), lost: fc(lost[fi] ?? 0),
-      lostShare: totalLost > 0 ? pctStr(lost[fi] / totalLost * 100) : undefined },
+      lostShare: totalLost > 0 ? pct(lost[fi] / totalLost) : undefined },
     okName: colors?.okName, badName: colors?.badName,
   };
   const known = new Set(FUNNEL_TEMPLATE_VARIABLES);
@@ -219,12 +224,12 @@ function validateShare(deck, presets, fail, warn) {
   const dec = Number.isInteger(deck.decimals) && deck.decimals >= 0 && deck.decimals <= 2 ? deck.decimals
     : Math.min(1, Math.max(0, ...items.map((item) => (String(item?.value).split('.')[1] || '').length)));
   const nf = new Intl.NumberFormat('zh-CN', { minimumFractionDigits: dec, maximumFractionDigits: dec });
-  const itemVars = (i) => ({ name: items[i]?.name, value: nf.format(v[i] ?? 0), share: pct[i] === 0 && v[i] > 0 ? '<1' : String(pct[i] ?? 0) });
+  const itemVars = (i) => ({ name: items[i]?.name, value: magnitude(v[i] ?? 0,dec), share: pct[i] === 0 && v[i] > 0 ? '<1' : String(pct[i] ?? 0) });
   const colors = presets.find((p) => p?.id === deck.preset)?.colors;
   const vars = {
-    n: items.length, unit: deck.unit ?? '', total: nf.format(total),
+    n: items.length, unit: deck.unit ?? '', total: magnitude(total,dec),
     top: itemVars(order[0]), second: itemVars(order[Math.min(1, items.length - 1)]), smallest: itemVars(order.at(-1)),
-    focus: { ...itemVars(fi), rank: String(order.indexOf(fi) + 1) },
+    focus: { ...itemVars(fi), rank: String(1+v.filter(x=>x>v[fi]).length) },
     topTwoShare: String((pct[order[0]] ?? 0) + (items.length > 1 ? pct[order[1]] ?? 0 : 0)),
     okName: colors?.okName, badName: colors?.badName,
   };
@@ -311,8 +316,8 @@ function validateTrend(deck, presets, fail, warn) {
   const dec = Number.isInteger(deck.decimals) && deck.decimals >= 0 && deck.decimals <= 2 ? deck.decimals
     : Math.min(1, Math.max(0, ...points.concat(forecast).map((p) => (String(p?.value).split('.')[1] || '').length)));
   const nf = new Intl.NumberFormat('zh-CN', { minimumFractionDigits: dec, maximumFractionDigits: dec });
-  const fv = (value) => nf.format(value);
-  const sg = (value) => (value >= 0 ? '+' : '−') + fv(Math.abs(value));
+  const fv = (value) => magnitude(value,dec);
+  const sg = (value) => (value > 0 ? '+' : value < 0 ? '−' : '') + fv(Math.abs(value));
   let pi = 0, li = 0, mi = 1, best = -1;
   v.forEach((value, i) => { if (value > v[pi]) pi = i; if (value < v[li]) li = i; });
   for (let i = 1; i < v.length - 1; i++) {
@@ -332,16 +337,14 @@ function validateTrend(deck, presets, fail, warn) {
   const vars = {
     n: points.length, unit: deck.unit ?? '', first: pointVars(0), last: pointVars(points.length - 1),
     peak: pointVars(pi), low: pointVars(li), change: sg((v.at(-1) ?? 0) - (v[0] ?? 0)),
-    changePct: v[0] ? String(Math.round(((v.at(-1) - v[0]) / v[0]) * 100)) : undefined,
+    changePct: ordinaryPct(v.at(-1),v[0]),
     changeAbs: fv(Math.abs((v.at(-1) ?? 0) - (v[0] ?? 0))),
-    changePctAbs: v[0] ? String(Math.abs(Math.round(((v.at(-1) - v[0]) / v[0]) * 100))) : undefined,
-    dir: v.at(-1) > v[0] * 1.005 ? '增长' : v.at(-1) < v[0] * 0.995 ? '下降' : '持平',
-    dirVerb: v.at(-1) > v[0] * 1.005 ? '涨到' : v.at(-1) < v[0] * 0.995 ? '降到' : '保持在',
+    changePctAbs: ordinaryPct(v.at(-1),v[0],true),
+    dir: trendWords(v[0],v.at(-1),before,after).dir,
+    dirVerb: trendWords(v[0],v.at(-1),before,after).verb,
     mark: { label: points[mi]?.label, text: deck.mark?.text ?? '', value: fv(v[mi] ?? 0),
       beforeAvg: sg(before), afterAvg: sg(after), ratio: ratio == null || ratio <= 0 ? undefined : (Math.round(ratio * 10) / 10).toFixed(1),
-      shift: before >= 0 && after >= 0 ? (after > before * 1.05 ? '加快' : after < before * 0.95 ? '放缓' : '持平')
-        : before <= 0 && after <= 0 ? (after < before * 1.05 ? '加速下滑' : after > before * 0.95 ? '下滑放缓' : '持续下滑')
-        : after < 0 ? '由升转降' : '由降转升' },
+      shift: trendWords(v[0],v.at(-1),before,after).shift },
     target: hasTarget ? fv(deck.target.value) : undefined, gap: hasTarget ? fv(Math.max(0, deck.better === 'down' ? (v.at(-1) ?? 0) - deck.target.value : deck.target.value - (v.at(-1) ?? 0))) : undefined,
     reach: ri >= 0 ? { label: allPoints[ri].label, text: ri >= points.length ? `预计${allPoints[ri].label}达标` : rr.always ? `${allPoints[ri].label}起一直达标` : `${allPoints[ri].label}起已达标` }
       : { label: '', text: !hasTarget ? undefined : forecast.length ? '预测期内达不到目标' : '目前还未达标' },
@@ -476,27 +479,23 @@ function validateKpi(deck, presets, fail, warn) {
       });
     }
   }
-  if (number(deck.cubeUnit) && deck.cubeUnit > 0) {
-    if (number(deck.value) && deck.value / deck.cubeUnit > 1300) warn('cubeUnit', '方块过多会被截断');
-    if (number(deck.compare?.value) && deck.compare.value / deck.cubeUnit > 1300) warn('compare.value', '方块过多会被截断');
-  }
   const v = number(deck.value) ? Math.max(0, deck.value) : 0;
   const r = number(deck.compare?.value) ? Math.max(0, deck.compare.value) : 0;
   const k = Number.isInteger(deck.per?.count) ? Math.max(2, Math.min(12, deck.per.count)) : 0;
-  const nice = (x) => { const e = 10 ** Math.floor(Math.log10(x)), m = x / e; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * e; };
-  const cu = number(deck.cubeUnit) && deck.cubeUnit > 0 ? deck.cubeUnit : nice(Math.max(v, r) / 1300);
+  const cu = cubeScale(v,r,deck.cubeUnit);
+  if(number(deck.cubeUnit)&&deck.cubeUnit>0&&cu!==deck.cubeUnit) fail('cubeUnit','按给定单位会超过 1300 个方块。请提高每块对应量或省略 cubeUnit 自动定标。');
   const dec = Number.isInteger(deck.decimals) && deck.decimals >= 0 && deck.decimals <= 2 ? deck.decimals
     : Math.min(1, (String(deck.value).split('.')[1] || '').length);
   const nf = new Intl.NumberFormat('zh-CN', { minimumFractionDigits: dec, maximumFractionDigits: dec });
   const vars = {
-    unit: deck.unit ?? '', value: nf.format(v), cubeUnit: cu >= 1 ? new Intl.NumberFormat('zh-CN').format(cu) : String(+cu.toPrecision(2)),
-    compare: deck.compare ? { label: deck.compare.label, value: nf.format(r) } : {},
+    unit: deck.unit ?? '', value: magnitude(v,dec), cubeUnit: cu >= 1 ? new Intl.NumberFormat('zh-CN').format(cu) : String(+cu.toPrecision(2)),
+    compare: deck.compare ? { label: deck.compare.label, value: magnitude(r,dec) } : {},
     ratio: r > 0 && v >= r ? (v / r >= 100 ? numStr(Math.round(v / r)) : String(Math.round(v / r * 10) / 10)) : undefined,
     dir: !deck.compare ? undefined : v > r ? '多' : v < r ? '少' : '持平',
-    diff: deck.compare ? nf.format(Math.abs(v - r)) : undefined,
-    diffPct: r > 0 ? numStr(Math.round((v - r) / r * 100)) : undefined,
-    diffPctAbs: r > 0 ? numStr(Math.abs(Math.round((v - r) / r * 100))) : undefined,
-    per: deck.per ? { label: deck.per.label, count: String(k), value: nf.format(Math.round(v / k)) } : {},
+    diff: deck.compare ? magnitude(Math.abs(v - r),dec) : undefined,
+    diffPct: ordinaryPct(v,r),
+    diffPctAbs: ordinaryPct(v,r,true),
+    per: deck.per ? { label: deck.per.label, count: String(k), value: averageText(v,k,dec) } : {},
     ...layoutColors(deck, presets),
   };
   checkThreeLayoutSteps(deck, layoutCopyChecker(KPI_TEMPLATE_VARIABLES, vars, fail, warn, {
@@ -691,6 +690,7 @@ function validatePaper(data, fail, warn, root) {
       for (const key of ['actionLabel', 'ownerLabel', 'dueLabel', 'askLabel']) text(data, key, key, 0);
       steps = Math.min(items.length, 5) + (data.ask ? 1 : 0);
     } else if (kind === 'risks') {
+      if (own(data,'order') && !['input','impact'].includes(data.order)) fail('order','风险顺序只支持 input 或 impact');
       text(data, 'actionLabel', 'actionLabel', 0); steps = Math.max(1, Math.min(items.length, 5));
     } else if (kind === 'people') {
       const n = Math.min(items.length, 6); steps = n <= 4 ? Math.max(1, n) : 1;
@@ -1070,7 +1070,10 @@ function validateDecorations(page, fail, warn) {
   }
 }
 
-export function validateDeck(deck, { root = process.cwd(), brightness = {} } = {}) {
+export function validateDeck(deck, { root = process.cwd(), brightness = {}, legacyPresets = false } = {}) {
+  if (isStudio(deck)) return legacyPresets
+    ? [{ severity: '失败', location: '--legacy-presets', message: '仅用于复刻经典稿，不适用于 Studio' }]
+    : validateStudio(deck, { root });
   brightness = { ...brightness, cache: brightness.cache ?? new Map() };
   const findings = [];
   const add = (severity, location, message) => findings.push({ severity, location, message });
@@ -1088,26 +1091,29 @@ export function validateDeck(deck, { root = process.cwd(), brightness = {} } = {
   } catch { fail('preset', '无法读取 runtime/presets/ 中的预设 JSON'); }
   if (typeof preset !== 'string' || !presets.some((p) => p?.id === preset))
     fail('preset', `找不到预设 ${JSON.stringify(preset) ?? '（未填写）'}（按 runtime/presets/*.json 的 id 匹配）`);
+  (Array.isArray(deck.pages) ? deck.pages : []).forEach((pg, k) => { if (pg && Object.hasOwn(pg, 'notes') && typeof pg.notes !== 'string') fail(`pages.${k}.notes`, '演讲者备注必须是字符串'); (Array.isArray(pg?.steps) ? pg.steps : []).forEach((st, j) => { if (st && Object.hasOwn(st, 'notes') && typeof st.notes !== 'string') fail(`pages.${k}.steps.${j}.notes`, '演讲者备注必须是字符串'); }); });
+  if (Object.hasOwn(deck, 'brand') && !/^#[0-9a-fA-F]{6}$/.test(String(deck.brand))) fail('brand', '品牌色必须是 6 位十六进制色值，如 "#1F6FEB"');
   if (own(deck, 'presets')) {
-    (Array.isArray(deck.pages) ? deck.pages : []).forEach((pg, k) => { if (pg && Object.hasOwn(pg, 'notes') && typeof pg.notes !== 'string') fail(`pages.${k}.notes`, '演讲者备注必须是字符串'); (Array.isArray(pg?.steps) ? pg.steps : []).forEach((st, j) => { if (st && Object.hasOwn(st, 'notes') && typeof st.notes !== 'string') fail(`pages.${k}.steps.${j}.notes`, '演讲者备注必须是字符串'); }); });
-    if (Object.hasOwn(deck, 'brand') && !/^#[0-9a-fA-F]{6}$/.test(String(deck.brand))) fail('brand', '品牌色必须是 6 位十六进制色值，如 "#1F6FEB"');
     if (!Array.isArray(deck.presets) || !deck.presets.length) fail('presets', '必须是非空的预设 id 数组');
     else {
-      deck.presets.forEach((id, i) => {
-        if (typeof id !== 'string' || !presets.some((p) => p?.id === id))
-          fail(`presets[${i}]`, `找不到预设 ${JSON.stringify(id)}（按 runtime/presets/*.json 的 id 匹配）`);
-      });
       const families = new Map();
-      for (const id of deck.presets) {
+      deck.presets.forEach((id, i) => {
         const p = presets.find((p) => p?.id === id);
-        if (!p?.family) continue;
+        if (typeof id !== 'string' || !id.trim()) fail(`presets[${i}]`, '预设 id 必须是非空字符串');
+        else if (!p) {
+          if (legacyPresets) fail(`presets[${i}]`, `找不到预设 ${JSON.stringify(id)}`);
+          else warn(`presets[${i}]`, `保留历史预设名 ${JSON.stringify(id)}，不用于本次放映`);
+        }
+        if (!legacyPresets || !p?.family) return;
         const modes = families.get(p.family) ?? new Set(); modes.add(p.scheme); families.set(p.family, modes);
-      }
+      });
       for (const [family, modes] of families) if (!modes.has('dark') || !modes.has('light'))
-        warn('presets', `${family} 只有一种深浅，按 P 切不到另一种模式`);
-      if (!deck.presets.includes(preset)) fail('presets', '必须包含默认 preset，否则无法打包');
+        warn('presets', `旧稿复刻：${family} 只有一种深浅`);
+      if (legacyPresets && !deck.presets.includes(preset)) fail('presets', '旧稿复刻的名单必须包含默认 preset');
     }
   }
+  // 后续的图片亮度和拆分基准校验只看实际放映的预设，不改写来源 JSON。
+  const selected = legacyPresets ? (Array.isArray(deck.presets) ? deck.presets : presets.map((p) => p.id)) : [preset];
   if (own(deck, 'pages')) {
     // 顶层预设控制整个世界；页面字段不能创建独立的预设切换。
     findings.forEach((finding) => { finding.location = `整份演示：${finding.location}`; });
@@ -1151,8 +1157,8 @@ export function validateDeck(deck, { root = process.cwd(), brightness = {} } = {
         warn(`${prefix}preset`, '页面的 preset/presets 不生效，统一使用整份演示的预设');
       const { preset: ignoredPreset, presets: ignoredPresets, ...fields } = page;
       const pageFindings = validateDeck({ ...fields, preset,
-        ...(Array.isArray(deck.presets) ? { presets: deck.presets } : {}),
-      }, { root, brightness });
+        ...(legacyPresets ? { presets: selected } : {}),
+      }, { root, brightness, legacyPresets });
       // 顶层预设已经检查过，保留逐页内容与亮度结果，避免把模式缺失重复报告到每一页。
       findings.push(...pageFindings.filter((finding) => !/^presets?(?:$|\[)/.test(finding.location)).map((finding) => ({ ...finding, location: prefix + finding.location })));
       // 相邻数据页允许（镜头在同一个世界里飞过去），但同一种页型不要连着用，也不要连续三页
@@ -1191,7 +1197,7 @@ export function validateDeck(deck, { root = process.cwd(), brightness = {} } = {
     if (Array.isArray(deck.paragraphs)) media.paragraphs = deck.paragraphs.map((p, i) => object(p) ? { ...p, ...(own(p, 'image') ? { image: image(p.image, `paragraphs[${i}].image`) } : {}) } : p);
     if (Array.isArray(deck.images)) media.images = deck.images.map((p, i) => object(p) ? { ...p, image: image(p.image, `images[${i}].image`) } : p);
     validateMedia(media, { root, fail, warn });
-    validatePhotoBrightness(deck, { ...brightness, root, presets, warn: (location, message) => {
+    validatePhotoBrightness({ ...deck, presets: selected }, { ...brightness, root, presets, warn: (location, message) => {
       if (toned.has(location) && message.startsWith('light 版照片偏暗'))
         warn(location, '此图已声明原生暗调（tone: dark），浅色预设下建议换深色版或换图；保留原图亮度');
       else warn(location, message);
@@ -1223,8 +1229,7 @@ export function validateDeck(deck, { root = process.cwd(), brightness = {} } = {
   validateBetter(deck, fail);
   const max = deck.max ?? 100;
   if (!number(max) || max <= 0) fail('max', '必须是大于 0 的有限数字');
-  // 只在可切换预设全部带 compose 时采用新默认；混合/未限制预设仍按旧 max 校验。
-  const selected = Array.isArray(deck.presets) ? deck.presets : presets.map((p) => p.id);
+  // 实际放映预设全部带 compose 时采用新默认；混合旧稿仍按旧 max 校验。
   const allCompose = selected.length > 0 && selected.every((id) => presets.some((p) => p.id === id && p.compose));
   const breakdownBase = own(deck, 'breakdownBase') ? deck.breakdownBase
     : allCompose && number(deck.target?.value) ? 'target' : 'max';
@@ -1238,11 +1243,12 @@ export function validateDeck(deck, { root = process.cwd(), brightness = {} } = {
   const inScale = (v) => number(v) && (!number(max) || max <= 0 || (v >= 0 && v <= max));
   const items = Array.isArray(deck.items) ? deck.items : [];
   if (!Array.isArray(deck.items) || items.length < 2 || items.length > 12)
-    fail('items', items.length > 12 ? `共 ${items.length} 项，超过上限 12：只画前几名和最差几名、其余合并成"其他"，或者拆成两页` : '必须是包含 2～12 个项目的数组');
+    fail('items', items.length > 12 ? `共 ${items.length} 项，超过上限 12：请按原顺序拆页；未获授权不合并为“其他”` : '必须是包含 2～12 个项目的数组');
   else if (items.length > 8) warn('items', `共 ${items.length} 项：柱子会变窄、名称会缩小，名称尽量 ≤ 4 字`);
   items.forEach((item, i) => {
     if (!object(item)) { fail(`items[${i}]`, '必须是对象'); return; }
     if (!inScale(item.value)) fail(`items[${i}].value`, '必须是 0～max 范围内的有限数字（不能用数字字符串）');
+    if(item.value>0&&item.value<.5/10**(deck.decimals??2))fail(`items[${i}].value`,'当前精度会把非零值显示为零，请改单位或提高显示精度');
     for (const key of ['code', 'name']) if (own(item, key) && typeof item[key] !== 'string')
       fail(`items[${i}].${key}`, '必须是字符串');
   });
@@ -1257,7 +1263,7 @@ export function validateDeck(deck, { root = process.cwd(), brightness = {} } = {
   if (!own(deck, 'focus') || deck.focus === 'auto') {
     if (items.length && items.every((item) => object(item) && number(item.value))) {
       fi = 0;
-      items.forEach((item, i) => { if (item.value < items[fi].value) fi = i; });
+      items.forEach((item, i) => { if (deck.better==='down'?item.value>items[fi].value:item.value<items[fi].value) fi = i; });
     }
   } else if (Number.isInteger(deck.focus) && deck.focus >= 0 && deck.focus < items.length) fi = deck.focus;
   else fail('focus', '必须为 "auto" 或 items 的合法下标（从 0 开始）');
@@ -1268,12 +1274,32 @@ export function validateDeck(deck, { root = process.cwd(), brightness = {} } = {
   rawParts.forEach((part, i) => { if (part?.value > rawParts[topIndex]?.value) topIndex = i; });
   const largest = rawParts[topIndex];
   const hasTarget = number(deck.target?.value);
-  const pass = hasTarget ? items.filter((item) => number(item?.value) && item.value >= deck.target.value).length : items.length;
+  if (own(deck,'breakdownRounding')&&typeof deck.breakdownRounding!=='boolean')fail('breakdownRounding','须为布尔值');
+  const validFocus=object(focus)&&number(focus.value)&&items.every(t=>object(t)&&inScale(t.value))&&
+    (focus.breakdown===undefined||Array.isArray(focus.breakdown)&&focus.breakdown.every(t=>object(t)&&number(t.value)));
+  const facts=validFocus?barFacts({...deck,items,focus:fi},breakdownBase):null;
+  const pass=facts?.pass??items.length;
+  if(facts?.precision)fail('decimals',facts.precision);
+  // An inactive breakdown can become active when a value is edited on stage.
+  if(validFocus)items.forEach((item,j)=>{
+    if(j===fi||!own(item,'breakdown'))return;
+    const loc='items['+j+'].breakdown';
+    if(!Array.isArray(item.breakdown)||!item.breakdown.length||item.breakdown.length>5||!item.breakdown.every(q=>object(q)&&number(q.value)&&q.value>0&&(q.name===undefined||typeof q.name==='string'))){
+      fail(loc,'拆分需要 1–5 项，每项必须是有限正数。');return;
+    }
+    const f=barFacts({...deck,items,focus:j},breakdownBase);
+    if(f.mismatch)(deck.better==='down'?warn:fail)(loc,f.mismatch);
+    if(f.precision&&!facts.precision)fail(loc,f.precision);
+  });
+  if(facts?.mismatch){
+    const report=deck.better==='down'?warn:fail;
+    report('items['+fi+'].breakdown',facts.mismatch);
+  }
   const vars = {
     n: items.length, pass, fail: items.length - pass, unit: deck.unit ?? '', target: deck.target?.value,
-    gap: hasTarget && number(focus?.value) ? deck.target.value - focus.value : 0, max,
+    gap:facts?.gap??0, vsTarget:facts?.vsTarget, max,
     maxLabel: deck.maxLabel ?? '满分', focus,
-    top: largest ? { name: largest.name, value: largest.value, share: Math.round(largest.value / sum * 100), index: topIndex } : {},
+    top: largest&&facts?.validParts ? { name: largest.name, value: largest.value, share: Math.round(largest.value / sum * 100), index: topIndex } : {},
     okName: presets.find((p) => p?.id === preset)?.colors?.okName,
     badName: presets.find((p) => p?.id === preset)?.colors?.badName,
   };
@@ -1290,13 +1316,7 @@ export function validateDeck(deck, { root = process.cwd(), brightness = {} } = {
         if (object(part) && own(part, 'name') && typeof part.name !== 'string')
           fail(`${location}[${i}].name`, '必须是字符串');
       });
-      if (parts.length && parts.every((part) => object(part) && number(part.value) && part.value > 0) && number(max) && number(focus.value)) {
-        const sum = parts.reduce((s, part) => s + part.value, 0);
-        const base = breakdownBase === 'target' ? deck.target?.value : max;
-        const gap = base - focus.value;
-        if (number(base) && Math.abs(sum - gap) > 1)
-          warn(location, `分项合计 ${sum}，${breakdownBase === 'target' ? 'target.value' : 'max'} − 焦点值为 ${gap}，相差超过 1；画面会按比例缩放，标签仍显示原值`);
-      }
+
     }
   }
   for (const key of ['eyebrow', 'unit', 'diffUnit', 'maxLabel', 'passLabel', 'failLabel'])
@@ -1346,7 +1366,7 @@ export function validateDeck(deck, { root = process.cwd(), brightness = {} } = {
 
 export function runCli(args) {
   if (args.length === 1 && ['--help', '-h'].includes(args[0])) {
-    console.log('用法：node <SKILL>/scripts/validate.mjs <deck.json> 或 --presets\n只校验数据，不启动浏览器。退出码：0 无失败（允许警告）；1 数据、文件或参数错误。');
+    console.log('用法：node <SKILL>/scripts/validate.mjs <deck.json> [--legacy-presets] 或 --presets\n只校验数据，不启动浏览器。退出码：0 无失败（允许警告）；1 数据、文件或参数错误。');
     return 0;
   }
   if (args.length === 1 && args[0] === '--presets') {
@@ -1356,6 +1376,8 @@ export function runCli(args) {
     console.log(`${failures ? '校验失败' : '校验通过'}：presets/；${failures} 项失败。`);
     return failures ? 1 : 0;
   }
+  const legacyPresets = args.includes('--legacy-presets');
+  if (legacyPresets) args = args.filter((_, i) => i !== args.indexOf('--legacy-presets'));
   if (args.length !== 1 || args[0].startsWith('-')) {
     console.error('失败：请指定一份数据文件。用法：node <SKILL>/scripts/validate.mjs <deck.json>');
     return 1;
@@ -1363,7 +1385,7 @@ export function runCli(args) {
   let deck;
   try { deck = JSON.parse(readFileSync(args[0], 'utf8')); }
   catch (error) { console.error(`失败：无法读取或解析 ${args[0]}：${error.message}`); return 1; }
-  const findings = validateDeck(deck);
+  const findings = validateDeck(deck, { legacyPresets });
   for (const finding of findings) console.log(`${finding.severity}：${finding.location}：${finding.message}`);
   const failures = findings.filter((f) => f.severity === '失败').length;
   const warnings = findings.length - failures;

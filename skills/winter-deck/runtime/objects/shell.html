@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><title>原件核对</title><style>@@CSS@@</style></head>
+<body>
+<header id="paper-head">
+ <div class="context"><span id="screen-context"></span><span id="screen-index"></span></div>
+ <h1 id="screen-title"></h1>
+</header>
+<main id="theatre">
+ <svg id="frame" xmlns="http://www.w3.org/2000/svg" viewBox="0 145 1600 650" preserveAspectRatio="xMidYMid meet" role="group" aria-label="放映画面">
+  <svg x="0" y="0" width="1600" height="900" viewBox="0 0 1600 900" id="object-art" role="group" aria-label="可操作的原件"></svg>
+ </svg>
+</main>
+<section id="paper-caption" aria-live="polite">
+ <div id="cap-label"></div><p id="cap-text"></p>
+</section>
+<nav id="controls" aria-label="放映控制">
+<label id="pick-label"><span>选卡</span> <select id="pick" aria-label="选择一张卡；总览或归位后可选"></select></label>
+<span id="source-wrap"><button id="credit-open" type="button" hidden>查看出处</button></span>
+<span class="spacer"></span><button id="home" type="button" hidden>回到总览</button>
+<button id="full" type="button" title="全屏（F）">全屏</button>
+<button type="button" id="prev" aria-label="上一步" title="上一步（←）">←</button>
+<output id="cursor" aria-live="polite"></output>
+<button type="button" id="next" aria-label="下一步" title="下一步（→）">→</button>
+</nav>
+<dialog id="credit" aria-labelledby="credit-title">
+  <h2 id="credit-title"></h2><h3 id="credit-name"></h3><p id="credit-image"></p><p id="credit-question"></p><p id="credit-url"></p><p id="credit-license"></p><a id="source" target="_blank" rel="noopener noreferrer" hidden>打开出处 ↗</a>
+  <a id="license" target="_blank" rel="noopener noreferrer" hidden>查看许可 ↗</a><button id="credit-close" type="button" autofocus>关闭</button>
+</dialog>
+<script id="objects-data" type="application/json">@@DATA@@</script><script id="objects-code">@@JS@@</script></body></html>

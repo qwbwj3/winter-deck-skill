@@ -1,0 +1,23 @@
+{
+  "print": {
+    "name": "朱墨图录",
+    "eng": "FOLIO",
+    "scheme": "light",
+    "line": "暖纸、衬线大字。左页讲判断，右页看证据。",
+    "role": "研究报告 · 课程"
+  },
+  "scope": {
+    "name": "夜航观测",
+    "eng": "NIGHT WATCH",
+    "scheme": "dark",
+    "line": "暗场、青白刻线。让图居中，读数留在视野边缘。",
+    "role": "暗场演讲 · 技术演示"
+  },
+  "block": {
+    "name": "钴蓝构成",
+    "eng": "CUTOUT",
+    "scheme": "light",
+    "line": "钴蓝色块、大号数字。把一句结论打到最前面。",
+    "role": "产品提案 · 阶段复盘"
+  }
+}

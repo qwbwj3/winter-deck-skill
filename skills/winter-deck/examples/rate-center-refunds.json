@@ -1,0 +1,29 @@
+{
+  "context": "两种购买方式 · 年会复盘（模拟）",
+  "title": "全年退款率能用两组的平均数吗？",
+  "whole": "订单数",
+  "part": "退款单数",
+  "rest": "未退款单数",
+  "rateLabel": "退款率",
+  "unit": "单",
+  "factor": 1,
+  "decimals": 0,
+  "sourceName": "年度订单演示表",
+  "method": "两类订单按渠道互斥。统计期内申请退款且已处理完成的订单计入退款，同一订单只记一次。",
+  "groups": [
+    {
+      "id": "north",
+      "label": "到店购买",
+      "total": 900,
+      "part": 27
+    },
+    {
+      "id": "south",
+      "label": "线上预约",
+      "total": 100,
+      "part": 11
+    }
+  ],
+  "checkTotal": 1000,
+  "checkPart": 38
+}

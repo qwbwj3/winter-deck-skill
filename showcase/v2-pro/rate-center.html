@@ -1,0 +1,601 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';img-src data:;form-action 'none';base-uri 'none'"><title>合并比率</title><style>/* The left page answers the question; the ruler remains registered while
+   quantities change. The denominator never borrows the result colour. */
+:root{
+ --paper:#f6f3e9;--ink:#172c28;--sub:#485a52;--rule:#b9c1b3;--axis:#82968a;--hot:#b03620;--accent:#1f6355;--shade:#eae9df;--edge:#fefdf7;
+ --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+ --serif:"Songti SC",STSong,"Noto Serif CJK SC",Georgia,serif;--num:Georgia,"Times New Roman",var(--sans);
+ --display:var(--serif);color:var(--ink);background:var(--paper);color-scheme:light;
+ font:16px/1.45 var(--sans);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;
+}
+html[data-edition=print]{--paper:#faf6eb;--hot:#aa3019}
+html[data-edition=scope]{--paper:#081e26;--ink:#edf9f4;--sub:#c1d9d8;--hot:#ffb074;--rule:#486269;--accent:#a3eee1;--shade:#10323b;--edge:#1d414b;--axis:#88a3a8;--display:var(--sans);--num:var(--sans);color-scheme:dark}
+html[data-edition=block]{--paper:#f8f9f5;--ink:#101f42;--sub:#354864;--hot:#a73518;--rule:#aebad6;--axis:#8497bf;--accent:#2244bb;--shade:#e6edfa;--edge:#fff;--display:var(--sans);--num:var(--sans)}
+*{box-sizing:border-box}
+body,h1,h2,p,figure{margin:0}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit;touch-action:manipulation}
+button{border:0;border-radius:3px;background:none;cursor:pointer;min-height:35px;padding:.36em .85em;transition:background .16s,color .16s}
+button:disabled{cursor:default;opacity:.4}
+button:hover:enabled{background:var(--shade)}
+:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+#deck{
+ --pad:clamp(20px,4.1vw,112px);--ey:clamp(13px,min(1.25vw,2.3vh),24px);
+ --text:clamp(15px,min(1.39vw,2.8vh),30px);--small:clamp(13px,min(1.09vw,2vh),22px);
+ --head:clamp(28px,min(3.52vw,6.7vh),108px);--val:clamp(58px,min(7.6vw,13.5vh),203px);
+ display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+ padding:0 var(--pad);width:100%;height:100svh;min-height:405px;overflow-wrap:anywhere;
+}
+header,footer,header div,nav,.ctrl,.ey,figcaption,.dialog-head{display:flex;align-items:center}
+header,footer,.dialog-head,figcaption{justify-content:space-between}
+header{min-height:clamp(45px,7.2svh,94px);border-bottom:2px solid var(--ink);font-size:var(--small);gap:15px}
+header div{flex:none}
+header b{font-weight:650;letter-spacing:.05em}
+header b:before{content:'';display:inline-block;vertical-align:middle;margin:0 .8em .12em 0;width:.71em;height:.71em;background:var(--hot);border-radius:50%}
+#source{font-weight:650;color:var(--accent)}
+#full{color:var(--sub)}
+.spread{display:grid;grid-template-columns:minmax(0,36.6fr) minmax(0,63.4fr);align-items:stretch;gap:3.5vw;min-height:0;padding:clamp(8px,2.5svh,55px) 0}
+.story{display:flex;flex-direction:column;justify-content:safe center;overflow:auto;padding-right:1.65vw;min-height:0;min-width:0;scrollbar-width:thin}
+.ey{font-size:var(--ey);color:var(--accent);font-weight:630;gap:1em}
+#folio{white-space:nowrap;font-family:var(--sans);letter-spacing:.04em}
+#phase{padding-left:.9em;border-left:1px solid var(--axis)}
+h1{font:680 var(--head)/1.24 var(--display);letter-spacing:-.03em;text-wrap:balance;margin:clamp(9px,2.2svh,36px) 0 clamp(14px,4.5svh,74px)}
+#deck[data-long=true] h1{font-size:calc(var(--head)*.8);margin-bottom:2.4svh}
+.readout{font-size:var(--text);border-top:1px solid var(--rule);padding-top:clamp(12px,2.65svh,44px);min-height:min(31svh,21vw);font-weight:620}
+#what,#label{display:block;font-size:.97em;color:var(--sub)}
+.result,.big{display:flex;gap:.05em;align-items:baseline;line-height:1.1;font-size:var(--val);letter-spacing:-.043em;color:var(--hot);white-space:nowrap}
+.result b,#value{font-family:var(--num);font-weight:560}
+.result span,#unit{font:540 .44em/1 var(--num);letter-spacing:-.015em}
+#deck[data-digits=fine] .result,#deck[data-digits=fine]:not([data-real=true]) .big{font-size:calc(var(--val)*.72)}
+#deck[data-real=true] .annotation{display:flex;align-items:baseline;flex-wrap:wrap;gap:.2em .62em;margin-top:clamp(6px,1svh,24px);color:var(--accent)}
+#deck[data-real=true] .big{display:inline-flex;font-size:1.38em;letter-spacing:-.015em;gap:.18em;color:inherit}
+#deck[data-real=true] #label{display:inline;font-size:.92em;color:inherit}
+#deck[data-real=true] #unit{font:650 .64em/1 var(--sans)}
+#explain{font-weight:480;color:var(--sub);font-size:.98em;line-height:1.58;margin-top:.8em;text-wrap:pretty}
+figure{display:grid;grid-template-rows:minmax(0,1fr) auto auto;align-content:center;min-width:0;min-height:0;position:relative}
+figure:before{content:'';position:absolute;left:-2.3vw;top:3%;bottom:3%;border-left:1px solid var(--rule)}
+#meter{min-width:0;min-height:0;display:grid;place-items:center}
+svg{width:100%;height:100%;min-width:0;min-height:0;display:block;touch-action:pan-y;user-select:none;font-variant-numeric:tabular-nums lining-nums}
+figcaption{min-height:4.9svh;border-top:1px solid var(--rule);padding:.5em 0;gap:1em;font-size:var(--small);color:var(--sub);font-weight:550}
+#axisDesc{text-align:right}
+.probeSlot{min-height:clamp(40px,6.35svh,86px);display:grid}
+#probe{display:flex;align-items:center;gap:1em;font-size:var(--small);color:var(--accent);background:var(--shade);padding:.25em .9em;font-weight:630}
+#weight{min-width:30px;flex:1;height:28px;margin:0;accent-color:var(--accent);cursor:ew-resize}
+#currentWeight{min-width:4.8em;text-align:right}
+#restore{border:1px solid var(--rule);white-space:nowrap;min-height:32px}
+#restore:enabled{border-color:currentColor}
+#deck[data-mode=trial] .ey,#deck[data-mode=trial] #probe{color:var(--hot)}
+#deck[data-mode=trial] #weight{accent-color:var(--hot)}
+footer{border-top:1px solid var(--ink);min-height:clamp(52px,8.35svh,114px);font-size:var(--small);gap:4px}
+#tabs{gap:.9em}
+#tabs button{font-weight:580;color:var(--sub);padding:.65em .48em;position:relative}
+#tabs button[aria-current=true]{color:var(--ink);font-weight:730}
+#tabs button[aria-current=true]:after{content:'';position:absolute;background:var(--hot);height:3px;inset:auto .45em 0}
+.ctrl{gap:.6em}
+#prev{padding-inline:1em}
+#next{background:var(--ink);color:var(--paper);font-weight:650;min-height:42px;padding-inline:1.25em}
+#next:hover:enabled{background:var(--hot)}
+dialog{width:min(92vw,1080px);max-height:90svh;padding:clamp(18px,3.2vw,54px);border:none;background:var(--paper);color:var(--ink);box-shadow:0 20px 120px #081e2655;font-size:clamp(15px,1.2vw,22px);overflow-wrap:anywhere;line-height:1.65;overscroll-behavior:contain}
+dialog::backdrop{background:#051e25ab}
+.dialog-head{border-bottom:2px solid var(--ink);padding-bottom:.8em;gap:1em}
+.close{border:1px solid var(--axis)}
+h2{font:670 1.6em/1.25 var(--display)}
+#method{margin:1em 0}
+#formula{margin:1.3em 0 .7em;font-weight:620;color:var(--accent)}
+.ref,a{color:var(--sub);font-size:.95em}
+.overflow{overflow:auto}
+table{width:100%;border-collapse:collapse;line-height:1.35;text-align:right}
+caption{text-align:left;color:var(--sub);padding:.65em 0;font-size:.9em}
+th,td{border-bottom:1px solid var(--rule);padding:.75em .5em}
+td,th{white-space:nowrap}th:first-child,td:first-child{white-space:normal;text-align:left}
+thead,tfoot{background:var(--shade);color:var(--accent)}
+@media(max-width:970px),(max-height:595px){
+ #deck{--pad:3vw;--head:min(3.6vw,6.9svh);--val:min(7.65vw,13.4svh);--text:clamp(13px,1.68vw,18px);--ey:clamp(12px,1.42vw,16px);--small:clamp(12px,1.37vw,16px)}
+ .spread{gap:3vw;padding:1.5svh 0}.readout{min-height:0;padding-top:1.9svh}h1{margin:1.6svh 0 2.4svh}#explain{font-size:.94em;margin-top:.42em;line-height:1.42}
+ #probe{gap:.45em;padding-inline:.5em}#restore{padding-inline:.45em}
+}
+@media(max-aspect-ratio:1/1),(max-width:645px) and (min-height:520px){
+ #deck{--pad:4.2vw;--ey:clamp(12px,2.95vw,17px);--text:clamp(14px,3.7vw,21px);--head:min(6.25vw,3.4svh);--val:min(12.4vw,6.45svh);--small:clamp(12px,3.15vw,16px);min-height:660px}
+ header{min-height:5.7svh;gap:4px}header b{letter-spacing:0;line-height:1.35}header button{padding-inline:.3em;font-size:max(12px,.95em)}
+ .spread{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(246px,1fr);padding:1.2svh 0;gap:1svh}
+ .story{padding:0;overflow:visible}.ey{gap:.6em}.readout{min-height:0;padding-top:.6svh}
+ h1,#deck[data-long=true] h1{margin:.8svh 0 1.25svh;font-size:var(--head);line-height:1.22;text-wrap:pretty}
+ #deck[data-long=true] h1{font-size:calc(var(--head)*.91)}
+ .result,.big{line-height:1.03}#what,#label{font-size:.93em}
+ #explain{margin-top:.48em;font-size:.96em;line-height:1.43}
+ #deck[data-real=true] .readout{display:grid;grid-template-columns:auto 1fr;gap:0 4vw;align-items:center}
+ #deck[data-real=true] #explain{grid-column:1/-1}
+ #deck[data-real=true] .annotation{display:block;margin:0}#deck[data-real=true] .big{display:flex;margin-top:4px}
+ #deck[data-real=true] #label{display:block;line-height:1.3}
+ figure:before{display:none}
+ figcaption{min-height:0;gap:4px;padding:.4em 0;color:var(--sub)}
+ .probeSlot{min-height:4.7svh}
+ #probe{padding-inline:.4em;gap:.3em}
+ #weightLabel{max-width:35%;line-height:1.25}
+ #restore{min-height:30px;padding-inline:.38em}
+ footer{min-height:6.5svh}#tabs{gap:.22em}#tabs button{padding:.4em .13em}.ctrl{gap:2px}
+ #next,#prev{min-height:36px;padding:.4em .48em;white-space:nowrap}
+ #tabs button[aria-current=true]:after{inset-inline:.2em}
+}
+@media(max-width:645px){
+ dialog{padding:15px;max-width:96vw}h2{font-size:1.35em}
+ thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ table,caption,tbody,tfoot{display:block}
+ dialog{line-height:1.43;font-size:14px}caption{padding:.1em 0 .48em}
+ .dialog-head{position:sticky;top:-15px;background:var(--paper);padding:10px 0;z-index:2}
+ #method,#formula{margin:.7em 0}
+ tr{display:grid;grid-template-columns:1fr 1fr;padding:.48em 0;min-width:0;border-top:1px solid var(--axis)}
+ td,th{display:block;min-width:0;white-space:normal;border:0;padding:.15em .6em;text-align:left}
+ td:before,th:before{content:attr(data-key);display:block;font-weight:550;color:var(--sub);font-size:.85em}
+ td:first-child,th:first-child{grid-column:1/-1;font-weight:730;color:var(--accent)}
+ td:first-child:before,th:first-child:before{content:none}
+}
+@media(max-height:470px) and (min-aspect-ratio:1/1){
+ #deck{min-height:315px;--pad:2.7vw;--text:clamp(12px,1.6vw,15px);--small:clamp(11px,1.43vw,14px);--ey:12px;--head:min(3.35vw,6.7svh);--val:min(7.1vw,13.2svh)}
+ header{min-height:32px}footer{min-height:38px}button,#next,#restore{min-height:28px}
+ .spread{padding:1svh 0;gap:2.4vw}.ey{gap:.5em}.story{padding-right:1vw}
+ h1,#deck[data-long=true] h1{margin:1svh 0 1.5svh}
+ .readout{padding-top:1svh}.annotation{line-height:1.2}
+ #deck[data-real=true] .annotation{margin-top:1svh;gap:.1em .42em}
+ #deck[data-real=true] .big{font-size:1.16em}#explain{font-size:.95em;line-height:1.3}
+ figcaption{min-height:0;padding:.25em 0}.probeSlot{min-height:31px}
+ #probe{padding:.1em .4em}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+@media(max-aspect-ratio:1/1) and (max-width:500px){
+ #deck{min-height:550px}
+ #probe{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:0 .65em;padding:.3em .55em}
+ #weightLabel{grid-area:1/1/2/2;max-width:none}
+ #currentWeight{grid-area:1/2/2/3}
+ #restore{grid-area:1/3/3/4}
+ #weight{grid-area:2/1/3/3;width:100%;height:24px}
+ .probeSlot{min-height:47px}
+}
+@media(max-aspect-ratio:1/1) and (max-height:680px){
+ #deck{--ey:11.5px;--text:13px;--head:clamp(18px,min(5.8vw,3.36svh),22px);--val:min(11.7vw,6svh);--small:11.5px;--pad:3.2vw}
+ .spread{grid-template-rows:auto minmax(215px,1fr);gap:3px;padding:5px 0}
+ .story{line-height:1.28}h1,#deck[data-long=true] h1{margin:4px 0 5px}
+ #explain{margin-top:4px;line-height:1.28}
+ header{min-height:33px}footer{min-height:36px}
+ header button,#prev,#next,#tabs button{min-height:30px}
+ figcaption{padding:.2em 0}#deck[data-real=true] .big{font-size:1.2em}
+}
+
+@media(max-aspect-ratio:1/1) and (max-height:580px){
+ html[data-edition] #deck{min-height:495px}
+ html[data-edition] #deck .spread{grid-template-rows:auto minmax(198px,1fr)}
+}
+</style></head><body>
+<main id="deck"><header><b id="context"></b><div><button id="source" type="button">查看原数</button><button id="full" type="button" aria-label="切换全屏">全屏 ↗</button></div></header>
+<div class="spread">
+  <article class="story">
+    <div class="ey"><span id="folio"></span><span id="phase"></span></div>
+    <h1 id="headline"></h1>
+    <div class="readout" aria-live="polite">
+      <div id="aggregate" hidden><p id="what"></p><div class="result"><b id="pooled"></b><span>%</span></div></div>
+      <div class="annotation"><span id="label"></span><strong class="big"><span id="value"></span><span id="unit"></span></strong></div>
+      <p id="explain"></p>
+    </div>
+  </article>
+  <figure><div id="meter"><svg id="art" role="img" aria-label="两组比率和合并比率"></svg></div>
+    <figcaption><span id="key"></span><span id="axisDesc"></span></figcaption>
+    <div class="probeSlot"><div id="probe" hidden><label id="weightLabel" for="weight">试调占比</label><input id="weight" type="range" min="0" max="100" step=".1" aria-label="假设第一组占比"><output id="currentWeight"></output><button id="restore" type="button">恢复原数</button></div></div>
+  </figure>
+</div>
+<footer><nav id="tabs" aria-label="对比步骤"></nav><div class="ctrl"><button id="prev" type="button" aria-label="上一步">←</button><button id="next" type="button">下一步 →</button></div></footer></main>
+<dialog id="ledger" aria-labelledby="why"><div class="dialog-head"><h2 id="why">核对实际合计</h2><form method="dialog"><button class="close" type="submit">关闭 ×</button></form></div><p id="method"></p><div class="overflow"><table><caption id="cap"></caption><thead></thead><tbody></tbody><tfoot></tfoot></table></div><p id="formula"></p><p class="ref"><a id="ref" target="_blank" rel="noopener noreferrer"></a></p></dialog>
+<script type="application/json" id="brief">{"title":"两批合在一起，初检通过率是多少？","context":"验收培训 · 两批零件 · 原创练习数据","whole":"送检数","part":"通过数","rest":"未通过数","rateLabel":"初检通过率","unit":"件","factor":1,"decimals":0,"sourceName":"原创模拟检验记录","method":"两批零件不重叠，每件只计一次初检。以下是虚构训练数据，不代表实际产品。","groups":[{"id":"batchA","label":"甲批","total":40,"part":36},{"id":"batchB","label":"乙批","total":10,"part":6}],"checkTotal":50,"checkPart":42}</script><script>const measureParts=(function amounts(d){
+ const need=(v,m)=>{if(!v)throw Error(m)},eq=(x,y)=>Number.isSafeInteger(x)&&Number.isSafeInteger(y)?x===y:Math.abs(x-y)<=4*Number.EPSILON*Math.max(Math.abs(x),Math.abs(y));
+ for(const k of ['title','context','part','rest','whole','rateLabel','unit','sourceName','method'])need(typeof d?.[k]==='string'&&d[k].trim()&&d[k].length<=1600,'缺少或超长字段：'+k);
+ if(d.sourceUrl!==undefined){need(typeof d.sourceUrl==='string'&&d.sourceUrl.trim().length>0,'来源网址不能为空');const url=new URL(d.sourceUrl);need(['https:','http:'].includes(url.protocol)&&!url.username&&!url.password,'来源网址须为 HTTP(S)');}
+ need(Number.isFinite(d.factor)&&d.factor>0&&Number.isInteger(d.decimals)&&d.decimals>=0&&d.decimals<=5,'显示单位换算或精度无效');
+ need(Array.isArray(d.groups)&&d.groups.length===2&&new Set(d.groups.map(r=>r?.id)).size===2,'需要两个不重复的组');
+ for(const r of d.groups)need(r&&typeof r.id==='string'&&/^[a-zA-Z][\w-]{0,35}$/.test(r.id)&&typeof r.label==='string'&&r.label.trim()&&Number.isFinite(r.total)&&r.total>0&&Number.isFinite(r.part)&&r.part>=0&&r.part<=r.total,'每组要有名称、正分母、以及0至分母之间的分子');
+ const visible=x=>x.normalize('NFC').replace(/[\s\u200b-\u200d\u2060]+/gu,'');
+ need(d.groups.every(g=>visible(g.label))&&visible(d.groups[0].label)!==visible(d.groups[1].label),'两组的显示名称不能相同或仅有空格差异');
+ const sum=k=>d.groups.reduce((a,r)=>a+r[k],0),total=sum('total'),part=sum('part'),rest=total-part,rates=d.groups.map(r=>r.part/r.total);
+ need(Number.isFinite(total)&&Number.isFinite(total*d.factor)&&Number.isFinite(d.checkTotal)&&Number.isFinite(d.checkPart)&&eq(total,d.checkTotal)&&eq(part,d.checkPart),'两组分项与校验总量不符');
+ need(d.groups.every(g=>g.total/total>0&&g.total/total<1&&(g.part===0||g.part/g.total>0)),'两组量级差超过可表示范围，请改用原数表');
+ // A positive quantity must not disappear into a displayed 0 (e.g. 0 ÷ 0 = 84%).
+ need(d.groups.every(g=>[g.total,g.part].every(x=>x===0||x*d.factor>=.5/10**d.decimals)),'显示精度会把正数写成 0，请增加 decimals 或改用更小的显示单位');
+ const rate=part/total,naive=(rates[0]+rates[1])/2,weights=d.groups.map(r=>r.total/total);
+ const delta=(weights[0]-.5)*(rates[0]-rates[1]);
+ const sameRatio=eq(rates[0],rates[1]),sameWeight=eq(weights[0],weights[1]);
+ // Add precision only when showing the agreed number of decimals would
+ // merge unlike rates, or turn a nonzero / incomplete rate into 0 / 100.
+ const points=[...rates,naive,rate];let digits=2;
+ const formats=[];
+ const fixed=(x,n)=>(formats[n]??=new Intl.NumberFormat('en-US',{minimumFractionDigits:n,maximumFractionDigits:n,useGrouping:false})).format(Number((x*100).toPrecision(15)));
+ const rounded=(x,n)=>+fixed(x,n);
+ const conflict=n=>points.some((x,i)=>{const s=rounded(x,n);return x>0&&s===0||x<1&&s===100||
+   points.some((y,j)=>i<j&&!eq(x,y)&&s===rounded(y,n))});
+ while(digits<5&&conflict(digits))digits++;
+ const percent=(x,n=digits)=>{
+   const s=fixed(x,n);
+   if(+s===0&&x>0)return '＜'+(10**-n).toFixed(n);
+   if(+s===100&&x<1)return '＞'+(100-10**-n).toFixed(n);
+   return s;
+ };
+ const tiny=!sameRatio&&percent(rates[0])===percent(rates[1]);
+ const show=x=>(x*d.factor).toLocaleString('zh-CN',{minimumFractionDigits:d.decimals,maximumFractionDigits:d.decimals});
+ const exact=x=>eq(x*d.factor,Number(show(x).replace(/,/g,'')));
+ const count=x=>(exact(x)?'':'≈')+show(x);
+ const precise=x=>(x*d.factor).toLocaleString('zh-CN',{maximumSignificantDigits:15,minimumFractionDigits:d.decimals});
+ const converted=[total,part,...d.groups.flatMap(g=>[g.part,g.total])].every(exact);
+ return{total,part,rest,rate,naive,rates,weights,sameRatio,sameWeight,delta:sameRatio||sameWeight?0:delta,
+   digits,percent,count,precise,tiny,converted};
+
+});
+/* A planar proportional-area comparison. Circle faces share one projection.
+   The ruler and both abscissas are fixed, including at zero and at 100%.
+   Separation on y is only for legibility, not an extra variable. */
+(()=>{
+'use strict';
+const ns='http://www.w3.org/2000/svg',clamp=(x,a=0,b=1)=>Math.max(a,Math.min(x,b)),mix=(x,y,t)=>x+(y-x)*t,smooth=x=>(x=clamp(x),x*x*(3-2*x));
+const num=x=>Number(x.toFixed(3));
+const set=(n,props)=>{for(const k in props)if(n.getAttribute(k)!==String(props[k]))n.setAttribute(k,props[k]);return n};
+const put=(parent,name,props={},s)=>{const n=document.createElementNS(ns,name);parent.append(n);if(s!==undefined)n.textContent=s;return set(n,props)};
+const path=(g,p={})=>put(g,'path',{fill:'none','stroke-linejoin':'round','stroke-linecap':'round',...p});
+const route=(...pairs)=>pairs.map(([x,y],i)=>(i?'L':'M')+num(x)+' '+num(y)).join('');
+const txt=(el,s)=>{if(el.textContent!==s)el.textContent=s};
+const ink='var(--ink)',light='var(--sub)',line='var(--axis)',red='var(--hot)',paper='var(--paper)';
+const word=(g,v,attrs)=>put(g,'text',{fill:ink,'text-anchor':'middle','font-family':'var(--sans)',...attrs},v);
+let seq=0;
+function domain(a,b){
+ const low=Math.min(a,b),high=Math.max(a,b),spread=high-low;
+ const step=[.01,.02,.025,.05,.1,.125,.2,.25].find(x=>x*4>=spread-1e-10)||.25;
+ const first=clamp(Math.min(Math.floor((low+1e-10)/step)-1,Math.round((low+high)/2/step)-2),0,Math.round(1/step)-4);
+ const last=Math.max(first+4,Math.min(Math.round(1/step),Math.ceil((high-1e-10)/step)+1));
+ const ticks=Array.from({length:last-first+1},(_,i)=>Number(((first+i)*step).toFixed(5)));
+ return{ticks,lo:ticks[0],hi:ticks.at(-1)};
+}
+function mount(svg,d,m){
+ const edition=document.documentElement.dataset.edition,night=edition==='scope',block=edition==='block';
+ const paint=night?[
+  ['#ddfff5','#88eadf','#44c1bb','#289b9e','#146076','#0f484d','#a5f8ef'],
+  ['#fcf9e0','#e9e4ca','#c7bda5','#938d7a','#5e6158','#393f3a','#f6efd1']
+ ]:block?[
+  ['#99b3ff','#4269eb','#2047d2','#0e2fa3','#0b226b','#071749','#1538b8'],
+  ['#f5fbff','#cad7e9','#a3b3cd','#788eb2','#526384','#263a65','#4d607f']
+ ]:[
+  ['#9fc9c1','#4a8d80','#27695e','#174d45','#103830','#072925','#1d6458'],
+  ['#ffffeb','#e9dfbd','#c3b48f','#a39873','#736344','#4c4835','#735d34']
+ ];
+ const r=m.rates,actual=m.weights[0],scale=domain(...r),id='wdScale'+(++seq)+'-',pc=x=>m.percent(x)+'%';
+ svg.replaceChildren();
+ set(svg,{'aria-label':d.rateLabel+'从左向右递增。两个圆心的位置是各组比率，圆面大小表示各组占比，指针标出平均结果。',preserveAspectRatio:'xMidYMid meet'});
+ const defs=put(svg,'defs'),grid=put(svg,'g'),leads=put(svg,'g'),art=put(svg,'g'),fore=put(svg,'g'),type=put(svg,'g');
+ function grad(name,stops,attrs={},radial=false){
+   const gid=id+name,g=put(defs,radial?'radialGradient':'linearGradient',{id:gid,...attrs});
+   for(const [offset,color,opacity=1]of stops)put(g,'stop',{offset,'stop-color':color,'stop-opacity':opacity});
+   return 'url(#'+gid+')';
+ }
+ const shade=grad('shade',[[0,'#0b171a',night?.85:.29],[.72,'#11201d',night?.44:.15],[1,'#061718',0]],{},true);
+ const axis=path(grid,{stroke:ink,'stroke-width':1.6,'data-axis':true});
+ const marks=scale.ticks.map(t=>{
+   const g=put(grid,'g',{'data-axis-tick':true,'data-rate':t});
+   const bar=put(g,'line',{stroke:ink,'stroke-width':1.6}),tLabel=word(g,Number((t*100).toFixed(2))+'%',{fill:light,'font-weight':550});
+   return {t,g,bar,tLabel};
+ });
+ const rule=path(grid,{stroke:line,'stroke-width':1});
+ const link=path(grid,{stroke:line,'stroke-dasharray':'4 7','stroke-width':1.4});
+ const discs=d.groups.map(({id,label},i)=>{
+   const c=paint[i],key='rim'+i,g=put(art,'g',{'data-group-id':id});
+   const side=grad(key,[[0,c[5]],[.13,c[4]],[.24,c[2]],[.37,c[3]],[.69,c[4]],[.93,c[5]],[1,c[4]]]);
+   const enamel=grad('enamel'+i,[[0,c[0]],[.16,c[1]],[.58,c[2]],[.92,c[3]],[1,c[4]]],{x1:'18%',y1:'-10%',x2:'80%',y2:'110%'});
+   const lip=grad('edge'+i,[[0,c[4]],[.24,c[0]],[.51,c[1]],[.76,c[0],.72],[1,c[4]]]);
+   const ref=path(grid,{stroke:c[6],'stroke-width':1.8,'stroke-dasharray':'3 5',opacity:.72,'data-group-projection':id});
+   const reg=put(grid,'circle',{r:4,fill:c[6]});
+   const lead=path(leads,{stroke:c[6],'stroke-width':1.4,opacity:.7});
+   const sh=put(g,'ellipse',{fill:shade});
+   const rim=path(g,{fill:side,'data-surface':'edge'}),seat=path(g,{stroke:c[5],'stroke-width':1,opacity:.66});
+   const face=put(g,'ellipse',{'data-face':'front',fill:enamel});
+   const edge=put(g,'ellipse',{fill:'none',stroke:lip}),bevel=put(g,'ellipse',{fill:'none',stroke:c[5],opacity:.54});
+   const gloss=path(g,{stroke:c[0],opacity:.86});
+   const pin=put(g,'ellipse',{fill:c[4],stroke:c[0],'stroke-width':1});
+   const tag=put(type,'rect',{fill:c[6]});
+   const title=word(type,label,{'font-weight':650,'data-group-name':id});
+   const rate=word(type,pc(r[i]),{'font-family':'var(--num)','font-weight':630,'data-group-rate':id});
+   const amount=word(type,'',{fill:light,'font-weight':570,'data-weight-label':id});
+   return {g,ref,reg,sh,lead,rim,seat,face,edge,bevel,gloss,pin,tag,title,rate,amount};
+ });
+ const projection=path(fore,{stroke:red,'stroke-width':2,'data-result-projection':true});
+ const ghost=put(fore,'circle',{fill:paper,r:5,stroke:ink,'stroke-width':2,'data-equal-point':true});
+ const bracket=path(fore,{stroke:red,'stroke-width':2.6});
+ const halo=put(fore,'circle',{fill:paper}),point=put(fore,'circle',{fill:red,'data-result-point':true});
+ const result=word(type,'',{fill:red,'font-family':'var(--num)','font-weight':680,'data-result-label':true});
+ const name=word(type,'',{fill:red,'font-weight':650});
+ let W,H,pad,left,width,small,ys,cx,ax,R,close,ay,lastP=0,lastM=null,lastBlending=false,prev,geom;
+ const xOf=v=>left+(v-scale.lo)/(scale.hi-scale.lo)*width;
+ const fit=(node,limit)=>{
+   node.removeAttribute('textLength');node.removeAttribute('lengthAdjust');
+   const w=node.getComputedTextLength();
+   if(w>limit)set(node,{textLength:limit,lengthAdjust:'spacingAndGlyphs'});
+   return Math.min(w,limit);
+ };
+ function layout(){
+   const b=svg.getBoundingClientRect();prev=[b.width,b.height];
+   small=b.width<550&&b.height>b.width*.61;
+   W=small?422:910;H=small?362:536;
+   pad=small?62:147;left=pad;width=W-pad*2;ay=small?269:406;
+   // At the extremes of a tie there is no data on the other half. Move
+   // only the endpoints of the ruler, never offset either centre from it.
+   const spread=Math.abs(r[0]-r[1])/(scale.hi-scale.lo);
+   if(spread<.25){
+     const mid=((r[0]+r[1])/2-scale.lo)/(scale.hi-scale.lo);
+     if(mid<.25){left+=width*(.25-mid);width=W-pad+W*.05-left}
+     else if(mid>.75){left-=W*.05;width=W-pad-width*(mid-.75)-left}
+   }
+   cx=r.map(xOf);
+   const sep=Math.abs(cx[0]-cx[1]);
+   close=sep<(small?106:225);
+   const first=r[0]<=r[1]?0:1;
+   const labelPad=small?103:202;
+   ax=r.map((x,i)=>i===first?clamp(cx[i],labelPad,W*.265):clamp(cx[i],W*.735,W-labelPad));
+   R=close?(small?41:72):(small?56:123);
+   ys=close?(small?[130,205]:[194,300]):(small?[169,169]:[242,242]);
+   set(svg,{viewBox:'0 0 '+W+' '+H,'data-compact':small,'data-domain-min':scale.lo,'data-domain-max':scale.hi,'data-axis-left':left,'data-axis-right':left+width,'data-stagger':close});
+   set(axis,{d:route([left,ay],[left+width,ay])});
+   const tf=small?13:19;
+   marks.forEach((t,j)=>{
+      const x=xOf(t.t);set(t.bar,{x1:x,x2:x,y1:ay,y2:ay+(small?6:9)});
+      set(t.tLabel,{x,y:ay+(small?22:33),'font-size':tf});
+      const dense=width/(marks.length-1)<tf*3.25;
+      const hide=dense&&j%2&&j!==marks.length-1;
+      set(t.tLabel,{visibility:hide?'hidden':'visible'});
+   });
+   let ticks='';
+   for(let j=0;j<marks.length-1;j++)for(let k=1;k<5;k++){
+     const x=mix(xOf(marks[j].t),xOf(marks[j+1].t),k/5);ticks+=route([x,ay],[x,ay+(small?3:5)]);
+   }
+   set(rule,{d:ticks});set(link,{d:route([cx[0],ys[0]],[cx[1],ys[1]])});
+   discs.forEach((o,i)=>{
+     const x=ax[i],ty=small?18:27;
+     set(o.ref,{d:route([cx[i],ys[i]],[cx[i],ay-3])});set(o.reg,{cx:cx[i],cy:ay,r:small?3.1:4});
+     set(o.title,{x,y:ty,'font-size':small?15:24});
+     const size=small?8:12,w=fit(o.title,(small?169:350));
+     set(o.tag,{x:x-w/2-size*1.8,y:ty-size*1.28,width:size,height:size,rx:size/2});
+     set(o.rate,{x,y:small?49:80,'font-size':small?30:51});
+     fit(o.rate,W*.45);
+     set(o.amount,{x,y:small?70:108,'font-size':small?15:22});
+   });
+ }
+ function render(position=0,manualWeightA=null,blending=false){
+   lastBlending=blending;
+   const p=lastP=clamp(Number(position)||0,0,2),manual=manualWeightA!=null;
+   lastM=manual?clamp(+manualWeightA):null;
+   const t=smooth(p),f=smooth(p-1),tilt=mix(mix(41,56,t),71,f),k=Math.sin(tilt*Math.PI/180);
+   const wa=manual?lastM:mix(.5,actual,t);
+   const ws=[wa,1-wa],mean=m.sameRatio?r[0]:wa===actual?m.rate:r[0]*wa+r[1]*(1-wa);
+   discs.forEach((o,i)=>{
+     const w=ws[i],rx=Math.sqrt(w)*R,ry=rx*k,x=cx[i],y=ys[i];
+     const depth=Math.min(rx*.36,(small?11:22)*Math.cos(tilt*Math.PI/180));
+     const xy={cx:x,cy:y},end=rx?rx:1,side='A'+rx+' '+ry+' 0 0 0 '+(x+rx)+' '+y;
+     set(o.g,{'data-rate':r[i],'data-weight':w,'data-radius':rx,'data-cx':x,'data-cy':y,visibility:w>0?'visible':'hidden'});
+     set(o.sh,{cx:x+depth*.25,cy:y+depth+rx*.07,rx:rx*1.14,ry:ry*1.1});
+     set(o.rim,{d:rx?'M'+(x-rx)+' '+y+side+'v'+depth+'A'+rx+' '+ry+' 0 0 1 '+(x-rx)+' '+(y+depth)+'Z':''});
+     set(o.seat,{d:rx>3?'M'+(x-rx)+' '+y+side:'',transform:'translate(0 '+(depth-.6)+')'});
+     set(o.face,{...xy,rx,ry});
+     const bevel=Math.min(rx*.13,small?3:5);
+     set(o.edge,{...xy,rx:rx*.989,ry:ry*.989,'stroke-width':Math.min(2,rx*.046)});
+     set(o.bevel,{...xy,rx:rx-bevel,ry:ry-bevel*k,'stroke-width':Math.min(1,rx*.03)});
+     const arc=a=>[x+(end-bevel*1.32)*Math.cos(a),y+(end-bevel*1.32)*k*Math.sin(a)],start=3.31+f*.31;
+     set(o.gloss,{d:rx<6?'':route(arc(start))+'A'+(end-bevel*1.32)+' '+((end-bevel*1.32)*k)+' 0 0 1 '+arc(start+1.43).join(' '),'stroke-width':small?1.1:1.8});
+     const hub=Math.min(rx*.17,small?3.7:5.6);
+     set(o.pin,{...xy,rx:hub,ry:hub*k,'stroke-width':Math.min(1.6,hub*.4)});
+     const top=small?77:120;
+     // Keep the lower group's leader outside the upper disc when stacked.
+     const via=close&&i===1?x+Math.sign(ax[i]-x||1)*(R+8):x;
+     const a=ax[i],jog=close&&i===1?ys[i]-1:Math.max(top+5,y-ry-12);
+     set(o.lead,{d:close&&i===1?route([a,top],[via,top+10],[via,jog],[x,y]):route([a,top],[x,jog],[x,y])});
+     txt(o.amount,'占 '+m.percent(w,2)+'%');
+   });
+   const x=xOf(mean),equal=xOf(m.naive),show=(manual||f>.01)&&Math.abs(x-equal)>(small?14:23);
+   const len=small?11:17;
+   set(projection,{d:route([x,ay],[x,ay-len*1.6])});
+   set(bracket,{d:route([equal,ay-len+5],[equal,ay-len],[x,ay-len]),opacity:show?.97:0});
+   set(ghost,{r:small?3.5:5,cx:equal,cy:ay,opacity:show?1:0});
+   set(halo,{r:len*.82,cx:x,cy:ay});set(point,{r:len*.6,cx:x,cy:ay});
+   const big=small?34:54,margin=big*(m.digits>2?2.9:2.2),tx=clamp(x,margin,W-margin);
+   set(result,{x:tx,y:ay+(small?64:91),'font-size':big});
+   txt(result,pc(mean));
+   set(name,{x:tx,y:ay+(small?85:120),'font-size':small?15:21});
+   txt(name,blending?'按当前占比':manual?'试算':p===0?'直接平均':p<1?'按当前占比':'实际合计');
+   set(svg,{'data-position':p,'data-weight-a':wa,'data-center-rate':mean,'data-camera-tilt':tilt,'data-manual':manual&&!blending});
+   geom={weights:ws,mean,tilt,radiusUnit:R,axisY:ay,centers:cx.map((x,i)=>({id:d.groups[i].id,x,y:ys[i],rate:r[i],weight:ws[i]}))};return api;
+ }
+ const api={render,resize(){layout();return render(lastP,lastM,lastBlending)},getGeom:()=>geom};
+ svg.__centroid=api;api.resize();
+ const ro=typeof ResizeObserver==='function'?new ResizeObserver(()=>{const b=svg.getBoundingClientRect();if(Math.abs(b.width-prev[0])>.6||Math.abs(b.height-prev[1])>.6)api.resize()}):null;
+ ro?.observe(svg);api.destroy=()=>{ro?.disconnect();svg.replaceChildren();delete svg.__centroid};return api;
+}
+window.CentroidArt=Object.freeze({mount});
+})();
+
+;
+(()=>{'use strict';
+// The parent owns fullscreen and location while presenting an embedded scene.
+const embedded=window.self!==window.top||/(?:^\?|&)embed=1(?:&|$)/.test(location.search||'');
+const $=s=>document.querySelector(s),d=JSON.parse($('#brief').textContent),m=measureParts(d),art=CentroidArt.mount($('#art'),d,m),dlg=$('#ledger'),reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const [a,b]=d.groups,[ra,rb]=m.rates,wa=m.weights[0],big=wa>=.5?0:1,larger=d.groups[big],delta=m.delta;
+const pct=(x,n)=>m.percent(Math.max(0,Math.min(1,x)),n),weight=x=>pct(x,2);
+const rate=x=>m.sameRatio?ra:x*ra+(1-x)*rb;
+const groupAmounts=a.label+' '+m.count(a.total)+' '+d.unit+'，'+b.label+' '+m.count(b.total)+' '+d.unit+'。';
+const isSimple=m.converted&&/^[0-9]/.test(pct(m.rate));
+// Never compose a printed equation from rounded parts. The unrounded
+// quantities remain available in the original-record dialog.
+const formula=isSimple?m.count(m.part)+' ÷ '+m.count(m.total)+' = ':'按未取整的原数计算为 ';
+const holding=m.sameRatio?'两组的'+d.rateLabel+'相同。':m.sameWeight?'两组的'+d.whole+'相同。':'';
+const combined='合计'+d.rateLabel;
+const note=delta===0?holding:pct(m.naive)===pct(m.rate)?'两种算法的结果在显示精度内相同。':'直接平均是 '+pct(m.naive)+'%。';
+const answers=[
+ {phase:'先假设两组一样多',label:'直接平均',v:pct(m.naive),unit:'%',explain:a.label+' '+pct(ra)+'%，'+b.label+' '+pct(rb)+'%。'},
+ {phase:'按实际'+d.whole+'合并',label:m.sameWeight?'两组各占':larger.label+'占全部'+d.whole,v:weight(m.weights[big]),unit:'%',explain:groupAmounts+'共 '+m.count(m.total)+' '+d.unit+'。'},
+ {phase:'核对合计',label:delta===0?'与直接平均的差值':delta>0?'比直接平均高':'比直接平均低',v:pct(Math.abs(delta)),unit:'个百分点',explain:formula+pct(m.rate)+'%。'+note}
+];
+const text=(id,word)=>$(id).textContent=word;
+text('#headline',d.title);text('#context',d.context);document.title=d.title;
+text('#weightLabel','试调'+a.label+'占比');text('#what',combined);text('#pooled',pct(m.rate));
+$('#weight').setAttribute('aria-label','假设'+a.label+'占总'+d.whole+'的百分比');
+text('#method',d.method);text('#cap',d.whole+'、'+d.part+'、'+d.rest+'均以「'+d.unit+'」计。'+(m.converted?'':'下表保留换算后的小数，主画面的 ≈ 表示已取整。'));
+if(d.sourceUrl){$('#ref').href=d.sourceUrl;text('#ref',d.sourceName+' ↗')}else $('#ref').replaceWith(document.createTextNode(d.sourceName));
+const cols=['组别',d.whole,d.part,d.rest,'占全部'+d.whole,d.rateLabel];
+function row(parent,arr,type){
+ const tr=document.createElement('tr');
+ arr.forEach((t,i)=>{const c=document.createElement(type);c.textContent=t;c.dataset.key=cols[i];tr.append(c)});
+ parent.append(tr);
+}
+const amount=x=>m.converted?m.count(x):m.precise(x);
+const difference=g=>g.total===g.part?0:Number((g.total-g.part).toPrecision(15));
+row($('thead'),cols,'th');
+d.groups.forEach((g,i)=>row($('tbody'),[g.label,amount(g.total),amount(g.part),amount(difference(g)),weight(m.weights[i])+'%',pct(m.rates[i])+'%'],'td'));
+row($('tfoot'),['合计',amount(m.total),amount(m.part),amount(difference(m)),'100%',pct(m.rate)+'%'],'th');
+text('#formula',combined+' = 两组的'+d.part+'之和 ÷ 两组的'+d.whole+'之和。试调只改变假设，原表不变。');
+const story=$('.story'),root=$('#deck'),slider=$('#weight'),probe=$('#probe'),restore=$('#restore');
+root.dataset.long=String([...d.title].length>23||Math.max(a.label.length,b.label.length)>7);
+root.dataset.digits=m.digits>2?'fine':'standard';
+const hash=()=>/^#[123]$/.test(location.hash)?Number(location.hash[1])-1:0;
+let stop=embedded?0:hash(),pos=stop,manual=null,override=null,mov=null,raf=0,waiting=[],last='';
+const weightAt=i=>i===0?.5:wa,smooth=u=>u*u*(3-2*u);
+const tabs=['直接平均','按数量合并','核对合计'].map((label,i)=>{
+ const el=document.createElement('button');el.textContent=label;el.type='button';el.onclick=()=>go(i);$('#tabs').append(el);return el;
+});
+function state(){return {stop,position:pos,moving:!!mov,manualWeightA:manual,actualRate:m.rate,weight:Number($('#art').dataset.weightA),shownRate:Number($('#art').dataset.centerRate)}}
+function paint(){
+ const force=mov?.force,sim=manual!==null&&!mov;
+ art.render(pos,mov?force?override:null:manual,!!mov&&force);
+ const current=mov?(Number($('#art').dataset.weightA)||0):manual??weightAt(stop);
+ const computed=Number($('#art').dataset.centerRate);
+ const onScreen=Number.isFinite(computed)?computed:rate(current);
+ const key=mov?'move'+stop+':'+force+'-'+pct(onScreen):sim?'sim'+manual:'s'+stop;
+ // No change in weights from the aggregate to its check. Keep the
+ // actual result registered during this tilt instead of blinking to trial.
+ const verifying=mov&&!force&&mov.from>=1&&stop>=1;
+ const real=!sim&&stop!==0&&(!mov||verifying);
+ if(key!==last){
+   last=key;
+   let s=answers[stop];
+   if(mov&&!verifying)s={phase:mov.restoring&&stop!==0?'恢复原数':stop===0?'两组各算一半':stop===1?'按实际'+d.whole+'合并':'核对合计',label:'按图中占比计算',v:pct(onScreen),unit:'%',explain:'两组自己的'+d.rateLabel+'不变。'};
+   else if(sim)s={phase:'仅试算 · 未改原数',label:'假设的'+d.rateLabel,v:pct(rate(manual)),unit:'%',
+     explain:a.label+'占 '+weight(manual)+'%，'+b.label+'占 '+weight(1-manual)+'%。'+(m.sameRatio?'两组比率相同，合计不变。':'实际合计仍为 '+pct(m.rate)+'%。')};
+   story.dataset.manual=String(sim);
+   root.dataset.real=String(real);root.dataset.mode=mov&&!verifying?'moving':sim?'trial':String(stop);
+   text('#folio','0'+(stop+1)+' / 03');text('#phase',s.phase);
+   $('#aggregate').hidden=!real;
+   text('#label',s.label);text('#value',s.v);text('#unit',s.unit);text('#explain',s.explain);
+   text('#key',d.rateLabel+' →');
+   text('#axisDesc',m.tiny?'差异很小，请核对原数':m.sameRatio?'两组比率相同':'圆面越大，'+(real?d.whole+'越多':'所占份额越大'));
+ }
+ probe.hidden=stop===0;slider.disabled=!!mov;restore.disabled=!sim;
+ slider.value=(current*100).toFixed(1);slider.setAttribute('aria-valuetext',weight(current)+'%，'+(mov?'正在调整':sim?'试算':stop===0?'各算一半':'原始占比'));
+ text('#currentWeight',weight(current)+'%');
+ tabs.forEach((b,j)=>b.setAttribute('aria-current',String(j===stop)));
+ $('#prev').disabled=stop===0;$('#next').disabled=stop===2;
+}
+function end(){
+ if(raf)cancelAnimationFrame(raf);
+ raf=0;mov=null;override=null;manual=null;pos=stop;paint();
+ waiting.splice(0).forEach(f=>f(state()));
+}
+function tick(now){
+ if(!mov)return;
+ const u=Math.min(1,Math.max(0,(now-mov.t)/mov.ms));
+ if(u===1){end();return}
+ const e=smooth(u);pos=mov.from+(stop-mov.from)*e;
+ override=mov.startW+(weightAt(stop)-mov.startW)*e;
+ paint();raf=requestAnimationFrame(tick);
+}
+function go(n,opt={}){
+ if(!Number.isInteger(n)||n<0||n>2)return false;
+ const old=stop,startW=mov?Number($('#art').dataset.weightA):(manual??weightAt(old)),force=manual!==null||!!mov;
+ stop=n;
+ if(old!==n&&tabs.includes(document.activeElement))tabs[n].focus({preventScroll:true});
+ if(!embedded&&opt.hash!==false)try{history.replaceState(null,'','#'+(n+1))}catch{}
+ if(reduced.matches||opt.immediate||Math.abs(pos-n)<1e-8){end();return true}
+ if(mov&&old===n)return true;
+ if(raf)cancelAnimationFrame(raf);
+ mov={force,restoring:manual!==null||!!mov?.restoring,from:pos,startW,t:performance.now(),ms:Math.max(180,Math.min(2550,Math.abs(n-pos)**.69*(Math.min(n,pos)>=1?1280:1760)))};
+ manual=null;override=startW;paint();raf=requestAnimationFrame(tick);return true;
+}
+function setWeight(v){
+ if(mov||stop===0||!Number.isFinite(v)||v<0||v>1)return false;manual=v;paint();return true;
+}
+slider.oninput=e=>setWeight(Number(e.target.value)/100);
+restore.onclick=()=>{
+ if(manual===null)return;
+ if(reduced.matches||Math.abs(manual-wa)<.00001){manual=null;paint();return}
+ override=manual;mov={force:true,restoring:true,from:pos,startW:manual,t:performance.now(),ms:600};manual=null;paint();raf=requestAnimationFrame(tick);
+};
+$('#next').onclick=()=>go(stop+1);$('#prev').onclick=()=>go(stop-1);$('#source').onclick=()=>{dlg.showModal();dlg.scrollTop=0};
+dlg.addEventListener('click',e=>{if(e.target!==dlg)return;const b=dlg.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dlg.close()});
+if(embedded){$('#full').hidden=true;$('#full').disabled=true}
+else $('#full').onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch{}};
+addEventListener('keydown',e=>{
+ if(dlg.open){if(e.key==='Escape'){e.preventDefault();dlg.close()}return}
+ if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||e.target.closest?.('input,textarea,select'))return;
+ const k=e.key;
+ if(['Home','End','ArrowLeft','ArrowRight','PageUp','PageDown'].includes(k)||k===' '&&!e.target.closest?.('button,a')){
+   e.preventDefault();if(!e.repeat)go(k==='Home'?0:k==='End'?2:stop+(['ArrowRight','PageDown',' '].includes(k)?1:-1))
+ }else if(!embedded&&k.toLowerCase()==='f')$('#full').click();
+});
+let finger=null;
+$('#art').onpointerdown=e=>{if(e.isPrimary&&e.pointerType==='touch')finger=[e.clientX,e.clientY]};
+$('#art').onpointercancel=()=>finger=null;
+$('#art').onpointerup=e=>{
+ if(!finger)return;const x=e.clientX-finger[0],y=e.clientY-finger[1];finger=null;
+ if(Math.abs(x)>45&&Math.abs(x)>1.6*Math.abs(y))go(stop+(x<0?1:-1));
+};
+if(!embedded)addEventListener('hashchange',()=>go(hash(),{immediate:true,hash:false}));
+reduced.addEventListener?.('change',()=>{if(reduced.matches&&mov)end()});
+window.CenterStudy=Object.freeze({go,state,setWeight,settle:()=>mov?new Promise(f=>waiting.push(f)):Promise.resolve(state())});
+window.WinterScene=Object.freeze({get index(){return stop},get state(){return state()},count:3,go});
+window.__deck=Object.freeze({go,state,settle:()=>{if(mov)end();return state()},stepCount:3});paint();
+})();
+
+;(function readingLine(){
+  const h=globalThis.document?.getElementsByTagName?.('h1')?.[0];
+  if(!h?.ownerDocument||h.children.length||!globalThis.Intl?.Segmenter)return;
+  const text=h.textContent;
+  if(!text||text.includes('\n')||!/\p{Script=Han}/u.test(text))return;
+  const units=t=>[...t].reduce((n,ch)=>n+(ch.charCodeAt(0)<128?.56:1),0);
+  const segment=new Intl.Segmenter('zh',{granularity:'word'});
+  // Some system dictionaries split compounds (工 / 单, 入 / 库).
+  // Keep the domain term or a number and its counter intact first.
+  const terms=/(退货单|送检单|工单|回单|账单|清单|订单|单量|签收|核销|复核|退款|退货|交付|对账|入库|出库|质检|排班|提速|返工|调度|工序|复检|客服|回访|姓名|名单|截止|合格率|通过率|达标率|回复率|留存率|退款率|上门|外聘|门店|工作日|小时|分钟|多少张|多少家|几家|几张|几成|哪天|哪批|哪一批|哪一组|几点|几时|几件|几套|几单)/u;
+  const phrases=text.split(/(?<=[，；：。！？])/u),tokens=[];
+  for(const phrase of phrases){
+    if(phrases.length>1&&units(phrase)<=10.6){
+      tokens.push(phrase);
+      continue
+    }
+    const words=[];
+    const tokensIn=phrase.split(terms).flatMap((word,i)=>i%2?[word]:Array.from(segment.segment(word),g=>g.segment));
+    for(const t of tokensIn){
+      const prev=words.at(-1)||'';
+      if(prev&&(/^[，。？！、；：”’）】》％%‰:,.!?)\s]/u.test(t)||
+         /[“‘《（【¥￥]$/u.test(prev)||
+         (/\d *$/u.test(prev)&&/^[张条家台件场单次人年月日分秒元套%]/u.test(t))||
+         (/^(吗|呢|的|了|后)$/u.test(t)&&units(prev)<5))){
+        words[words.length-1]+=t
+      }else words.push(t)
+    }
+    tokens.push(...words)
+  }
+  if(tokens.join('')!==text||tokens.length<2)return;
+  const parts=tokens.map(t=>{
+    const span=h.ownerDocument.createElement('span');
+    span.textContent=t;
+    // An unbroken product code may be wider than an entire phone screen.
+    if(units(t)<11){
+      span.style.display='inline-block';
+      span.style.maxWidth='100%';
+      if(/\s$/u.test(t))span.style.whiteSpace='pre-wrap';
+    }else{
+      span.style.display='inline';
+      span.style.overflowWrap='anywhere'
+    }
+    return span
+  });
+  h.replaceChildren(...parts);
+  h.style.textWrap='balance'
+})();</script></body></html>

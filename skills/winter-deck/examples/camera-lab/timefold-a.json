@@ -1,0 +1,4 @@
+{
+  "kind":"timefold","title":"处理都很快，谁还等了半小时？","context":"抽取 10 件周四工单。全程从提交到办结，恰好 30 分钟算按时。先按处理时长观察，再补上开工前的排队。","source":"教学样本 · 两个连续、不重叠的时段，单位为分钟。仅说明本次抽查。","unit":"分钟","segments":["处理","排队"],"limit":30,"overlap":false,"focus":"A07",
+  "records":[{"id":"A01","first":16,"extra":5},{"id":"A02","first":19,"extra":17},{"id":"A03","first":11,"extra":2},{"id":"A04","first":13,"extra":27},{"id":"A05","first":14,"extra":14},{"id":"A06","first":9,"extra":17},{"id":"A07","first":9,"extra":34},{"id":"A08","first":18,"extra":12},{"id":"A09","first":12,"extra":6},{"id":"A10","first":17,"extra":17}]
+}

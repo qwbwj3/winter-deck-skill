@@ -1,0 +1,354 @@
+{
+  "format": "winter-lightbox/v1",
+  "title": "融资越多，半年留存就越高？",
+  "subtitle": "36 款 AI 工具 · 教学数据",
+  "source": "36 款 AI 工具的教学模拟数据，非真实企业调查。横轴为累计融资额（百万美元）；纵轴为第 6 个月仍付费的用户占首月付费用户的比例。只比较样本，不推断因果或企业存续。",
+  "xLabel": "融资额",
+  "xUnit": "百万美元",
+  "yLabel": "半年留存率",
+  "yUnit": "%",
+  "xScale": "log",
+  "xDomain": [
+    0.2,
+    95
+  ],
+  "yDomain": [
+    5,
+    84
+  ],
+  "defaultCutX": 10,
+  "defaultCutY": 45,
+  "quadrants": {
+    "darkhorse": {
+      "title": "低融资 · 高留存"
+    },
+    "giant": {
+      "title": "高融资 · 高留存"
+    },
+    "flat": {
+      "title": "低融资 · 低留存"
+    },
+    "graveyard": {
+      "title": "高融资 · 低留存"
+    }
+  },
+  "categories": [
+    {
+      "id": "work",
+      "label": "效率工具",
+      "color": "#28665e"
+    },
+    {
+      "id": "vertical",
+      "label": "垂直行业",
+      "color": "#345985"
+    },
+    {
+      "id": "agent",
+      "label": "开发工具",
+      "color": "#a86d1f"
+    },
+    {
+      "id": "consumer",
+      "label": "消费与陪伴",
+      "color": "#9b3d2c"
+    }
+  ],
+  "slides": [
+    {
+      "id": "s01",
+      "name": "极简会议纪要插件",
+      "short": "会议纪要",
+      "category": "work",
+      "xValue": 0.4,
+      "yValue": 74
+    },
+    {
+      "id": "s02",
+      "name": "全能 AI 社交元宇宙",
+      "short": "AI 元宇宙",
+      "category": "consumer",
+      "xValue": 78,
+      "yValue": 11
+    },
+    {
+      "id": "s03",
+      "name": "法律合同红线审校",
+      "short": "合同审校",
+      "category": "vertical",
+      "xValue": 1.8,
+      "yValue": 69
+    },
+    {
+      "id": "s04",
+      "name": "AI 一键做整套电影",
+      "short": "一键电影",
+      "category": "consumer",
+      "xValue": 52,
+      "yValue": 16
+    },
+    {
+      "id": "s05",
+      "name": "代码库精准重构助手",
+      "short": "代码重构",
+      "category": "agent",
+      "xValue": 2.6,
+      "yValue": 72
+    },
+    {
+      "id": "s06",
+      "name": "通用 AI 搜索浏览器",
+      "short": "AI 浏览器",
+      "category": "work",
+      "xValue": 64,
+      "yValue": 21
+    },
+    {
+      "id": "s07",
+      "name": "跨境电商主图精修",
+      "short": "电商主图",
+      "category": "vertical",
+      "xValue": 0.9,
+      "yValue": 63
+    },
+    {
+      "id": "s08",
+      "name": "通用语音随身硬件",
+      "short": "AI 胸针",
+      "category": "consumer",
+      "xValue": 85,
+      "yValue": 9
+    },
+    {
+      "id": "s09",
+      "name": "财报表格自动抽取",
+      "short": "财报抽取",
+      "category": "vertical",
+      "xValue": 3.2,
+      "yValue": 66
+    },
+    {
+      "id": "s10",
+      "name": "AI 情感虚拟伴侣",
+      "short": "虚拟伴侣",
+      "category": "consumer",
+      "xValue": 28,
+      "yValue": 24
+    },
+    {
+      "id": "s11",
+      "name": "临床病历语音结构化",
+      "short": "语音病历",
+      "category": "vertical",
+      "xValue": 24,
+      "yValue": 68
+    },
+    {
+      "id": "s12",
+      "name": "AI 批量起号文案器",
+      "short": "批量文案",
+      "category": "work",
+      "xValue": 0.6,
+      "yValue": 22
+    },
+    {
+      "id": "s13",
+      "name": "独立播客剪辑降噪",
+      "short": "播客剪辑",
+      "category": "work",
+      "xValue": 1.1,
+      "yValue": 61
+    },
+    {
+      "id": "s14",
+      "name": "企业全自动数字员工",
+      "short": "数字员工",
+      "category": "agent",
+      "xValue": 46,
+      "yValue": 18
+    },
+    {
+      "id": "s15",
+      "name": "头部代码编辑器引擎",
+      "short": "AI 编辑器",
+      "category": "agent",
+      "xValue": 38,
+      "yValue": 76
+    },
+    {
+      "id": "s16",
+      "name": "AI 简历一键海投",
+      "short": "简历海投",
+      "category": "consumer",
+      "xValue": 1.5,
+      "yValue": 19
+    },
+    {
+      "id": "s17",
+      "name": "自动化 QA 回归代理",
+      "short": "QA 代理",
+      "category": "agent",
+      "xValue": 4.8,
+      "yValue": 58
+    },
+    {
+      "id": "s18",
+      "name": "AI 聊天套壳聚合站",
+      "short": "模型套壳",
+      "category": "work",
+      "xValue": 18,
+      "yValue": 15
+    },
+    {
+      "id": "s19",
+      "name": "多语种游戏本地化",
+      "short": "游戏本地化",
+      "category": "vertical",
+      "xValue": 2.2,
+      "yValue": 64
+    },
+    {
+      "id": "s20",
+      "name": "AI 个人健康营养师",
+      "short": "AI 营养师",
+      "category": "consumer",
+      "xValue": 22,
+      "yValue": 26
+    },
+    {
+      "id": "s21",
+      "name": "开源数据库自然语言",
+      "short": "SQL 问答",
+      "category": "agent",
+      "xValue": 3.5,
+      "yValue": 52
+    },
+    {
+      "id": "s22",
+      "name": "AI 换脸写真相机",
+      "short": "写真相机",
+      "category": "consumer",
+      "xValue": 14,
+      "yValue": 13
+    },
+    {
+      "id": "s23",
+      "name": "科研文献综述助手",
+      "short": "文献综述",
+      "category": "work",
+      "xValue": 6.2,
+      "yValue": 56
+    },
+    {
+      "id": "s24",
+      "name": "AI 全自动社媒代运营",
+      "short": "社媒代运营",
+      "category": "work",
+      "xValue": 34,
+      "yValue": 20
+    },
+    {
+      "id": "s25",
+      "name": "工业质检视觉小模型",
+      "short": "视觉质检",
+      "category": "vertical",
+      "xValue": 16,
+      "yValue": 62
+    },
+    {
+      "id": "s26",
+      "name": "AI 读书十分钟速听",
+      "short": "AI 速听",
+      "category": "consumer",
+      "xValue": 0.8,
+      "yValue": 29
+    },
+    {
+      "id": "s27",
+      "name": "客服工单自动草稿",
+      "short": "工单草稿",
+      "category": "work",
+      "xValue": 29,
+      "yValue": 59
+    },
+    {
+      "id": "s28",
+      "name": "AI 自动写周报工具",
+      "short": "周报生成器",
+      "category": "work",
+      "xValue": 0.3,
+      "yValue": 31
+    },
+    {
+      "id": "s29",
+      "name": "建筑施工图规范核查",
+      "short": "审图核查",
+      "category": "vertical",
+      "xValue": 5.4,
+      "yValue": 65
+    },
+    {
+      "id": "s30",
+      "name": "通用 AI 旅游行程单",
+      "short": "AI 行程单",
+      "category": "consumer",
+      "xValue": 12,
+      "yValue": 17
+    },
+    {
+      "id": "s31",
+      "name": "实时多语种同声字幕",
+      "short": "同声字幕",
+      "category": "work",
+      "xValue": 19,
+      "yValue": 55
+    },
+    {
+      "id": "s32",
+      "name": "AI 生成营销落地页",
+      "short": "落地页生成",
+      "category": "agent",
+      "xValue": 2.1,
+      "yValue": 37
+    },
+    {
+      "id": "s33",
+      "name": "独立播客/视频切片",
+      "short": "视频切片",
+      "category": "work",
+      "xValue": 3.8,
+      "yValue": 49
+    },
+    {
+      "id": "s34",
+      "name": "全栈无代码建站 Agent",
+      "short": "建站 Agent",
+      "category": "agent",
+      "xValue": 42,
+      "yValue": 54
+    },
+    {
+      "id": "s35",
+      "name": "AI 英语口语陪练",
+      "short": "口语陪练",
+      "category": "consumer",
+      "xValue": 7.5,
+      "yValue": 34
+    },
+    {
+      "id": "s36",
+      "name": "财务发票自动对账",
+      "short": "发票对账",
+      "category": "vertical",
+      "xValue": 0.7,
+      "yValue": 71
+    }
+  ],
+  "example": true,
+  "heroPair": [
+    "s15",
+    "s01"
+  ],
+  "xCompare": "ratio",
+  "yOrder": "desc"
+}

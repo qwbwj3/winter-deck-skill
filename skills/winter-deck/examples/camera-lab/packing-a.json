@@ -1,0 +1,20 @@
+{
+  "kind": "packing",
+  "title": "这只音箱能收进柜里吗？",
+  "context": "为关机、拔线的录音室设备预留收纳位。比较直立的两个方向，图中实色代表整机外廓。",
+  "source": "Yamaha《HS Series Owner’s Manual》规格页（PDF 第 15 页）：HS8 外廓 250 × 390 × 334 mm；柜体净尺寸为本例原创设计条件，非实测。https://data.yamaha.com/files/download/other_assets/4/793644/VHM5490_HS8I_En_OM_D0_views.pdf#page=15",
+  "item": "HS8 音箱",
+  "space": "收纳格",
+  "unit": "mm",
+  "itemSize": [
+    250,
+    390,
+    334
+  ],
+  "inside": [
+    355,
+    410,
+    275
+  ],
+  "form": "speaker"
+}

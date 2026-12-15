@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "title": "朱线和青线对齐了吗？",
+  "context": "两色套印 · 原创教学样张",
+  "question": "抽一张卡，在整幅样张上找证据。哪一处能证明两版错开了？",
+  "defaultCard": "lines",
+  "cards": [
+    {
+      "id": "corners",
+      "title": "左上十字",
+      "kicker": "看中心",
+      "summary": "先找左上方的套准标记。两个十字共用一个中心吗？",
+      "image": {
+        "file": "assets/img/studio-register-proof.png",
+        "alt": "整张样张有两个十字标记、中间的弧线图案和右下角的三块色样。"
+      },
+      "focus": {
+        "rect": [
+          0.065,
+          0.327,
+          0.134,
+          0.157
+        ],
+        "label": "套准标记",
+        "note": "两个中心没有重合。朱色十字比青色十字靠右，也更靠上。"
+      },
+      "source": {
+        "label": "Winter Deck 原创校验图",
+        "url": "随包原件：examples/assets/img/studio-register-proof.png"
+      }
+    },
+    {
+      "id": "lines",
+      "title": "右侧轮廓",
+      "kicker": "看外沿",
+      "summary": "沿图案找到最右边的弧线。哪种颜色更靠外？",
+      "image": {
+        "file": "assets/img/studio-register-proof.png",
+        "alt": "整张样张有两个十字标记、中间的弧线图案和右下角的三块色样。"
+      },
+      "focus": {
+        "rect": [
+          0.695,
+          0.417,
+          0.117,
+          0.201
+        ],
+        "label": "图案右外沿",
+        "note": "沿右侧空白处往里看，先碰到朱线，再碰到青线。"
+      },
+      "source": {
+        "label": "Winter Deck 原创校验图",
+        "url": "随包原件：examples/assets/img/studio-register-proof.png"
+      }
+    },
+    {
+      "id": "swatches",
+      "title": "底部色样",
+      "kicker": "看颜色",
+      "summary": "留意右下角的三块色样。色块能用来判断两版是否对齐吗？",
+      "image": {
+        "file": "assets/img/studio-register-proof.png",
+        "alt": "整张样张有两个十字标记、中间的弧线图案和右下角的三块色样。"
+      },
+      "focus": {
+        "rect": [
+          0.82,
+          0.855,
+          0.13,
+          0.07
+        ],
+        "label": "底部三块色样",
+        "note": "这里能比较颜色，但色块本来就并排放，不能据此判断套准。"
+      },
+      "source": {
+        "label": "Winter Deck 原创校验图",
+        "url": "随包原件：examples/assets/img/studio-register-proof.png"
+      }
+    }
+  ]
+}

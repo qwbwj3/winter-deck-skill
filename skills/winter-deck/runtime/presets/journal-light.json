@@ -10,9 +10,9 @@
     "ink": "#1C1A17",
     "muted": "#70685D",
     "dim": "#81786A",
-    "neutral": "#8C8476",
-    "ok": "#2F7D55",
-    "bad": "#C8432B",
+    "neutral": "#776C55",
+    "ok": "#296648",
+    "bad": "#B2422A",
     "accent": "#A33A27",
     "quiet": "#81786A",
     "ghost": "#CFC6B6",
@@ -28,21 +28,21 @@
   },
   "material": {
     "color": "#FFFDF8",
-    "metalness": 0.0,
-    "roughness": 0.5,
-    "clearcoat": 0.1,
+    "metalness": 0.12,
+    "roughness": 0.59,
+    "clearcoat": 0.15,
     "rim": 0.12,
-    "sheen": 0.0,
-    "base": 0.0,
-    "grad": 0.18,
+    "sheen": 0,
+    "base": 0,
+    "grad": 0.09,
     "glow": 1,
-    "capBoost": 1.0,
-    "tint": 1.0,
-    "emis": 0.07
+    "capBoost": 1,
+    "tint": 0.93,
+    "emis": 0.05
   },
   "floor": {
     "color": "#F2EDE3",
-    "metalness": 0.0,
+    "metalness": 0,
     "roughness": 0.5,
     "reflection": 0.25,
     "grid": 0.3,
@@ -51,25 +51,25 @@
     "env": 0.35
   },
   "light": {
-    "env": 0.75,
+    "env": 0.64,
     "key": "#FFFFFF",
-    "keyIntensity": 1.35,
-    "exposure": 1.0,
+    "keyIntensity": 1.19,
+    "exposure": 1,
     "fog": 0.02,
     "vignette": 0,
-    "textMask": 0.0,
+    "textMask": 0,
     "shadows": false,
     "toneMapping": "none",
     "ink": true
   },
   "bloom": {
-    "strength": 0.0,
+    "strength": 0,
     "radius": 0.3,
     "threshold": 0.95
   },
   "image": {
-    "grade": 0.0,
-    "shotDim": 1.0
+    "grade": 0,
+    "shotDim": 1
   },
   "motion": {
     "camK": 9,

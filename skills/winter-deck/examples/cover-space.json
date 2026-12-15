@@ -1,0 +1,102 @@
+{
+  "format": "winter-edition/v2",
+  "title": "换模图册\n培训复盘",
+  "subtitle": "示例 · 车间培训共登记了哪些学习记录？",
+  "folio": "培训资料　/　模拟数据",
+  "edition": "4 月 · 教学示例",
+  "direction": "scope",
+  "entry": "catalog",
+  "pages": [
+    {
+      "id": "catalog",
+      "type": "cover-space",
+      "kicker": "TRAINING / 04",
+      "title": "{{count}} 份培训图版",
+      "data": {
+        "measure": "学习人次",
+        "unit": "人次",
+        "counter": "份",
+        "byline": "四月培训班　/　示例数据",
+        "scope": "示例：四月份每份资料的学习登记人次，同一人可学习多份。",
+        "source": "演示用虚构登记；示意图来自随包的设备培训素材，不代表真实企业。",
+        "labels": [
+          "准备环节",
+          "其余环节"
+        ],
+        "focusTitle": "换模前的 {{a}} 份图版",
+        "depthTitle": "每份图版的学习人次",
+        "rule": {
+          "ids": [
+            "clock",
+            "line",
+            "lift"
+          ],
+          "order": "input"
+        },
+        "theme": {
+          "bg": "#071517",
+          "ink": "#f3fcf9",
+          "hot": "#74e7c3",
+          "cold": "#f8b99b"
+        },
+        "items": [
+          {
+            "id": "align",
+            "name": "模具对正",
+            "value": 165,
+            "cover": "assets/img/die-align-day.jpg"
+          },
+          {
+            "id": "clock",
+            "name": "计时准备",
+            "value": 114,
+            "cover": "assets/img/die-timer.jpg"
+          },
+          {
+            "id": "fasten",
+            "name": "夹具固定",
+            "value": 102,
+            "cover": "assets/img/die-clamp-day.jpg"
+          },
+          {
+            "id": "line",
+            "name": "产线巡检",
+            "value": 67,
+            "cover": "assets/img/stamping-wide-day.jpg"
+          },
+          {
+            "id": "downtime",
+            "name": "停机登记",
+            "value": 0,
+            "cover": "assets/img/mes-downtime.png"
+          },
+          {
+            "id": "verify",
+            "name": "复位核验",
+            "value": 114,
+            "cover": "assets/img/die-align.jpg"
+          },
+          {
+            "id": "lift",
+            "name": "吊装准备",
+            "value": 98,
+            "cover": "assets/img/die-lift-day.jpg"
+          },
+          {
+            "id": "accept",
+            "name": "试冲确认",
+            "value": 196,
+            "cover": "assets/img/stamping-wide.jpg"
+          }
+        ]
+      }
+    },
+    {
+      "type": "statement",
+      "id": "after",
+      "kicker": "下一次培训",
+      "title": "停机登记为什么是零？",
+      "body": "先检查这份图版有没有发到班组，再核对学习记录。示例中的零指登记人次为零，不表示没人需要这份资料。"
+    }
+  ]
+}

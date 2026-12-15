@@ -1,0 +1,133 @@
+{
+  "motifs": {
+    "blank-field": {
+      "nodes": [
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 0,
+            "y": 0,
+            "font-size": 21,
+            "fill": "{{muted}}",
+            "font-family": "PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif",
+            "font-weight": 400
+          },
+          "text": "{{label}}"
+        },
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 0,
+            "y1": 61,
+            "x2": "{{width}}",
+            "y2": 61,
+            "stroke": "{{stroke}}",
+            "stroke-width": 2
+          }
+        }
+      ]
+    },
+    "ledger-line": {
+      "nodes": [
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 0,
+            "y1": -46,
+            "x2": 1420,
+            "y2": -46,
+            "stroke": "{{rule}}",
+            "stroke-width": 1
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 0,
+            "y": 11,
+            "font-size": 30,
+            "fill": "{{accent}}",
+            "font-family": "Menlo, Consolas, monospace",
+            "font-weight": 400
+          },
+          "text": "{{code}}"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 145,
+            "y": 11,
+            "font-size": 34,
+            "fill": "{{ink}}",
+            "font-family": "PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif",
+            "font-weight": 600
+          },
+          "text": "{{type}}"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 410,
+            "y": 11,
+            "font-size": 34,
+            "fill": "{{ink}}",
+            "font-family": "PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif",
+            "font-weight": 400
+          },
+          "text": "{{task}}"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 940,
+            "y": 11,
+            "font-size": 34,
+            "fill": "{{ink}}",
+            "font-family": "PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif",
+            "font-weight": 550
+          },
+          "text": "{{owner}}"
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 1185,
+            "y": 11,
+            "font-size": 32,
+            "fill": "{{ink}}",
+            "font-family": "PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif",
+            "font-weight": 400
+          },
+          "text": "{{due}}"
+        }
+      ]
+    },
+    "source-tab": {
+      "nodes": [
+        {
+          "tag": "line",
+          "attrs": {
+            "x1": 0,
+            "y1": -19,
+            "x2": 0,
+            "y2": 11,
+            "stroke": "{{accent}}",
+            "stroke-width": 4
+          }
+        },
+        {
+          "tag": "text",
+          "attrs": {
+            "x": 17,
+            "y": 7,
+            "font-size": 22,
+            "fill": "{{ink}}",
+            "font-family": "Menlo, Consolas, monospace",
+            "font-weight": 400
+          },
+          "text": "{{source}}"
+        }
+      ]
+    }
+  }
+}

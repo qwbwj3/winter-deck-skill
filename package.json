@@ -1,7 +1,7 @@
 {
   "name": "winter-deck",
-  "version": "1.0.0",
-  "description": "只填数据即可制作可编辑的 HTML 演示，内含 31 个页型与 8 个风格预设。",
+  "version": "2.0.0",
+  "description": "先用真实内容选样，再制作可编辑的离线 HTML 演示。支持年终汇报、原生三维作品展、同源数据读数、空间镜头和原件证据；延续 Studio、31 种 Classic 页型与红折尺。",
   "bin": {
     "winter-deck": "install.mjs"
   },
@@ -9,5 +9,14 @@
   "license": "MIT",
   "engines": {
     "node": ">=18"
+  },
+  "scripts": {
+    "test": "node scripts/test-all.mjs",
+    "test:browser": "node tests/browser-ci.mjs",
+    "review:camera-lab": "node scripts/review-camera-lab.mjs",
+    "build:review": "node scripts/build-review.mjs",
+    "review:edition": "node scripts/review-edition.mjs",
+    "review:loop": "node scripts/review-loop.mjs",
+    "review:selection": "node scripts/review-selection.mjs"
   }
 }

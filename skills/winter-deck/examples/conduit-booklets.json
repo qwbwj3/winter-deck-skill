@@ -1,0 +1,38 @@
+{
+  "format": "winter-conduit/v1",
+  "title": "先给装订加人，教材能多交几套？",
+  "subtitle": "年度交付复盘 · 模拟教务组",
+  "unit": "套/小时",
+  "metricName": "交付上限",
+  "illusionStage": "stage-2",
+  "illusionBoost": 1.5,
+  "context": "同一批教材依次配页、装订、质检，每套都要经过三步。三组独立、连续作业，套与套之间可以并行，不计停机、损耗和返工。",
+  "source": "假设每小时最多配好 72 套、装订 120 套、质检 72 套。不等于年度实绩或单套工时。",
+  "stages": [
+    {
+      "id": "stage-1",
+      "short": "配页",
+      "label": "按班级配页",
+      "capacity": 72,
+      "min": 30,
+      "max": 180
+    },
+    {
+      "id": "stage-2",
+      "short": "装订",
+      "label": "装订",
+      "capacity": 120,
+      "min": 40,
+      "max": 205
+    },
+    {
+      "id": "stage-3",
+      "short": "质检",
+      "label": "成套质检",
+      "capacity": 72,
+      "min": 40,
+      "max": 240
+    }
+  ],
+  "boundary": "每套教材都要配页、装订、质检。配页和质检必须一起提速，才能多交教材。"
+}

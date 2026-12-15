@@ -1,0 +1,69 @@
+{
+  "title": "夜班交接演练",
+  "direction": "signal-room",
+  "scenes": [
+    {
+      "kind": "hero",
+      "motif": "record",
+      "kicker": "设备组 · 模拟交接",
+      "title": "夜班的工单，早班看得懂吗？",
+      "body": "设备还停着，早班得知道夜里查过什么。",
+      "notes": "请接班人从记录里找出设备、做过的排查和下一步。"
+    },
+    {
+      "kind": "journey",
+      "motif": "record",
+      "kicker": "设备交接",
+      "title": "一张工单要交代三件事",
+      "items": [
+        {
+          "label": "报修",
+          "detail": "写明哪台设备、出了什么问题。",
+          "stamp": "位置与异常"
+        },
+        {
+          "label": "交班",
+          "detail": "写下已经做过的排查，别让早班从头试。",
+          "stamp": "已做的排查"
+        },
+        {
+          "label": "接手",
+          "detail": "接班人写明自己接下来要做什么。",
+          "stamp": "接手人与下一步"
+        }
+      ]
+    },
+    {
+      "kind": "comparison",
+      "kicker": "练习记录  /  虚构数据",
+      "title": "工单缺项：{{maximum}}",
+      "body": "同一张工单可能漏填几处，各项不能直接相加。",
+      "unit": "张",
+      "items": [
+        {
+          "label": "报修",
+          "value": 2,
+          "detail": "漏填设备位置：{{value}} {{unit}}。"
+        },
+        {
+          "label": "交班",
+          "value": 7,
+          "detail": "有 {{value}} {{unit}} 没写已做过哪些排查。"
+        },
+        {
+          "label": "接手",
+          "value": 0,
+          "detail": "接手人一栏空着的工单有 {{value}} {{unit}}。"
+        }
+      ],
+      "dynamic": true,
+      "notes": "抽查结果中，{{maximum}}。请勿把漏填张数当成故障次数。"
+    },
+    {
+      "kind": "closing",
+      "motif": "record",
+      "title": "请接班人说一遍，下一步做什么",
+      "body": "说不清的地方，当场补到工单里。"
+    }
+  ]
+}

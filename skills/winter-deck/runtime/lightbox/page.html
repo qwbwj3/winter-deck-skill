@@ -1,0 +1,65 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';base-uri 'none';form-action 'none';img-src data:">
+<title>样本灯箱</title><style>@@CSS@@</style>
+</head><body>
+<main class="studio">
+ <header><div class="brand"><a id="back" hidden href="index.html">← 图录</a><strong id="series"></strong><span id="example" hidden>演练数据</span></div>
+  <button id="data" type="button">数据与口径 ↗</button></header>
+ <section class="mast"><h1 id="title"></h1><div id="catFilters" role="group" aria-label="按类别查看"></div></section>
+ <section class="workspace">
+  <figure>
+    <div class="stageHead"><b id="viewName"></b><span id="sampleCount"></span>
+     <div id="groups" hidden><button type="button" id="groupPrev" aria-label="上一组记录">‹</button><output id="groupRange"></output><button type="button" id="groupNext" aria-label="下一组记录">›</button></div>
+    </div>
+    <div class="bezel" id="bezel">
+      <div id="glassTable" class="glass-table" role="group" aria-label="样本记录">
+        <div id="glassOverlay" hidden aria-hidden="true">
+          <div id="ruler"></div><div id="crossV"></div><div id="crossH"></div>
+          <span class="cut" id="tagCutX"></span><span class="cut" id="tagCutY"></span>
+          <div id="leaders"></div>
+        </div>
+      </div>
+      <div id="axisNames" hidden><span id="xCap"></span><span id="yCap"></span></div>
+    </div>
+    <figcaption><span id="glassStatus"></span><button id="ties" type="button" hidden>重合记录</button><button id="switch" type="button" aria-expanded="false" aria-controls="loupeDrawer">两条对照</button></figcaption>
+  </figure>
+  <aside>
+   <section class="reading">
+     <div class="sectionLine"><span id="phase"></span><button id="defaults" hidden>恢复分界</button></div>
+     <h2 id="bannerVal"></h2><p id="bannerSub"></p>
+     <div id="thresholds" hidden>
+       <div id="bands" role="group" aria-label="查看每个区间的记录"></div>
+       <div class="control"><label for="slCutX" id="lblCutX"></label><input id="slCutX" type="range"><input id="valCutX" type="number" step="any" inputmode="decimal"></div>
+       <div class="control"><label for="slCutY" id="lblCutY"></label><input id="slCutY" type="range"><input id="valCutY" type="number" step="any" inputmode="decimal"></div>
+       <div id="cutError" role="status" hidden></div>
+     </div>
+   </section>
+   <section id="loupeDrawer">
+    <div class="sectionLine"><h3 id="pairTitle">对照两条记录</h3><button id="btnHeroPair">恢复初选</button></div>
+    <div id="loupePair">
+      <div class="pick a"><div class="select-row"><button id="toA" type="button">A</button><select id="selectA" aria-label="选择样本 A"></select></div><div id="readA"></div></div>
+      <div class="pick b"><div class="select-row"><button id="toB" type="button">B</button><select id="selectB" aria-label="选择样本 B"></select></div><div id="readB"></div></div>
+    </div>
+    <p id="loupeDelta" aria-live="polite"></p>
+   </section>
+  </aside>
+ </section>
+ <footer>
+   <nav aria-label="查看方式">
+     <button type="button" data-mode="grid">看记录</button><button type="button" data-mode="scatter">看分布</button><button type="button" data-mode="rank">看排名</button>
+   </nav>
+   <div class="arrows"><button id="prev" type="button" aria-label="上一步">←</button><button id="next" type="button" aria-label="下一步">→</button></div>
+ </footer>
+</main>
+<dialog id="ledger" aria-labelledby="ledgerTitle">
+ <div class="modalHead"><h2 id="ledgerTitle"></h2><button id="closeLedger" type="button" autofocus>关闭 ×</button></div>
+ <p id="source"></p><div class="sectionLine"><p id="ledgerHint"></p><button id="allData" hidden>看全部记录</button></div>
+ <div class="table-viewport" id="tableBox" tabindex="0"><table><thead></thead><tbody></tbody></table></div>
+</dialog>
+<dialog id="selection" aria-labelledby="matchTitle">
+ <div class="modalHead"><h2 id="matchTitle"></h2><button id="closeMatch" type="button" autofocus>关闭 ×</button></div>
+ <p id="matchHow"></p><div id="matchList"></div>
+</dialog>
+<script type="application/json" id="brief">@@DATA@@</script>
+<script>'use strict';@@JS@@</script></body></html>

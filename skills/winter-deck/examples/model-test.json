@@ -1,5 +1,5 @@
 {
-  "title": "页型样张三 · 新增 2D 页型",
+  "title": "半山咖啡 · 门店经营分析",
   "preset": "keynote-dark",
   "presets": [
     "keynote-dark",
@@ -15,9 +15,9 @@
     {
       "component": "media",
       "mode": "cover",
-      "eyebrow": "半山咖啡 · 下季度计划",
-      "title": "止住下滑\n再谈扩张",
-      "body": "新增 2D 页型样张：清单、表格、逻辑树、路线图、人物、评价、金字塔、循环、风险、特性、行动。",
+      "eyebrow": "半山咖啡 · 模拟经营例会",
+      "title": "午市的营收\n从哪儿来？",
+      "body": "用三季度的销售记录核对时段、渠道和门店差异，再讨论选址。",
       "image": {
         "dark": "assets/img/coffee-dark.jpg",
         "light": "assets/img/coffee-light.jpg"
@@ -28,8 +28,7 @@
     {
       "component": "venn",
       "eyebrow": "选址判断",
-      "en": "Site Fit",
-      "title": "三条都占才开店",
+      "title": "选址要同时过三关",
       "sets": [
         {
           "label": "客流",
@@ -41,13 +40,13 @@
         },
         {
           "label": "人群",
-          "text": "25～40 岁上班族占六成"
+          "text": "25～40 岁上班族占比 ≥ 60%"
         }
       ],
       "overlaps": {
-        "12": "便宜但冷清",
-        "01": "热闹但贵",
-        "02": "人多不对路"
+        "12": "客流不足",
+        "01": "客群不符",
+        "02": "租金过高"
       },
       "center": {
         "short": "可开",
@@ -57,16 +56,16 @@
       "centerLabel": "三者交集",
       "steps": [
         {
-          "title": "先看==客流=="
+          "title": "午间客流够不够？"
         },
         {
-          "title": "再看租金"
+          "title": "租金会不会太高？"
         },
         {
-          "title": "最后看人群"
+          "title": "附近上班族占多少？"
         },
         {
-          "title": "三条都占的\n只有==两处=="
+          "title": "三个条件都满足的\n只有==两处=="
         }
       ],
       "takeaway": "新店只在交集里选"
@@ -74,8 +73,7 @@
     {
       "component": "venn",
       "eyebrow": "会员策略",
-      "en": "Member Overlap",
-      "title": "高频客和高客单\n是两拨人",
+      "title": "哪些会员既常来又买得多？",
       "sets": [
         {
           "label": "高频客",
@@ -89,25 +87,24 @@
       "overlaps": {},
       "center": {
         "short": "8%",
-        "title": "两者都是的只占 8%",
-        "text": "会员权益要分开设计"
+        "title": "两项都满足的占全部会员 8%",
+        "text": "分母是本季度全部会员。"
       },
       "steps": [
         {
-          "title": "高频客"
+          "title": "每周来三次以上的会员"
         },
         {
-          "title": "高客单"
+          "title": "单次消费满 60 元的会员"
         },
         {
-          "title": "重合的只有 ==8%=="
+          "title": "两项都满足的占会员 ==8%=="
         }
       ]
     },
     {
       "component": "gauge",
-      "eyebrow": "季度目标",
-      "en": "Quarter Goals",
+      "eyebrow": "新店组 · 三季度指标",
       "title": "三项指标\n只有一项达标",
       "max": 100,
       "items": [
@@ -116,7 +113,7 @@
           "value": 92,
           "unit": "%",
           "target": 100,
-          "text": "五店合计 640 万"
+          "text": "按新店组预算计算"
         },
         {
           "label": "会员复购率",
@@ -124,7 +121,7 @@
           "unit": "%",
           "target": 35,
           "tone": "ok",
-          "text": "超目标 6 个点"
+          "text": "季度内再次购买的会员"
         },
         {
           "label": "小程序转化",
@@ -132,36 +129,35 @@
           "unit": "%",
           "target": 25,
           "tone": "bad",
-          "text": "离目标差 7 个点"
+          "text": "打开小程序后下单"
         }
       ],
       "steps": [
         {
-          "title": "营收完成 92%"
+          "title": "新店营收完成 92%"
         },
         {
-          "title": "复购==超目标=="
+          "title": "会员复购率高于目标"
         },
         {
-          "title": "转化差得最远"
+          "title": "小程序转化率\n还差 7 个百分点"
         },
         {
-          "title": "三项指标\n只有一项达标"
+          "title": "三项指标里，只有复购达标"
         }
       ],
-      "takeaway": "下季度重点盯小程序转化",
-      "accent": "ok"
+      "takeaway": "新店营收和小程序转化率都没达标",
+      "accent": "neutral"
     },
     {
       "component": "matrix",
       "template": "bcg",
       "eyebrow": "产品组合",
-      "en": "BCG Matrix",
-      "title": "拿铁养家\n新品要选",
+      "title": "美式保利润，拿铁加投入",
       "cells": [
         {
           "title": "燕麦拿铁",
-          "text": "增长 40%，份额第一",
+          "text": "销量增长 40%，份额较高",
           "tags": [
             "加大投入"
           ]
@@ -196,23 +192,22 @@
       ],
       "steps": [
         {
-          "title": "美式是现金牛"
+          "title": "美式销量稳定，先守利润"
         },
         {
-          "title": "燕麦拿铁是==明星=="
+          "title": "燕麦拿铁销量增长 40%"
         },
         {
-          "title": "冷萃还是问号"
+          "title": "冷萃份额 6%\n再测一季"
         },
         {
-          "title": "果茶该下架"
+          "title": "果茶增长慢、份额低\n建议下架"
         }
       ]
     },
     {
       "component": "treemap",
-      "eyebrow": "营收构成",
-      "en": "Revenue Mix",
+      "eyebrow": "五店三季度 · 各品类营收",
       "title": "咖啡撑起六成营收",
       "items": [
         {
@@ -259,21 +254,20 @@
       ],
       "steps": [
         {
-          "title": "咖啡撑起==六成==营收"
+          "title": "咖啡饮品约占六成"
         },
         {
-          "title": "咖啡饮品 386 万"
+          "title": "咖啡饮品贡献 386 万"
         },
         {
-          "title": "烘焙是第二增长点"
+          "title": "烘焙 74 万\n主要来自早餐"
         }
       ]
     },
     {
       "component": "radar",
-      "eyebrow": "门店对比",
-      "en": "Store Radar",
-      "title": "五角场输在体验",
+      "eyebrow": "五角场与五店平均 · 各项满分 100 分",
+      "title": "环境评分差距最大",
       "axes": [
         "客流",
         "转化",
@@ -310,22 +304,21 @@
       "focus": 4,
       "steps": [
         {
-          "title": "五角场的六项得分"
+          "title": "五角场的六项评分"
         },
         {
-          "title": "和五店平均比"
+          "title": "哪几项低于五店平均？"
         },
         {
-          "title": "差得最远的是==环境=="
+          "title": "环境评分低了 33 分"
         }
       ],
-      "takeaway": "先改座位和动线，再谈促销"
+      "takeaway": "先查座位和动线，核实环境评分偏低的原因"
     },
     {
       "component": "sankey",
-      "eyebrow": "营收流向",
-      "en": "Flow of Revenue",
-      "title": "钱主要从午市流走",
+      "eyebrow": "五店三季度 · 营收按时段和渠道拆分",
+      "title": "午市收入主要来自外卖",
       "unit": "万",
       "headers": [
         "全部营收",
@@ -416,26 +409,25 @@
       "focus": "午市",
       "steps": [
         {
-          "title": "640 万按时段拆"
+          "title": "五店收入 640 万\n午市占 310 万"
         },
         {
-          "title": "再按渠道拆"
+          "title": "堂食、外卖和自提各有多少？"
         },
         {
-          "title": "午市六成走==外卖=="
+          "title": "午市约六成收入来自外卖"
         }
       ],
-      "takeaway": "外卖抽佣是午市利润最大的漏点"
+      "takeaway": "午市外卖收入 190 万元；利润还要扣除平台费和成本"
     },
     {
       "component": "forces",
       "eyebrow": "行业格局",
-      "en": "Five Forces",
-      "title": "真正的压力来自买方",
+      "title": "五角场周边的竞争压力",
       "forces": {
         "entrants": {
-          "title": "连锁品牌下沉",
-          "text": "两家头部今年开到五角场",
+          "title": "连锁品牌进场",
+          "text": "今年有两个品牌进入五角场",
           "level": "high"
         },
         "suppliers": {
@@ -449,38 +441,37 @@
         },
         "buyers": {
           "title": "顾客比价方便",
-          "text": "外卖平台一键比价，忠诚度低",
+          "text": "同一平台上能对比到手价",
           "level": "high"
         },
         "substitutes": {
           "title": "便利店现磨",
-          "text": "9.9 元抢走早市刚需",
+          "text": "9.9 元现磨也能满足早市需求",
           "level": "mid"
         }
       },
       "steps": [
         {
-          "title": "新进入者在加速"
+          "title": "两家连锁品牌进入五角场"
         },
         {
-          "title": "供应商不是问题"
+          "title": "咖啡豆有三家备选供应商"
         },
         {
-          "title": "==买方==压力最大"
+          "title": "顾客可以直接在平台比价"
         },
         {
-          "title": "便利店抢早市"
+          "title": "便利店的现磨咖啡\n只卖 9.9 元"
         },
         {
-          "title": "结果是街区内价格战"
+          "title": "同街区有 9 家咖啡店"
         }
       ],
       "accent": "bad"
     },
     {
       "component": "diamond",
-      "eyebrow": "改造方法",
-      "en": "Double Diamond",
+      "eyebrow": "五角场 · 午后座位改造",
       "title": "先找对问题\n再找对方案",
       "labels": [
         "做对的事",
@@ -491,7 +482,7 @@
           "text": "蹲店 3 天，记录 200 位顾客动线"
         },
         {
-          "text": "收敛成一句话：午后没有坐下的理由"
+          "text": "先验证一个猜想：午后顾客没有留下来的理由"
         },
         {
           "text": "出 5 个方案：座位、甜品、会员日…"
@@ -502,16 +493,16 @@
       ],
       "steps": [
         {
-          "title": "先去现场看"
+          "title": "连续三天记录顾客动线"
         },
         {
-          "title": "把问题说成==一句话=="
+          "title": "午后，顾客为什么不坐下？"
         },
         {
-          "title": "方案先多出几个"
+          "title": "列出五个改法"
         },
         {
-          "title": "只挑两个去试"
+          "title": "先试两个方案，四周后复盘"
         }
       ]
     }

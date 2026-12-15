@@ -1,0 +1,190 @@
+{
+  "title": "L4 冲压线 · 三季度停机抽查",
+  "direction": "object-theatre",
+  "scenes": [
+    {
+      "kind": "hero",
+      "kicker": "生产例会 · 模拟",
+      "title": "L4 线停机，先查哪一类？",
+      "image": "assets/img/stamping-wide.jpg",
+      "body": "抽查停机台账首页的前 6 条，以记录条数比较。",
+      "notes": "用同一行把台账、分类和汇总串起来。使用随包的教学图，不是企业生产数据。"
+    },
+    {
+      "kind": "layers",
+      "motif": "record",
+      "title": "把夜班这次停机查清楚",
+      "items": [
+        {
+          "label": "班次",
+          "stamp": "9 月 28 日夜班",
+          "detail": "同一天有两条记录。先分开夜班和白班。"
+        },
+        {
+          "label": "设备",
+          "stamp": "2500T 压机",
+          "detail": "核对设备名称，别串到送料机的记录里。"
+        },
+        {
+          "label": "时长",
+          "stamp": "换模 52 分钟",
+          "detail": "夜班这次换模停了 52 分钟。"
+        }
+      ],
+      "continuity": {
+        "id": "line4n",
+        "label": "9 月 28 日夜班",
+        "anchor": "visual"
+      }
+    },
+    {
+      "kind": "journey",
+      "motif": "record",
+      "title": "这 52 分钟，归到哪一栏？",
+      "items": [
+        {
+          "label": "查班次",
+          "stamp": "换模 52 分钟",
+          "detail": "先看日期和班次，再认这一行。"
+        },
+        {
+          "label": "核原因",
+          "stamp": "车门内板 → 侧围外板",
+          "detail": "原因说明里记录的是一次产品切换。"
+        },
+        {
+          "label": "对台账",
+          "stamp": "9 月 28 日夜班",
+          "detail": "回到原表，看这一行标的停机类型。"
+        }
+      ],
+      "continuity": {
+        "id": "line4n",
+        "label": "9 月 28 日夜班",
+        "anchor": "visual"
+      }
+    },
+    {
+      "kind": "evidence",
+      "title": "夜班换模停了 52 分钟",
+      "kicker": "L4 冲压线 · 模拟台账",
+      "body": "白班的另一次换模是 47 分钟。",
+      "image": "assets/img/mes-downtime.png",
+      "items": [
+        {
+          "label": "夜班时长",
+          "detail": "第一行的时长是 52，表头单位是分钟。",
+          "focus": [
+            0.81,
+            0.363,
+            0.086,
+            0.099
+          ]
+        },
+        {
+          "label": "夜班记录",
+          "detail": "从左到右读这一行：9 月 28 日、夜班、换模、52 分钟。",
+          "focus": [
+            0.142,
+            0.411,
+            0.836,
+            0.051
+          ]
+        }
+      ],
+      "continuity": {
+        "id": "line4n",
+        "label": "9 月 28 日夜班",
+        "anchor": "visual"
+      }
+    },
+    {
+      "kind": "dispatch",
+      "title": "这 6 次停机，各因为什么？",
+      "kicker": "抽查范围 · 首页前六条",
+      "bins": [
+        "换模",
+        "设备故障",
+        "等料"
+      ],
+      "items": [
+        {
+          "label": "28 日夜班",
+          "bin": 0,
+          "detail": "从车门内板换到侧围外板，停机 52 分钟。"
+        },
+        {
+          "label": "28 日白班",
+          "bin": 0,
+          "detail": "从侧围外板换到翼子板，停机 47 分钟。"
+        },
+        {
+          "label": "27 日夜班",
+          "bin": 1,
+          "detail": "送料机异常，停机 35 分钟。"
+        },
+        {
+          "label": "27 日白班",
+          "bin": 0,
+          "detail": "从翼子板换到车门内板，停机 55 分钟。"
+        },
+        {
+          "label": "26 日夜班",
+          "bin": 2,
+          "detail": "卷料未到，停机 40 分钟。"
+        },
+        {
+          "label": "26 日白班",
+          "bin": 0,
+          "detail": "从车门外板换到内板，停机 44 分钟。"
+        }
+      ],
+      "continuity": {
+        "id": "line4n",
+        "label": "9 月 28 日夜班",
+        "anchor": "visual",
+        "exit": {
+          "id": "molds",
+          "label": "换模",
+          "anchor": "measure"
+        }
+      }
+    },
+    {
+      "kind": "comparison",
+      "title": "抽查 6 次停机：{{maximum}}",
+      "body": "按条数比较，不是按停机时长比较。",
+      "unit": "次",
+      "dynamic": true,
+      "items": [
+        {
+          "label": "换模",
+          "value": 4,
+          "detail": "9 月 28 日的两次停机都在这里。"
+        },
+        {
+          "label": "设备故障",
+          "value": 1,
+          "detail": "这次是送料机异常。"
+        },
+        {
+          "label": "等料",
+          "value": 1,
+          "detail": "这次是卷料没有按时送到。"
+        }
+      ],
+      "continuity": {
+        "id": "molds",
+        "label": "换模",
+        "anchor": "measure"
+      }
+    },
+    {
+      "kind": "closing",
+      "image": "assets/img/die-align-day.jpg",
+      "title": "先核全季台账，再排改善顺序",
+      "body": "只看 6 条记录，还不能回答全年哪一类损失最大。",
+      "notes": "请班组把全季的条数和停机时长分别汇总，不能用抽查比例外推。"
+    }
+  ]
+}

@@ -1,0 +1,806 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"><title>分组比较</title><style>/* The main surface is a plot and its marginalia, not a collection of cards. */
+:root{
+  --paper:#f3f1e9;--ink:#172c2c;--sub:#455d5c;--edge:#c2cac1;
+  --a:#00665e;--b:#b23e27;--measure:#143d3c;--fill:#e7e8dc;
+  --mono:"SF Mono",Menlo,Consolas,monospace;
+  --sans:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  --serif:"Songti SC","STSong","Noto Serif CJK SC",Georgia,serif;
+  --heading:var(--serif);--u:min(1vw,1.77vh);
+  font-family:var(--sans);color:var(--ink);background:var(--paper);color-scheme:light;
+  -webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums;
+}
+html[data-edition=print]{--paper:#f8f5e9;--ink:#202e2b;--measure:#a43122;--a:#08615a;--b:#ae3017}
+html[data-edition=scope]{--paper:#081e26;--ink:#e6faf6;--sub:#bdd3d3;--edge:#3c595e;--heading:var(--sans);--measure:#84dfcf;--a:#82e5cf;--b:#ffb074;--fill:#102f36;color-scheme:dark}
+html[data-edition=block]{--paper:#fcfbf4;--ink:#121b35;--sub:#425071;--edge:#c9ccdc;--heading:var(--sans);--measure:#173ec0;--a:#143fcc;--b:#bf411b;--fill:#e4eafe}
+*{box-sizing:border-box}
+body,h1,h2,p,figure,form{margin:0}
+button,a,select,input{font:inherit;color:inherit}
+button,a,select{cursor:pointer}
+button{background:none;padding:0;border:0}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--b);outline-offset:3px}
+button:not(:disabled):hover,a:hover{color:var(--b)}
+button:disabled{opacity:.46;cursor:default}
+[hidden]{display:none!important}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#sheet{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;min-height:540px;height:100vh;height:100dvh;width:100%;max-width:3200px;padding:0 4.7vw;margin:auto}
+#sheet>header,#sheet>footer,.transport,#views,header>div,.reading,.lens,.opening,.pick,#comparison label{display:flex;align-items:center}
+#sheet>header,#sheet>footer,.opening,#comparison label{justify-content:space-between}
+#sheet>header{min-height:max(44px,7.1vh);border-bottom:1px solid var(--ink);gap:1.2em;font-size:clamp(14px,1.16vw,25px)}
+header b{color:var(--measure);font-weight:650;letter-spacing:.04em;overflow-wrap:anywhere}
+header button{min-height:40px;white-space:nowrap;font-weight:530}
+header>div{gap:1.5em;font-size:.92em}
+.opening{gap:3.3vw;padding:3.1vh 0 2.75vh;align-items:flex-end}
+h1{font:730 clamp(30px,4.05vw,112px)/1.16 var(--heading);letter-spacing:-.036em;text-wrap:balance;line-break:strict;overflow-wrap:anywhere}
+html[data-edition=block] h1{font-weight:825;color:var(--measure)}
+#context{flex:0 1 auto;max-width:33%;line-height:1.55;color:var(--sub);font-size:clamp(14px,1.22vw,25px);font-weight:490;white-space:pre-line;text-align:right;overflow-wrap:anywhere}
+[data-long=true] h1{font-size:clamp(25px,3.32vw,90px)}
+#profileStage{display:grid;min-height:0;grid-template-columns:minmax(0,1fr) minmax(245px,24%);align-items:stretch;gap:2.4vw;padding:1.3vh 0 2.4vh}
+#chart{position:relative;min-height:0;min-width:0;touch-action:pan-y;isolation:isolate}
+#ridge{position:absolute;inset:0;display:block;width:100%;height:100%;overflow:visible}
+[data-peak="3"] #chart{cursor:crosshair}
+#peek{position:absolute;max-width:min(95%,640px);font-size:clamp(13px,1.16vw,24px);padding:.75em 1em;line-height:1.55;pointer-events:none;color:var(--paper);background:var(--ink);overflow-wrap:anywhere}
+#register{min-width:0;min-height:0;border-left:1px solid var(--edge);display:flex;flex-direction:column;align-items:stretch;justify-content:center;gap:2.86vh;padding:1vh 0 1vh 2.35vw;font-size:clamp(15px,1.3vw,33px);line-height:1.46;overflow:auto;scrollbar-width:thin}
+#registerNumbers{min-width:0;max-height:100%;overflow-wrap:anywhere}
+#register:has(#comparison:not([hidden])) #registerNumbers{max-height:none}
+#register .caption{font-size:clamp(14px,1.13vw,29px);color:var(--sub);font-weight:650;padding-bottom:.75em;border-bottom:1px solid var(--ink)}
+.first{--color:var(--a)}.second{--color:var(--b)}.other{--color:var(--sub)}
+.entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 .4em;align-items:baseline;padding:1.18vh 0;border-bottom:1px solid var(--edge)}
+.entry .label{font-weight:650;color:var(--color);min-width:0}
+.entry .note{font-size:.85em;color:var(--sub);grid-row:2;grid-column:1/-1}
+.entry .amt{grid-column:2;grid-row:1;color:var(--color);font-size:1.17em;font-family:"Helvetica Neue",var(--sans);font-weight:640;max-width:12em}
+#register .number span{display:block;font-weight:610;line-height:1.4}
+.number b{font:660 clamp(40px,6.6vw,160px)/1.08 "Helvetica Neue",var(--sans);color:var(--color);margin-right:.13em;letter-spacing:-.05em}
+.number b[data-length=medium]{font-size:clamp(25px,3.45vw,100px)}
+.number b[data-length=long]{font-size:clamp(18px,2.1vw,56px)}
+.number b[data-length=very]{font-size:clamp(15px,1.6vw,43px)}
+.number small{font-weight:535;color:var(--color);white-space:nowrap}
+.highAt{font-weight:650;color:var(--color);font-size:1.2em;margin-top:1.4vh}
+#register .stats:is(.small,.pair){margin-top:2.18vh;border-top:1px solid var(--edge)}
+#register .stats[data-dense=true] .entry{padding:.69vh 0;font-size:clamp(13px,1.14vw,27px)}
+#register .stats[data-dense=true] .entry .note{grid-row:1;grid-column:2;white-space:normal;font-size:.85em}
+#register .stats[data-dense=true] .entry{grid-template-columns:minmax(0,1fr) auto auto}
+#register .stats[data-dense=true] .entry .amt{grid-column:3;font-size:1.05em}
+#comparison{font-size:clamp(13px,1.12vw,27px)}
+#comparison b{font-size:1.14em;color:var(--measure)}
+#comparison button{padding:.25em 0;border-bottom:1px solid currentColor;line-height:1.2}
+#comparison input{display:block;accent-color:var(--measure);width:100%;height:26px;margin:.5em 0;cursor:ew-resize}
+.reading{gap:2.8vw;font-size:clamp(17px,1.59vw,41px);padding:2.16vh 0;border-top:1px solid var(--ink);line-height:1.51}
+.lens{gap:.82em;max-width:32%;color:var(--measure);flex:none}
+#stopno{font:600 .71em var(--mono);letter-spacing:-.025em;color:var(--sub);white-space:nowrap}
+#comment{font-weight:550;letter-spacing:.005em;overflow-wrap:anywhere}
+html[data-edition=block] .reading{border-top:0;background:var(--measure);color:#fff;padding-inline:1.65vw}
+html[data-edition=block] .lens,html[data-edition=block] #stopno{color:#ecff95}
+[data-extended=true] #comment{font-size:clamp(14px,1.31vw,29px)}
+#sheet>footer{min-height:max(48px,7.9vh);border-top:1px solid var(--edge);gap:1.6em}
+#views{gap:clamp(13px,2.4vw,52px)}
+#views button,.transport button{padding:.53em 0;font-size:clamp(14px,1.1vw,28px);line-height:1.4;font-weight:535;min-height:40px;text-wrap:balance;border-bottom:3px solid transparent}
+#views button{color:var(--sub)}
+#views [aria-current=true]{font-weight:700;border-color:currentColor;color:var(--measure)}
+.transport{gap:1.8em}
+.transport button{min-width:36px;color:var(--measure);font-weight:680}
+html[data-edition] .transport{display:none}
+html[data-edition] #sheet>header{min-height:max(36px,5.9vh)}
+html[data-edition] #sheet>footer{min-height:max(38px,5.95vh)}
+html[data-edition] .opening{padding:2.1vh 0 2vh}
+html[data-edition] h1{font-size:clamp(27px,3.68vw,100px)}
+html[data-edition] [data-long=true] h1{font-size:clamp(25px,3vw,82px)}
+html[data-edition=scope] #sheet>header{border-color:var(--edge)}
+#sheet:is([data-travelling=true]) :is(#register,.reading){visibility:hidden}
+@media(prefers-reduced-motion:no-preference){#sheet[data-travelling=false] :is(#registerNumbers,.reading){animation:recordInk .22s ease-out both}@keyframes recordInk{from{opacity:.2;transform:translateY(3px)}}}
+dialog{color:var(--ink);background:var(--paper);border:1px solid var(--edge);box-shadow:0 35px 90px #0004;width:min(740px,94vw);max-height:89dvh;padding:clamp(19px,3vw,42px);font-size:clamp(15px,1.18vw,23px);line-height:1.62;scrollbar-width:thin}
+dialog::backdrop{background:#0b171d9e}
+dialog form{float:right}
+dialog h2{font:690 1.52em/1.26 var(--sans)}
+dialog p{margin-top:1em;overflow-wrap:anywhere}
+dialog .pick{gap:.9em;margin:1em 0}
+dialog select{min-width:0;max-width:68%;padding:.55em .8em;color:var(--ink);background:var(--paper);border:1px solid var(--edge)}
+dialog .scroll{max-height:49dvh;overflow:auto}
+dialog table{width:100%;text-align:right;border-collapse:collapse}
+dialog th,dialog td{padding:.53em .55em;border-bottom:1px solid var(--edge)}
+dialog th{position:sticky;top:0;background:var(--fill);font-weight:630;z-index:1}
+dialog td:first-child,dialog th:first-child{text-align:left}
+dialog tr[aria-current],dialog tr.picked{font-weight:700;color:var(--measure);background:var(--fill)}
+dialog .close{padding:.3em}
+@media(max-width:1000px) and (orientation:landscape){
+ #sheet{padding:0 3.3vw}
+ #profileStage{grid-template-columns:minmax(0,1fr) minmax(190px,26%);gap:1.5vw}
+ #register{font-size:14px;padding-inline-start:1.7vw;gap:1.7vh}
+}
+@media(orientation:portrait),(max-width:640px){
+ #sheet{padding:0 4.5vw;min-height:620px}
+ #sheet>header{min-height:48px;font-size:13px}
+ header>div{gap:1em}
+ .opening{display:block;padding:1.9vh 0 1.4vh}
+ #sheet h1,html[data-edition] #sheet h1{font-size:clamp(24px,7.14vw,61px);line-height:1.2}
+ #sheet[data-long=true] h1,html[data-edition] #sheet[data-long=true] h1{font-size:clamp(21px,6vw,52px)}
+ #context{margin-top:.6em;text-align:left;max-width:none;font-size:clamp(12px,3.38vw,23px);line-height:1.45}
+ #profileStage{grid-template-columns:1fr;grid-template-rows:minmax(155px,1fr) auto;gap:1.8vh;padding:0 0 1.8vh}
+ #register{border-left:0;border-top:1px solid var(--edge);padding:1.4vh 0 0;gap:1.34vh;font-size:clamp(13px,3.52vw,24px);max-height:29vh;justify-content:flex-start}
+ #registerNumbers{flex-shrink:0;max-height:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:.31em 1em}
+ [data-peak="0"] #registerNumbers{display:block}
+ #register .caption{border:0;font-size:.94em;padding:0 0 .45em}
+ .stats:not(.pair,.small){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:1.2em}
+ .entry{padding:.35em 0}
+ .entry .amt{font-size:1.08em}
+ .entry .note{font-size:.91em}
+ #register .stats:is(.small,.pair){margin:0;grid-column:2;grid-row:1/span 2;border:0}
+ .number{align-self:end}
+ .number b{font-size:clamp(33px,10.1vw,84px)}
+ .number b[data-length=medium]{font-size:clamp(20px,6.9vw,56px)}
+ .number b[data-length=long]{font-size:clamp(16px,4.2vw,38px)}
+ .highAt{margin:0;font-size:1.15em;align-self:start}
+ #comparison{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:.91em;align-items:center;font-size:13px}
+ #comparison label{grid-column:1/-1}
+ #comparison input{margin:.32em 0}
+ .reading{display:block;padding:1.4vh 0;line-height:1.48;font-size:clamp(15px,4.02vw,28px)}
+ .lens{max-width:none;font-size:.87em;margin-bottom:.44em}
+ #sheet>footer{padding-block:.55vh;gap:.5em}
+ #views{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));flex:1;align-items:stretch;gap:6px}
+ #views button,.transport button{font-size:clamp(12px,3.17vw,19px);padding:.4em .12em;line-height:1.32}
+ .transport{gap:4px}
+ .transport #next{font-size:0;min-width:32px}
+ .transport #next:after{content:"→";font-size:16px}
+ #register .stats[data-dense=true] .entry{padding:.26em 0;font-size:12px}
+}
+@media(max-height:580px) and (orientation:landscape){
+ #sheet{min-height:354px;padding:0 3vw}
+ #sheet>header,html[data-edition] #sheet>header,#sheet>footer,html[data-edition] #sheet>footer{min-height:29px;font-size:12px}
+ header button,.transport button,#views button{min-height:28px;font-size:12px;padding:.18em 0}
+ .opening,html[data-edition] .opening{padding:1.55vh 0}
+ #sheet h1,html[data-edition] #sheet h1{font-size:min(3.3vw,6.5vh)}
+ #sheet[data-long=true] h1,html[data-edition] #sheet[data-long=true] h1{font-size:min(2.9vw,6.22vh)}
+ #context{font-size:12px;line-height:1.38}
+ .reading,[data-extended=true] #comment{font-size:clamp(13px,3.2vh,16px);padding:1.6vh 0}
+ #register{font-size:13px;gap:1vh;justify-content:flex-start}
+ .number b{font-size:10.3vh}
+ #register .stats:is(.small,.pair){margin-top:1vh}
+ #register .caption,.entry,#register .stats[data-dense=true] .entry{padding:.52vh 0;font-size:12px}
+ .entry .note{font-size:11px}
+ #comparison{font-size:12px}
+ #comparison input{margin:0;height:21px}
+}
+
+/* Reserve the marginal column through the move, but remove its old readings.
+   This prevents a number appearing to belong to the next curve. */
+#register{position:relative;justify-content:safe center;gap:1.65vh;padding-block:0;overscroll-behavior:contain}
+#registerNumbers{flex:none;max-height:none}
+#register .number b{display:inline-block;line-height:1.18;font-size:min(6.1vw,10.3vh)}
+#register .number b[data-length=medium]{font-size:clamp(22px,3.1vw,100px)}
+#register .number b[data-length=long]{font-size:clamp(16px,2vw,56px)}
+#register .number b[data-length=very]{font-size:clamp(14px,1.5vw,43px)}
+#sheet .entry{padding:.96vh 0}
+#register .stats.pair{margin-top:1.3vh}
+#register .stats[data-dense=true] .entry{padding:.38vh 0;font-size:clamp(13px,min(1.14vw,1.98vh),27px)}
+#register .manyTies{font-size:.87em;line-height:1.55;margin-top:.6em;color:var(--sub)}
+#profileStage:has(#ridge[data-number-keys=true]) .stats:not(.pair) .entry{grid-template-columns:auto 1fr auto auto;gap:.32em}
+#profileStage:has(#ridge[data-number-keys=true]) .stats:not(.pair) .entry::before{display:block;content:attr(data-num);font:560 .81em/1.4 var(--mono);color:var(--color);opacity:.87}
+#profileStage:has(#ridge[data-number-keys=true]) .stats:not(.pair) .entry .note{grid-column:3;grid-row:1}
+#profileStage:has(#ridge[data-number-keys=true]) .stats:not(.pair) .entry .amt{grid-column:4;grid-row:1}
+#comparison{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.4em .85em}
+#comparison label{grid-column:1/-1}
+#comparison input{margin:0}
+#time-reset{font-size:.94em}
+#time-reset:disabled{visibility:hidden}
+#transit{position:absolute;inset:0 0 0 2.38vw;display:none;flex-direction:column;justify-content:center;color:var(--ink);gap:1.3em}
+#transit strong{width:100%;font-size:1.5em;font-weight:630;color:var(--color);overflow-wrap:anywhere;text-wrap:balance}
+#transit strong:before{content:"";display:block;width:min(4.6em,76%);margin-bottom:.42em;border-top:3px solid currentColor}
+#transit strong.second:before{border-top-style:dashed}
+#sheet[data-travelling=true] #register{visibility:visible;overflow:hidden}
+#sheet[data-travelling=true] :is(#registerNumbers,#comparison){visibility:hidden}
+#sheet[data-travelling=true] #transit{display:flex}
+#sheet .clause{display:inline-block;max-width:100%;text-wrap:balance}
+@media(orientation:landscape) and (min-width:641px) and (min-height:581px){
+ #sheet #title{font-size:min(var(--fit,3.66vw),7.5vh)}
+ #sheet[data-long=true] #title{font-size:min(3.37vw,6.16vh)}
+ #sheet #context{max-width:27vw;flex-shrink:0}
+ #sheet>header{min-height:max(40px,6.62vh)}
+ #sheet .opening{padding-block:2.45vh 2.12vh;gap:2.4vw}
+ #register .entry .note{font-size:clamp(13px,1.13vw,24px)}
+ #register .stats[data-dense=true] .entry .note{font-size:clamp(12px,1vw,21px)}
+ #register .caption{padding-bottom:.47em}
+ #register .stats[data-dense=true] .entry .amt{font-size:1.02em}
+}
+@media(orientation:portrait),(max-width:640px){
+ #register{max-height:32vh;justify-content:flex-start;padding-top:1.25vh}
+ #register .number b{font-size:9.76vw}
+ #register .number b[data-length=medium]{font-size:6.3vw}
+ #register .number b[data-length=long],#register .number b[data-length=very]{font-size:min(4.24vw,28px)}
+ #register .stats.pair{margin:0}
+ #sheet .entry{padding:.22em 0}
+ #profileStage:has(#ridge[data-number-keys=true]) .stats:not(.pair) .entry .note{display:none}
+ #profileStage:has(#ridge[data-number-keys=true]) .stats:not(.pair) .entry{grid-template-columns:auto 1fr 0 auto;gap:.18em}
+ #register .stats[data-dense=true] .entry{padding:.25em 0;font-size:clamp(12px,3.3vw,20px)}
+ #sheet:is([data-peak="1"],[data-peak="2"]) #registerNumbers{display:flex;align-items:center;flex-wrap:wrap;gap:.2em 1em}
+ #sheet:is([data-peak="1"],[data-peak="2"]) #registerNumbers .number span{display:block}
+ .highAt{margin-inline-start:auto;align-self:center;text-align:right;max-width:55%}
+ #sheet[data-travelling=true] #transit{flex-direction:row;align-items:center;gap:1.6em}
+ #transit strong{font-size:1.16em;width:auto}
+ #transit strong:before{width:100%;border-top-width:2px}
+ .entry .amt{font-size:1.01em}
+ #sheet[data-numeric=true] .stats.pair .entry .note{font-size:11px}
+}
+@media(max-height:710px) and (orientation:portrait){
+ #sheet{min-height:0}
+ #sheet>header{min-height:31px;font-size:12px}
+ #sheet>header button{min-height:30px;font-size:12px}
+ #sheet .opening{padding:1.4vh 0 1vh}
+ #sheet #title,html[data-edition] #sheet #title{font-size:clamp(18px,6.38vw,27px)}
+ #context{font-size:12px;margin-top:.34em}
+ #profileStage{grid-template-rows:minmax(106px,1fr) auto;padding-bottom:1.18vh;gap:1vh}
+ #register{max-height:34vh;padding-top:.82vh;font-size:12px;gap:.4em}
+ #register .caption{font-size:12px;padding-bottom:.17em}
+ #register .number b{font-size:8.01vw}
+ #register .stats[data-dense=true] .entry{padding:.17em 0;line-height:1.3}
+ #register .entry .note{font-size:11px;line-height:1.3}
+ .reading,#sheet[data-extended=true] #comment{line-height:1.4;font-size:13px;padding:1.12vh 0}
+ #sheet>footer{min-height:31px;gap:.35em}
+ #views button,.transport button{padding:.11em 0;min-height:33px;font-size:12px}
+ #views{gap:.35em}
+ #prev,.transport #next{min-width:26px}
+ #comparison input{height:23px}
+ #comparison{font-size:12px;row-gap:0}
+ .lens{display:none}
+}
+@media(max-height:580px) and (orientation:landscape){
+ #register{justify-content:safe center}
+ #register .stats[data-dense=true] .entry{font-size:12px;line-height:1.25;padding:.42vh 0}
+ #profileStage:has(#ridge[data-number-keys=true]) .stats:not(.pair) .entry .note{display:none}
+ #register .stats.pair{margin-top:.7vh}
+ #register .number b{font-size:9vh}
+ #register .entry .note{font-size:11px}
+ #sheet .entry{padding:.36vh 0}
+ #comparison{font-size:12px;gap:.1em .45em}
+ #register .number b:is([data-length=long],[data-length=very]){font-size:max(14px,2.31vh)}
+}
+</style></head><body>
+<main id="sheet" class="profilePage">
+<header><b id="series"></b><div><button id="source" type="button">数据与口径</button><button id="full" type="button" aria-label="切换全屏">全屏 ↗</button></div></header>
+<section class="opening" aria-label="题目"><h1 id="title"></h1><p id="context"></p></section>
+<section id="profileStage">
+<figure id="chart"><svg id="ridge" viewBox="0 0 1200 590" role="img" aria-label="分组比较"></svg><figcaption class="sr"></figcaption><output id="peek" hidden></output></figure>
+<aside id="register" aria-label="当前读数">
+<div id="registerNumbers"></div><div id="transit" aria-hidden="true"></div>
+<div id="comparison" hidden><label for="time-probe"><span id="what"></span><b id="time-now"></b></label><input type="range" min="0" id="time-probe" aria-label="选择比较位置" step="1"><button type="button" id="time-reset"></button></div>
+</aside>
+</section>
+<section class="reading" aria-label="讲述"><span class="lens"><small id="stopno">01 / 04</small><strong id="viewname"></strong></span><p id="comment" aria-live="polite"></p></section>
+<footer><nav id="views" aria-label="重点"></nav><div class="transport"><button id="prev" type="button" aria-label="上一步">←</button><button id="next" type="button" aria-label="下一步">下一步 →</button></div></footer>
+</main>
+<dialog id="details" aria-label="数据与口径"><form method="dialog"><button class="close" aria-label="关闭数据说明">关闭 ×</button></form><h2>数据与口径</h2><p id="method"></p><p id="official"></p><div class="pick"><label for="whichgroup">查看原数</label><select id="whichgroup"></select></div><div class="scroll"><table><thead><tr id="columns"></tr></thead><tbody id="counts"></tbody></table></div></dialog>
+<script type="application/json" id="profiles-data">{"version":1,"title":"甲线和丙线，返修最多的是同一班吗？","context":"每条线每班抽检 200 件\n四条装配线 · 连续十二班（合成数据）","axes":{"x":"连续抽检班次","y":"返修件数","group":"装配线","unit":"件"},"xLabels":["班01","班02","班03","班04","班05","班06","班07","班08","班09","班10","班11","班12"],"groups":[{"name":"甲线","values":[8,11,19,26,24,16,12,13,17,14,10,8]},{"name":"乙线","values":[7,8,10,11,12,13,14,13,12,14,11,10]},{"name":"丙线","values":[6,7,8,10,12,15,21,27,28,26,19,12]},{"name":"丁线","values":[8,9,11,12,15,13,11,10,13,14,12,11]}],"focus":{"a":0,"b":2,"aPoints":[3,4],"bPoints":[7,8],"compare":8},"views":["先看甲线和丙线。哪一班需要返修的件数最多？","{{a}}：{{aPeak}}","{{b}}：{{bPeak}}","同看{{at}}，{{b}} {{bValue}} {{unit}}，{{a}} {{aValue}} {{unit}}，相差 {{gap}} {{unit}}。"],"dynamic":true,"xTicks":[0,3,6,9,11],"topic":"生产复盘　/　换班抽检","method":"原创合成样本，未使用任何企业记录。四条线每班各抽检 200 件，取其中需要返修的件数；同一件在本班只计一次。"}</script><script id="runtime">/* Fold the groups, never their measurements. All views use the same ordered
+   vertices, with a projecting camera for separation and a front view to
+   compare. The thin rim is the edge of a sheet, not another observation. */
+(() => {
+'use strict';
+const NS='http://www.w3.org/2000/svg';
+const clamp=(x,l=0,h=1)=>Math.max(l,Math.min(h,x)),mix=(x,y,t)=>x+(y-x)*t;
+const ease=x=>{x=clamp(x);return x*x*(3-2*x)},f=n=>Math.abs(n)<.00001?'0':n.toFixed(2);
+const rad=x=>x*Math.PI/180;
+const fmt=n=>(n>=1e9||n>0&&n<.001)?n.toExponential().replace('e+','e').replace('e-','e−'):n.toLocaleString('zh-CN',{maximumSignificantDigits:17});
+const em=s=>Array.from(s,c=>c.codePointAt(0)<256?.61:1).reduce((a,b)=>a+b,0);
+const mode=document.documentElement?.dataset?.edition;
+const night=mode==='scope',blue=mode==='block';
+const muted=night?'#b0cece':blue?'#374c72':'#405956',grid=night?'#779ca6':'#75908e';
+const teal=night?'#82e5cf':blue?'#143fcc':'#00665e',warm=night?'#ffb074':blue?'#bf411b':'#b23e27';
+const back=night?'#081e26':blue?'#fcfbf4':mode==='print'?'#f8f5e9':'#f3f1e9';
+let seq=0;
+function S(parent,type,attr={},content){const n=document.createElementNS(NS,type);parent.appendChild(n);A(n,attr);if(content!=null)n.textContent=content;return n}
+function A(n,x){for(const k in x){const v=String(x[k]);if(n.getAttribute(k)!==v)n.setAttribute(k,v)}return n}
+const txt=(p,cls,size,attr={},s='')=>S(p,'text',{'class':cls,'font-size':size,'font-family':'"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif',fill:muted,...attr},s);
+const len=(node,s,size)=>(node.getComputedTextLength?.()||em(s)*size);
+function niceStep(max){let z=max/4,k=10**Math.floor(Math.log10(z||1)),u=z/k;return (u<1.35?1:u<2.7?2:u<4.0?2.5:u<7.3?5:10)*k}
+function mount(svg,data){
+ svg.replaceChildren();
+ const serial='profile'+(++seq),groups=data.groups,V=groups.map(d=>d.values);
+ const G=groups.length,X=data.xLabels.length,last=X-1,mid=(G-1)/2,F=data.focus,fa=F.a,fb=F.b;
+ const highest=Math.max(...V.flat()),step=niceStep(highest||1),steps=Math.ceil((highest||1)/step-1e-12),yMax=steps*step;
+ const xLabels=data.xLabels,xTicks=data.xTicks??Array.from({length:5},(_,i)=>Math.round(last*i/4));
+ const metric=data.axes.y.endsWith(data.axes.unit)?data.axes.y:data.axes.y+'（'+data.axes.unit+'）';
+ const lineColor=d=>d===fa?teal:d===fb?warm:groups[d].tone==='warm'?(night?'#e1ad9a':'#916350'):(night?'#82aeb4':blue?'#556d95':'#537b7a');
+ const peak=d=>V[d].indexOf(Math.max(...V[d]));
+ S(svg,'title',{},data.title);
+ const defs=S(svg,'defs');
+ const shade=S(defs,'filter',{id:serial+'shadow',x:'-10%',y:'-10%',width:'120%',height:'130%'});
+ S(shade,'feDropShadow',{dx:0,dy:7,stdDeviation:6,'flood-color':'#091313','flood-opacity':night?.17:.095});
+ const guides=S(svg,'g',{'aria-hidden':'true'}),body=S(svg,'g',{'data-ridges':''}),front=S(svg,'g'),labels=S(svg,'g'),ann=S(svg,'g',{'aria-hidden':'true'});
+ const axis=S(guides,'path',{fill:'none',stroke:grid,'stroke-width':1.45}),net=S(guides,'path',{fill:'none',stroke:grid,'stroke-opacity':.42,'stroke-width':1.1});
+ const cursor=S(front,'path',{fill:'none',stroke:muted,'stroke-width':1.8,'stroke-dasharray':'5 5',opacity:0});
+ const gap=S(front,'path',{fill:'none',stroke:muted,'stroke-width':3.2,'stroke-linecap':'round',opacity:0});
+ const foot=S(front,'path',{fill:'none',stroke:muted,'stroke-width':1.4});
+ const tickLabels=xTicks.map(h=>txt(labels,'rg-x',19,{'text-anchor':'middle','font-weight':550,'data-x-tick':h},xLabels[h]));
+ const xNow=txt(front,'rg-current',19,{'text-anchor':'middle','font-weight':730,fill:muted});
+ const scale=[];
+ for(let i=0;i<=(highest?steps:0);i++){
+  const v=Number((i*step).toPrecision(13)),s=fmt(v);
+  scale.push({v,s,el:txt(labels,'rg-y',18,{'text-anchor':'end','font-weight':520},s)});
+ }
+ const unit=txt(labels,'rg-unit',19,{'font-weight':620},metric),timeLabel=txt(labels,'rg-time-axis',19,{'text-anchor':'middle','font-weight':550},data.axes.x);
+ const zero=txt(labels,'rg-empty',28,{'text-anchor':'middle','font-weight':660},highest?'':data.axes.y+'全部为 0');
+ const keys=groups.map((g,d)=>({
+    link:S(front,'path',{stroke:lineColor(d),fill:'none','stroke-opacity':.74,'stroke-width':1.45}),
+    name:txt(labels,'rg-group',18,{'data-group-tick':d,fill:lineColor(d),'font-weight':d===fa||d===fb?700:540,'text-anchor':'start'},g.name)
+ }));
+ const marks=[];
+ // Exact, piecewise-linear intersections with the horizontal ruling planes.
+ function contours(vals){
+   const out=[];for(let j=1;j<=steps;j++){
+    const v=j*step;let start=null;
+    for(let h=0;h<last;h++){
+     const a=vals[h],b=vals[h+1];
+     if(a>=v&&start===null)start=h;
+     if(a<v&&b>=v)start=h+(v-a)/(b-a);
+     if(a>=v&&b<v){out.push([start,h+(v-a)/(b-a),v]);start=null}
+    }
+    if(start!==null)out.push([start,last,v]);
+   }return out;
+ }
+ for(let d=G-1;d>=0;d--){
+  const color=lineColor(d),id=serial+'fill'+d,g=S(body,'g',{'data-section':d});
+  const gradient=S(defs,'linearGradient',{id,x1:'0%',y1:'0%',x2:'0%',y2:'100%'});
+  for(const [i,alpha] of [[0,.96],[.17,.82],[.7,.42],[1,.11]])
+    S(gradient,'stop',{offset:100*i+'%','stop-color':color,'stop-opacity':alpha});
+  const face=S(g,'path',{fill:'url(#'+id+')',stroke:'none','data-ridge-face':d,filter:blue?'none':'url(#'+serial+'shadow)'});
+  const rules=S(g,'path',{fill:'none',stroke:night?'#d0f9ee':color,'stroke-width':1.1,'stroke-opacity':.55});
+  const floor=S(g,'path',{fill:'none',stroke:color,'stroke-width':1.32});
+  const edge=S(g,'path',{fill:color,stroke:color,'stroke-width':.55});
+  const sheen=S(g,'path',{fill:'none',stroke:night?'#fcf7db':'#fffdf4','stroke-width':1.5});
+  const rim=S(g,'path',{fill:'none',stroke:color,'stroke-width':3.15,'stroke-linecap':'round','stroke-linejoin':'round','data-ridge-group':d});
+  const points=V[d].map((v,h)=>S(g,'circle',{'data-group':d,'data-x':h,'data-value':v,r:2.35,fill:color,stroke:back,'stroke-width':1.15}));
+  marks[d]={g,face,rules,floor,edge,sheen,rim,points,color,intervals:contours(V[d])};
+ }
+ const pins=Array.from({length:2},()=>{
+   const g=S(ann,'g'),leader=S(g,'path',{fill:'none','stroke-width':1.9}),dot=S(g,'circle',{r:5.7,stroke:back,'stroke-width':2.5});
+   const type={'font-weight':620,stroke:back,'stroke-width':6,'paint-order':'stroke fill','stroke-linejoin':'round'};
+   const cap=txt(g,'rg-pin-label',18,type),val=txt(g,'rg-pin-value',28,{...type,'font-weight':740});
+   return {g,leader,dot,cap,val};
+ });
+ let W,H,compact,rig,cams=[],p=0,compare=F.compare,ordering=false;
+ let xSpan,ySpan,zSpan,margin,ySize,xSize,pinSize,xBase,wWidth=0,wHeight=0,omittedNames;
+ const path2=arr=>arr.map((v,i)=>(i?'L':'M')+f(v.x)+' '+f(v.y)).join('');
+ const segment=(a,b)=>path2([a,b]);
+ function prepare(c){c.sa=Math.sin(rad(c.az));c.ca=Math.cos(rad(c.az));c.se=Math.sin(rad(c.el));c.ce=Math.cos(rad(c.el));return c}
+ function raw(c,d,h,value){
+   const x=(h/last-.5)*xSpan,y=value/yMax*ySpan,z=(mid-d)*zSpan/(G-1)-c.z;
+   const {sa,ca,se,ce}=c,s=x*sa+z*ca,depth=s*ce+y*se;
+   const k=1+c.per*(2700/(2700-depth)-1);
+   return {x:(x*ca-z*sa)*k,y:(-y*ce+s*se)*k,depth};
+ }
+ function project(d,h,v){const a=raw(rig,d,h,v);return {x:rig.ox+a.x*rig.scale,y:rig.oy+a.y*rig.scale,depth:a.depth}}
+ const role=(group,d)=>group===0?1:group===1?+(d===fa):group===2?+(d===fb):+(d===fa||d===fb);
+ function rebuild(){
+   const size=svg.getBoundingClientRect();wWidth=size.width||1140;wHeight=size.height||wWidth/2;
+   const aspect=wWidth/wHeight;
+   compact=wWidth<585&&aspect<1.85;
+   W=compact?645:1192;H=Math.round(clamp(W/aspect,compact?364:397,compact?836:784));
+   svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.dataset.compact=String(compact);
+   const brief=wWidth<760;
+   xSize=compact?22:brief?22:20;ySize=compact?21:brief?22:19;pinSize=compact?29:brief?32:31;
+   xSpan=W*(compact?.69:.81);ySpan=H*.595;zSpan=Math.min(xSpan*.59,H*(compact?.46:.55));
+   const reserve=Math.max(...scale.map(t=>em(t.s)))*ySize+26;
+   margin=Math.max(reserve,compact?57:72);
+   xBase=H-(compact?74:85);
+   const heights=(G-1)*(ySize+3);
+   omittedNames=G>6||Math.max(...groups.map(t=>em(t.name)))>(compact?4.1:7.3)||heights>H*.55;
+   svg.dataset.numberKeys=String(omittedNames);
+   const spacing=zSpan/(G-1),all=groups.map((_,i)=>i);
+   cams=[
+    {az:compact?21:27,el:compact?41:34,z:0,per:.56,axis:0,fit:all},
+    {az:10,el:12,z:(mid-fa)*spacing,per:.33,axis:fa,fit:[fa]},
+    {az:17,el:13,z:(mid-fb)*spacing,per:.33,axis:fb,fit:[fb]},
+    {az:0,el:0,z:0,per:0,axis:fa,fit:[fa,fb]}
+   ];
+   for(const [k,c] of cams.entries()){
+     prepare(c);const roots=[];
+     // Fit the envelope, not a rescaled value series. The last view is
+     // invariant when one non-extreme reading changes.
+     for(const d of c.fit){
+       roots.push(raw(c,d,0,0),raw(c,d,last,0));
+       for(let h=0;h<X;h++)roots.push(raw(c,d,h,V[d][h]));
+     }
+     roots.push(raw(c,c.axis,0,yMax),raw(c,c.axis,last,yMax));
+     const xx=roots.map(a=>a.x),yy=roots.map(a=>a.y);
+     const x0=Math.min(...xx),x1=Math.max(...xx),y0=Math.min(...yy),y1=Math.max(...yy);
+     const groupPad=k===0?(omittedNames?51:Math.max(...groups.map(g=>em(g.name)))*xSize+32):0;
+     const side=Math.min(W*.22,em(xLabels.at(-1))*xSize*.5+9);
+     const left=Math.max(margin,em(xLabels[0])*xSize*.5+12),right=W-Math.max(25,side,groupPad);
+     const bottom=xBase,top=H<510?60:70;
+     c.scale=Math.min((right-left)/(x1-x0),(bottom-top)/(y1-y0));
+     c.ox=(left+right-(x0+x1)*c.scale)*.5;
+     c.oy=bottom-y1*c.scale-Math.max(0,bottom-top-(y1-y0)*c.scale)*.4;
+   }
+ }
+ function tween(c,d,t){const out={};for(const k of ['az','el','z','per','axis','scale','ox','oy'])out[k]=mix(c[k],d[k],t);return out}
+ function render(pos,xIndex){
+  if(Number.isInteger(xIndex)&&xIndex>=0&&xIndex<X)compare=xIndex;
+  p=clamp(Number(pos)||0,0,3);
+  const a=Math.min(2,Math.floor(p)),f1=p-a,t=.75*ease(f1)+.25*f1,k=Math.round(p),comparison=ease(clamp(p-2));
+  const view=tween(cams[a],cams[a+1],t);
+  // A glance along the actual group axis, then a square-on common ruler.
+  const breath=Math.sin(t*Math.PI);
+  view.el+=breath*(a===1?15:6);view.az+=breath*(a===1?8:3);
+  view.scale*=1-.034*breath;
+  rig=prepare(view);
+  svg.dataset.position=String(p);svg.dataset.yMax=yMax;svg.dataset.azimuth=rig.az.toFixed(3);svg.dataset.elevation=rig.el.toFixed(3);
+  // The dashed series must remain legible on identical curves.
+  if((p>=2.8)!==ordering){
+    ordering=!ordering;
+    if(ordering){body.appendChild(marks[fa].g);body.appendChild(marks[fb].g)}
+    else for(let d=G-1;d>=0;d--)body.appendChild(marks[d].g);
+  }
+  const baseD=rig.axis;
+  let rails=segment(project(baseD,0,0),project(baseD,last,0)),gridD='';
+  if(highest)rails+=segment(project(baseD,0,0),project(baseD,0,yMax));
+  const depth=1-ease(p);if(depth>.001)rails+=segment(project(baseD,last,0),project(G-1,last,0));
+  const faces=[],occupied=[],scaleBoxes=[];
+  for(let d=0;d<G;d++){
+    const vals=V[d],m=marks[d],isSubject=d===fa||d===fb;
+    const q=vals.map((v,h)=>project(d,h,v)),b0=project(d,0,0),b1=project(d,last,0),trace=path2(q);
+    const thinZ=clamp(.06*(G-1),.073,.156),lift=vals.map((v,h)=>project(d-thinZ,h,v));
+    const strength=mix(role(a,d),role(a+1,d),t);
+    const level=strength*(isSubject?1:.72);
+    faces.push({q,d,b1,level});
+    A(m.g,{opacity:level,'data-visibility':f(level)});
+    const facing=mix(night?.56:.68,night?.102:.09,comparison);
+    A(m.face,{d:trace+'L'+f(b1.x)+' '+f(b1.y)+'L'+f(b0.x)+' '+f(b0.y)+'Z',opacity:facing});
+    A(m.edge,{d:trace+path2([...lift].reverse()).replace('M','L')+'Z',opacity:highest?(night?.57:.75)*(1-comparison):0});
+    A(m.sheen,{d:path2(lift),opacity:highest?.74*(1-comparison):0});
+    A(m.rim,{d:trace,'stroke-width':isSubject?4.3:2.2,'stroke-dasharray':d===fb&&comparison>.92?'11 8':'none'});
+    A(m.floor,{d:segment(b0,b1)+segment(q[0],b0)+segment(q.at(-1),b1),opacity:(1-comparison)*.65});
+    m.points.forEach((node,h)=>A(node,{cx:q[h].x,cy:q[h].y,r:X>24?1.95:3.25,opacity:isSubject?.89:.5}));
+    let lines='';if(comparison<1)for(const [lo,hi,v] of m.intervals)lines+=segment(project(d,lo,v),project(d,hi,v));
+    A(m.rules,{d:lines,opacity:.69*(1-comparison)});
+  }
+  const bl=project(baseD,0,0),br=project(baseD,last,0),top=project(baseD,0,yMax);
+  const unitSize=compact?21:19,unitText=em(metric)*unitSize>W*.8?data.axes.y:metric;
+  unit.textContent=unitText;
+  A(unit,{x:Math.max(6,Math.min(top.x-2,W-10-em(unitText)*unitSize)),y:27,'font-size':unitSize});
+  occupied.push([+unit.getAttribute('x')-3,2,+unit.getAttribute('x')+len(unit,unitText,unitSize)+4,35]);
+  A(timeLabel,{x:W/2,y:H-7,'font-size':Math.min(xSize,(W-28)/Math.max(1,em(data.axes.x)))});
+  if(!highest)A(zero,{x:W/2,y:H*.37,'font-size':Math.min(30,(W-90)/Math.max(1,em(zero.textContent)))});
+  for(const it of scale){
+    const u=project(baseD,0,it.v),x=u.x-12;
+    A(it.el,{x,y:u.y+6,'font-size':ySize});rails+=segment({x:x+6,y:u.y},u);
+    scaleBoxes.push([x-len(it.el,it.s,ySize)-2,u.y-ySize*.7,x+4,u.y+ySize*.5]);
+    if(it.v>0)gridD+=segment(u,project(baseD,last,it.v));
+  }
+  occupied.push(...scaleBoxes);
+  A(net,{d:gridD,opacity:Math.max(.15,ease(clamp(p))*.78)});A(axis,{d:rails});
+  const lo=project(fa,compare,0),pA=project(fa,compare,V[fa][compare]),pB=project(fb,compare,V[fb][compare]);
+  const cross=ease((p-2.75)/.25);
+  A(cursor,{d:segment(lo,pA.y<pB.y?pA:pB),opacity:cross*.8});
+  A(gap,{d:segment(pA,pB),opacity:cross*.96});
+  const xWidth=(h)=>em(xLabels[h])*xSize+8,priority=h=>(h===0||h===last?1:2);
+  const placed=[];let notches='';
+  function tick(el,h,preferred=false){
+   const pt=project(baseD,h,0),w=xWidth(h);
+   const cx=clamp(pt.x,.5*w+2,W-.5*w-2),l=cx-w*.5,r=cx+w*.5;
+   const hit=placed.some(o=>l<o[1]+5&&r>o[0]-5);
+   const visible=!hit&&(preferred||h!==compare||p<=2.82);
+   el.textContent=xLabels[h];A(el,{x:cx,y:pt.y+xSize+8,'font-size':xSize,opacity:+visible});
+   if(visible){
+     placed.push([l,r]);notches+=segment(pt,{x:pt.x,y:pt.y+6});
+     occupied.push([l,pt.y+4,r,pt.y+xSize+14]);
+   }
+  }
+  if(p>2.82)tick(xNow,compare,true);else A(xNow,{opacity:0});
+  for(const h of [...xTicks].sort((x,y)=>priority(x)-priority(y)))tick(tickLabels[xTicks.indexOf(h)],h);
+  A(foot,{d:notches});
+  // Space the group ends in a gutter, never by moving the actual ridges.
+  let prevY=H-64;
+  for(let d=0;d<G;d++){
+    const {link,name}=keys[d],dot=faces[d].b1;
+    const fs=omittedNames?Math.min(21,(H-110)/G-2):xSize;
+    const s=omittedNames?String(d+1).padStart(2,'0'):groups[d].name;
+    name.textContent=s;A(name,{'font-size':fs,opacity:depth});
+    const width=len(name,s,fs),x=W-width-7;
+    const y=clamp(Math.min(prevY-fs-3,dot.y),39,H-63);prevY=y;
+    A(name,{x,y:y+fs*.34});A(link,{d:segment(dot,{x:x-6,y}),opacity:depth*.9});
+    if(depth>.5)occupied.push([x-5,y-fs*.7,W,y+fs*.6]);
+  }
+  const pairs=[[[fa,peak(fa)],[fb,peak(fb)]],F.aPoints.map(h=>[fa,h]),F.bPoints.map(h=>[fb,h]),[[fa,compare],[fb,compare]]];
+  const locs=pairs[k].map(([d,h])=>project(d,h,V[d][h]));
+  const fade=1-ease((Math.min(f1,1-f1)-.001)/.13);
+  const struck=(r,b,g=4)=>r[0]<b[2]+g&&r[2]>b[0]-g&&r[1]<b[3]+g&&r[3]>b[1]-g;
+  for(let j=0;j<2;j++){
+   const [d,h]=pairs[k][j],n=pins[j],at=locs[j],color=marks[d].color;
+   const title=k===0?groups[d].name+' · '+xLabels[h]:k===3?groups[d].name:xLabels[h];
+   const full=fmt(V[d][h]),label=full+' '+data.axes.unit;
+   const capSize=compact?22:21;
+   const unitOn=em(label)*pinSize<=W*.35;
+   const amount=unitOn?label:full;
+   const moneySize=Math.min(pinSize,(W*.405)/Math.max(1,em(amount)));
+   n.cap.textContent=title;n.val.textContent=amount;
+   A(n.cap,{fill:color,'font-size':capSize});
+   A(n.val,{fill:color,'font-size':moneySize});
+   let width=Math.max(len(n.cap,title,capSize),len(n.val,amount,moneySize))+5;
+   if(width>W*.43){
+     const text=k===0?xLabels[h]:title;
+     n.cap.textContent=text;const fs=Math.min(capSize,W*.418/Math.max(1,em(text)));
+     A(n.cap,{'font-size':fs});width=Math.max(len(n.cap,text,fs),len(n.val,amount,moneySize))+5;
+   }
+   const lh=moneySize+4,height=capSize+lh+5,above=k===3?V[d][h]>V[d===fa?fb:fa][h]||V[fa][h]===V[fb][h]&&j===0:true;
+   let best,score=Infinity;
+   for(const dx of [18,48,86,138,206])for(const side of (j?[1,-1]:[-1,1])){
+    for(const dy of [-23,-47,-76,-113,23,55,92,132]){
+     const below=dy>0,y=clamp(at.y+dy-(below?0:height),6,H-51-height);
+     const left=clamp(at.x+side*dx-(side<0?width:0),7,W-width-7);
+     const right=left+width,x=side===1?left:right,box=[left,y,right,y+height];
+     let cost=dx*.7+Math.abs(dy)*.52+(above===below?64:0)+(j===0&&side===1||j===1&&side===-1?10:0);
+     if((x-at.x)*side<8)cost+=190;
+     if(at.y>y-9&&at.y<y+height+9)cost+=46;
+     for(const b of occupied)if(struck(box,b,7))cost+=4500;
+     for(const loc of locs)if(struck(box,[loc.x-7,loc.y-7,loc.x+7,loc.y+7]))cost+=6500;
+     for(const face of faces)if(face.level>.4)for(const q of face.q)if(q.x>left-2&&q.x<right+2&&q.y>y-2&&q.y<y+height+2)cost+=23;
+     if(cost<score){score=cost;best={side,x,y,box}}
+    }
+   }
+   const {x,y,side,box}=best;occupied.push(box);
+   const anchor=side===1?'start':'end';
+   A(n.g,{opacity:highest?fade:0,'data-annotation-group':d,'data-annotation-x':h});
+   A(n.leader,{d:segment(at,{x:x-side*5,y:y+.5*height}),stroke:color,opacity:.94});
+   A(n.dot,{cx:at.x,cy:at.y,fill:color,r:k===3&&V[fa][h]===V[fb][h]&&j===0?9:5.8});
+   A(n.cap,{x,y:y+capSize,'text-anchor':anchor});
+   A(n.val,{x,y:y+capSize+lh-2,'text-anchor':anchor});
+  }
+  return api;
+ }
+ const api={render,project,inspect:(group,x)=>({group,x,value:V[group]?.[x],screen:V[group]&&x>=0&&x<X?project(group,x,V[group][x]):null}),
+   resize(){rebuild();return render(p)},destroy(){obs?.disconnect();svg.replaceChildren()}};
+ let obs=null;svg.__profiles=api;rebuild();render(0);
+ if(typeof ResizeObserver!=='undefined'){
+  obs=new ResizeObserver(()=>{
+    const r=svg.getBoundingClientRect();if(r.width&&r.height&&(Math.abs(r.width-wWidth)>.2||Math.abs(r.height-wHeight)>.2))api.resize();
+  });obs.observe(svg);
+ }
+ return api;
+}
+window.ProfileScene=Object.freeze({mount});
+})();
+
+;
+(()=>{
+function profileParts(n){
+ const [coef,exp='0']=String(n).split('e'),[i,s='']=coef.split('.');
+ return {units:BigInt(i+s),scale:s.length-Number(exp)};
+}
+function profileDecimal(raw,scale){
+ const s=String(raw).padStart(Math.max(1,scale+1),'0');
+ const head=scale<=0?s+'0'.repeat(-scale):s.slice(0,-scale);
+ const tail=scale>0?s.slice(-scale).replace(/0+$/,''):'';
+ return head.replace(/\B(?=(\d{3})+(?!\d))/g,',')+(tail?'.'+tail:'');
+}
+function profileNumber(n){const v=profileParts(n);return profileDecimal(v.units,v.scale)}
+function profileGap(a,b){
+ const x=profileParts(a),y=profileParts(b),scale=Math.max(x.scale,y.scale);
+ const d=x.units*10n**BigInt(scale-x.scale)-y.units*10n**BigInt(scale-y.scale);
+ return d===0n?'0':profileDecimal(d<0n?-d:d,scale);
+}
+function profileViews(data){
+ if(!data.dynamic)return data.views;
+ const {focus:f,xLabels:x,groups,axes}=data;
+ const vars={at:x[f.compare],unit:axes.unit},v=[];
+ for(const which of ['a','b']){
+   const g=groups[f[which]],mx=Math.max(...g.values),labels=x.filter((_,i)=>g.values[i]===mx);
+   v.push(g.values[f.compare]);vars[which]=g.name;vars[which+'Value']=profileNumber(v.at(-1));
+   const superlative=/^(件|单|次|人次|箱|通|人|户|家|件数|个)$/.test(axes.unit)?'最多':'最高';
+   const rank=labels.length===x.length?'各次相同':labels.length===1?labels[0]+superlative:(labels.length<=3?labels.join('、'):labels.length+' 处')+'并列最高';
+   vars[which+'Peak']=rank+'，'+profileNumber(mx)+' '+axes.unit+'。';
+   vars[which+'Top']=rank+'。';
+   f[which+'Points'].forEach((index,i)=>vars[which+'Point'+(i+1)]=x[index]+' '+profileNumber(g.values[index])+' '+axes.unit);
+ }
+ vars.gap=profileGap(v[0],v[1]);
+ return data.views.map((str,i)=>{
+   let text=str;
+   // A repeated dynamic peak can be stated without repeating its number.
+   // No literal prose is dropped or normalised here.
+   for(const key of ['a','b']){
+     const token='{{'+key+'Peak}}',row=groups[f[key]];
+     if(text.includes(token)&&f[key+'Points'].some((j,n)=>row.values[j]===Math.max(...row.values)&&text.includes('{{'+key+'Point'+(n+1)+'}}')))
+       text=text.replaceAll(token,'{{'+key+'Top}}');
+   }
+   const shown=text.replace(/\{\{([^{}]+)\}\}/g,(_,k)=>{
+     if(!Object.hasOwn(vars,k))throw Error('views['+i+'] 没有读数 '+k);return vars[k];
+   });
+   if(/\{\{|\}\}/.test(shown))throw Error('views['+i+'] 的占位符不完整');
+   if([...shown].length>180)throw Error('views['+i+'] 展开后超过 180 字');return shown;
+ });
+}
+(() => {
+'use strict';
+// The parent owns fullscreen and location while presenting an embedded scene.
+const embedded=window.self!==window.top||/(?:^\?|&)embed=1(?:&|$)/.test(location.search||'');
+const $=s=>document.querySelector(s),data=JSON.parse($('#profiles-data').textContent),G=data.groups,F=data.focus,X=data.xLabels,A=data.axes;
+const app=window.ProfileScene.mount($('#ridge'),data),reduce=matchMedia('(prefers-reduced-motion: reduce)'),dlg=$('#details');
+const names=['全部'+A.group,G[F.a].name,G[F.b].name,'两组对比'],statements=profileViews(data);
+const summaries=G.map((g,d)=>{
+ const peak=Math.max(...g.values),high=X.filter((v,i)=>g.values[i]===peak);
+ return {d,name:g.name,peak,high,time:high.length===X.length?'各次相同':high.length>3?high.length+' 处并列':high.join('、')};
+});
+let point=F.compare;
+const unit=A.unit,measure=A.y.endsWith(unit)?A.y:A.y+'（'+unit+'）';
+const el=(tag,text='',cls='')=>{const n=document.createElement(tag);if(cls)n.className=cls;n.textContent=text;return n};
+const head=$('#title'),page=$('#sheet'),pane=$('#registerNumbers'),probe=$('#time-probe'),reset=$('#time-reset');
+const phrases=data.title.match(/[^，；：。！？、]+[，；：。！？、]?|[，；：。！？、]/gu)||[data.title];
+ for(const phrase of phrases)head.append(el('span',phrase,'clause'));
+ document.title=data.title;
+ const amount=[...data.title].reduce((n,c)=>n+(c.codePointAt(0)<255?.6:1),0);
+ head.style.setProperty?.('--fit',Math.max(2.91,Math.min(4.05,59/amount)).toFixed(3)+'vw');
+ page.dataset.many=String(G.length>=7);
+ page.dataset.numeric=String(G.some(g=>g.values.some(x=>profileNumber(x).length>9)));
+$('#series').textContent=data.topic||A.group+' · '+A.y;$('#context').textContent=data.context;
+page.dataset.long=String([...data.title].length>22||[...data.context].length>46);
+page.dataset.wide=String(Math.max(...names.map(x=>[...x].length))>8);
+const describe='横向是'+A.x+'，前后区分'+A.group+'，高度表示'+measure+'。各组使用同一把尺，只在同组内连接观测值。';
+$('#ridge').setAttribute('aria-label',describe);$('figcaption').textContent=describe;
+$('#method').textContent=(data.method?data.method+' ':'')+describe;
+for(const {label,url} of data.sources||[]){const link=el('a',label);link.href=url;link.target='_blank';link.rel='noopener noreferrer';$('#official').append(link,'　')}
+const select=$('#whichgroup');G.forEach((g,i)=>select.add(new Option(g.name+(g.n!==undefined?' · 分母 '+g.n:''),i)));
+function table(i){
+ const g=G[i],has=g.n!==undefined;
+ $('#columns').replaceChildren(...[A.x,...(has?['原始计数','分母']:[]),measure].map(s=>{const th=el('th',s);th.scope='col';return th}));
+ $('#counts').replaceChildren(...g.values.map((v,j)=>{
+   const row=el('tr');[X[j],...(has?[g.counts[j],g.n]:[]),v].forEach(s=>row.append(el('td',String(s))));
+   if(stop===3&&j===point)row.setAttribute('aria-current','true');
+   else if((stop===1&&i===F.a&&F.aPoints.includes(j))||(stop===2&&i===F.b&&F.bPoints.includes(j)))row.className='picked';
+   return row;
+ }));
+}
+select.onchange=()=>table(+select.value);
+$('#source').onclick=()=>{
+ $('#peek').hidden=true;select.value=String(stop===1?F.a:stop>=2?F.b:0);
+ table(+select.value);dlg.showModal();
+ if(stop===3)$('#counts tr[aria-current=true]')?.scrollIntoView?.({block:'nearest'});
+};
+dlg.addEventListener('click',e=>{if(e.target===dlg&&(e.offsetX<0||e.offsetX>dlg.clientWidth||e.offsetY<0||e.offsetY>dlg.clientHeight))dlg.close()});
+if(embedded){$('#full').hidden=true;$('#full').disabled=true}
+else $('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{}};
+const h=()=>{let a=/^#([1-4])$/.exec(location.hash);return a?Number(a[1])-1:0};
+const tabs=$('#views'),buttons=names.map((v,i)=>{const e=el('button',i===0?'全部':v);e.type='button';e.onclick=()=>go(i);tabs.append(e);return e});
+let stop=embedded?0:h(),position=stop,raf=null,motion=null,shown=-1,lastPoint=-1,waiting=[];
+const legend=$('#transit');
+ for(const d of [F.a,F.b]){
+   const mark=el('strong',G[d].name,color(d));legend.append(mark);
+ }
+ const st=()=>({stop,position,moving:!!motion,compare:point});
+function color(d){return d===F.a?'first':d===F.b?'second':'other'}
+function values(label,amount,d,note=''){
+ const block=el('div','','entry '+color(d));
+ block.append(el('span',label,'label'));
+ if(note)block.append(el('span',note,'note'));
+ block.append(el('strong',amount,'amt'));
+ return block;
+}
+function big(label,amount,c){
+ const block=el('div','','number '+c),n=el('b',amount);
+ n.dataset.length=amount.length>15?'very':amount.length>9?'long':amount.length>5?'medium':'short';
+ block.append(el('span',label),n,el('small',unit));return block;
+}
+function ledger(n){
+ const chosen=F[n===1?'a':'b'],row=summaries[chosen],s=n===1||n===2;
+ const a=G[F.a].values[point],b=G[F.b].values[point],u=summaries[F.a],v=summaries[F.b];
+ page.dataset.peak=String(n);lastPoint=point;pane.replaceChildren();
+ if(n===0){
+   const top=el('p','各组最高值 · '+measure,'caption'),rows=el('div','','stats');
+   rows.dataset.dense=String(G.length>=7);
+   for(const r of summaries){
+     const mark=values(r.name,profileNumber(r.peak),r.d,r.time);mark.dataset.num=String(r.d+1).padStart(2,'0');
+     if(r.high.length>1)mark.title=r.high.join('、');
+     rows.append(mark);
+   }
+   pane.append(top,rows);
+ }else if(s){
+   const equal=row.high.length===X.length;
+   pane.append(big(row.name+' · '+(equal?'各次相同':'最高'+A.y),profileNumber(row.peak),color(chosen)));
+   if(!equal)pane.append(el('div',row.time+(row.high.length>1&&row.high.length<=3?' 并列':''),'highAt '+color(chosen)));
+   // Do not print the two chart pins in the margin for a third time.
+   // Only add other highest observations if the list is too long for the caption.
+   if(!equal&&row.high.length>3){
+     const other=el('div','','manyTies');other.textContent=row.high.join('、');pane.append(other);
+   }
+ }else{
+   pane.append(big(X[point]+(a===b?' · 两组相同':' · 相差'),profileGap(a,b),a===b?'other':color(a>b?F.a:F.b)));
+   const list=el('div','','stats pair');
+   for(const r of [u,v])list.append(values(r.name,profileNumber(G[r.d].values[point]),r.d,r.high.length===X.length?r.time:'最高：'+r.time));
+   pane.append(list);
+ }
+ $('#comparison').hidden=n!==3;
+ $('#time-now').textContent=X[point];probe.value=String(point);probe.setAttribute('aria-valuetext',X[point]);
+ reset.disabled=point===F.compare;reset.textContent='回到'+X[F.compare];
+ const message=n===3&&point!==F.compare?X[point]+'：'+u.name+' '+profileNumber(a)+' '+unit+'，'+v.name+' '+profileNumber(b)+' '+unit+'。'+(a===b?'两组相同。':'相差 '+profileGap(a,b)+' '+unit+'。'):statements[n];
+ $('#comment').textContent=message;
+ page.dataset.extended=String([...message].length>64);
+}
+function screen(n){
+ if(shown!==n||n===3&&lastPoint!==point){shown=n;$('#stopno').textContent='0'+(n+1)+' / 04';$('#viewname').textContent=names[n];ledger(n)}
+ buttons.forEach((b,i)=>b.setAttribute('aria-current',String(i===stop)));
+ $('#prev').disabled=stop===0;$('#next').disabled=stop===3;
+}
+function draw(){
+ app.render(position,point);
+ // Do not attach a new fact to an old projection while the camera is moving.
+ if(!motion||shown<0)screen(stop);
+ page.dataset.travelling=String(!!motion);
+ probe.disabled=!!motion;
+}
+function end(){if(raf!==null)cancelAnimationFrame(raf);raf=null;motion=null;position=stop;draw();waiting.splice(0).forEach(f=>f(st()))}
+function tick(now){
+ if(!motion)return;
+ const t=Math.min(1,Math.max(0,(now-motion.now)/motion.ms));
+ position=motion.p+(stop-motion.p)*(.34*t+.66*t*t*(3-2*t));
+ if(t>=1){end();return}draw();raf=requestAnimationFrame(tick);
+}
+function go(n,opt={}){
+ if(!Number.isInteger(n)||n<0||n>3)return false;
+ const old=stop;stop=n;
+ if(old!==n&&buttons.includes(document.activeElement))buttons[n].focus({preventScroll:true});
+ $('#peek').hidden=true;
+ if(n!==3||old!==3)point=F.compare;
+ if(!embedded&&opt.hash!==false&&location.hash!=='#'+(n+1))try{history.replaceState(null,'','#'+(n+1))}catch{}
+ if(opt.immediate||reduce.matches||Math.abs(position-stop)<.0001){end();return true}
+ if(old===n&&motion)return true;
+ if(raf!==null)cancelAnimationFrame(raf);
+ motion={now:performance.now(),p:position,ms:Math.max(180,Math.min(3050,Math.pow(Math.abs(stop-position),.65)*(n===3||old===3?1790:1430)))};
+ buttons.forEach((b,i)=>b.setAttribute('aria-current',String(i===stop)));
+ $('#prev').disabled=stop===0;$('#next').disabled=stop===3;draw();raf=requestAnimationFrame(tick);return true;
+}
+const settle=()=>motion?new Promise(r=>waiting.push(r)):Promise.resolve(st());
+function sample(i){
+ if(stop!==3||motion||!Number.isInteger(i)||i<0||i>=X.length)return false;
+ point=i;ledger(3);app.render(3,i);return true;
+}
+$('#what').textContent=A.x;probe.max=String(X.length-1);probe.oninput=()=>sample(Number(probe.value));
+reset.onclick=()=>sample(F.compare);$('#prev').onclick=()=>go(stop-1);$('#next').onclick=()=>go(stop+1);
+addEventListener('keydown',e=>{
+ if(dlg.open&&e.key==='Escape'){e.preventDefault();dlg.close();return}
+ if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.altKey||dlg.open||e.target.closest?.('input,select,textarea'))return;
+ const k=e.key;
+ if(['ArrowRight','ArrowLeft','PageDown','PageUp','Home','End'].includes(k)||(k===' '&&!e.target.closest?.('button,a'))){
+   e.preventDefault();if(e.repeat)return;
+   go(k==='Home'?0:k==='End'?3:stop+(['ArrowRight','PageDown',' '].includes(k)?1:-1))
+ }else if(stop===3&&['ArrowUp','ArrowDown'].includes(k)){
+   e.preventDefault();sample(Math.min(X.length-1,Math.max(0,point+(k==='ArrowDown'?1:-1))))
+ }else if(!embedded&&k.toLowerCase()==='f')$('#full').click();
+});
+const chart=$('#chart'),svg=$('#ridge'),peek=$('#peek');
+let start=null;
+function nearest(e){
+ if(!svg.getScreenCTM||motion)return;
+ const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());
+ const ids=stop===0?G.map((_,i)=>i):stop===1?[F.a]:stop===2?[F.b]:[F.a,F.b];
+ let cost=Infinity,item;
+ for(const d of ids)for(let i=0;i<X.length;i++){
+  const q=app.project(d,i,G[d].values[i]);
+  const dist=(pt.x-q.x)**2+(stop===3?0:1)*(pt.y-q.y)**2;
+  if(dist<cost){item={d,i};cost=dist}
+ }
+ return stop===3||cost<3700?item:null;
+}
+function see(e){
+ const t=nearest(e);peek.hidden=!t;if(!t)return;
+ const {d,i}=t;
+ peek.textContent=X[i]+' · '+(stop===3?[F.a,F.b]:[d]).map(id=>G[id].name+' '+profileNumber(G[id].values[i])+' '+unit).join(' ／ ');
+ const r=chart.getBoundingClientRect();
+ peek.style.left=Math.max(4,Math.min(r.width-peek.offsetWidth-4,e.clientX-r.left-peek.offsetWidth/2))+'px';
+ peek.style.top=(e.clientY-r.top>r.height*.42?6:r.height-peek.offsetHeight-6)+'px';
+}
+chart.addEventListener('pointerdown',e=>{if(e.isPrimary)start=[e.clientX,e.clientY]});
+chart.addEventListener('pointermove',e=>{if(e.pointerType!=='touch'&&!start)see(e)});
+chart.addEventListener('pointerleave',()=>{peek.hidden=true;start=null});
+chart.addEventListener('pointerup',e=>{
+ if(!start)return;
+ const dx=e.clientX-start[0],dy=e.clientY-start[1];start=null;
+ if(e.pointerType==='touch'&&Math.abs(dx)>54&&Math.abs(dx)>1.6*Math.abs(dy)){go(stop+(dx<0?1:-1));return}
+ if(Math.hypot(dx,dy)>12)return;
+ if(stop===3){const t=nearest(e);if(t)sample(t.i);peek.hidden=true}
+ else see(e);
+});
+chart.addEventListener('pointercancel',()=>{start=null});
+(reduce.addEventListener?reduce.addEventListener.bind(reduce,'change'):reduce.addListener.bind(reduce))(()=>{if(reduce.matches)end()});
+if(!embedded)addEventListener('hashchange',()=>go(h(),{immediate:true,hash:false}));
+window.WinterProfiles=Object.freeze({go,state:st,settle,sample});
+window.WinterScene=Object.freeze({get index(){return stop},get state(){return st()},count:4,go});
+window.__deck=Object.freeze({go,settle:()=>{end();return st()},state:st,stepCount:4});
+table(0);draw();
+})();
+
+})();</script></body></html>

@@ -14,6 +14,11 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '20'
+      - name: Studio schema, build, extraction and edit protection
+        run: npm test
+      - name: Studio browser regression (desktop, portrait and landscape)
+        if: runner.os == 'Linux'
+        run: npm run test:browser
       - name: 校验五份示例、构建并检查临时安装
         shell: bash
         run: |

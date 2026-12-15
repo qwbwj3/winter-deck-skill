@@ -1,0 +1,200 @@
+{
+  "format": "winter-edition/v2",
+  "entry": "posters",
+  "venue": "stage",
+  "title": "哪几场周末活动，\n报名最多？",
+  "subtitle": "把报名表和每次活动的海报对起来。",
+  "folio": "周末活动 · 年终回顾",
+  "edition": "2026 年度",
+  "pages": [
+    {
+      "id": "posters",
+      "type": "cover-space",
+      "title": "{{count}} 场周末活动",
+      "kicker": "周末策划组",
+      "data": {
+        "measure": "报名人次",
+        "unit": "人次",
+        "counter": "场",
+        "scope": "每报名一场计一人次，未扣除缺席。",
+        "source": "虚构活动与报名汇总，配图为原创演示海报。",
+        "byline": "城里走走　·　2026 年度活动回顾（模拟）",
+        "rule": {
+          "top": 3
+        },
+        "focusTitle": "哪 {{a}} 场报名最多？",
+        "depthTitle": "每场的报名人次",
+        "labels": [
+          "报名最多的 {{a}} 场",
+          "其余 {{b}} 场"
+        ],
+        "items": [
+          {
+            "id": "walk01",
+            "name": "沿江夜跑",
+            "date": "2026.01.03",
+            "value": 422,
+            "cover": "assets/city/walk01.jpg"
+          },
+          {
+            "id": "walk02",
+            "name": "旧书市集",
+            "date": "2026.01.10",
+            "value": 54,
+            "cover": "assets/city/walk02.jpg"
+          },
+          {
+            "id": "walk03",
+            "name": "雨中小巷",
+            "date": "2026.01.17",
+            "value": 17,
+            "cover": "assets/city/walk03.jpg"
+          },
+          {
+            "id": "walk04",
+            "name": "周末面包",
+            "date": "2026.02.07",
+            "value": 71,
+            "cover": "assets/city/walk04.jpg"
+          },
+          {
+            "id": "walk05",
+            "name": "海岸见面",
+            "date": "2026.02.14",
+            "value": 107,
+            "cover": "assets/city/walk05.jpg"
+          },
+          {
+            "id": "walk06",
+            "name": "山茶花事",
+            "date": "2026.02.21",
+            "value": 33,
+            "cover": "assets/city/walk06.jpg"
+          },
+          {
+            "id": "walk07",
+            "name": "河畔放映",
+            "date": "2026.03.07",
+            "value": 376,
+            "cover": "assets/city/walk07.jpg"
+          },
+          {
+            "id": "walk08",
+            "name": "线装手作",
+            "date": "2026.03.14",
+            "value": 19,
+            "cover": "assets/city/walk08.jpg"
+          },
+          {
+            "id": "walk09",
+            "name": "桥下音乐",
+            "date": "2026.03.21",
+            "value": 307,
+            "cover": "assets/city/walk09.jpg"
+          },
+          {
+            "id": "walk10",
+            "name": "城市候鸟",
+            "date": "2026.04.04",
+            "value": 44,
+            "cover": "assets/city/walk10.jpg"
+          },
+          {
+            "id": "walk11",
+            "name": "晨光花市",
+            "date": "2026.04.11",
+            "value": 57,
+            "cover": "assets/city/walk11.jpg"
+          },
+          {
+            "id": "walk12",
+            "name": "骑向郊外",
+            "date": "2026.04.18",
+            "value": 18,
+            "cover": "assets/city/walk12.jpg"
+          },
+          {
+            "id": "walk13",
+            "name": "旧城漫步",
+            "date": "2026.05.02",
+            "value": 89,
+            "cover": "assets/city/walk13.jpg"
+          },
+          {
+            "id": "walk14",
+            "name": "夏夜乘凉",
+            "date": "2026.05.09",
+            "value": 47,
+            "cover": "assets/city/walk14.jpg"
+          },
+          {
+            "id": "walk15",
+            "name": "风筝大会",
+            "date": "2026.05.16",
+            "value": 26,
+            "cover": "assets/city/walk15.jpg"
+          },
+          {
+            "id": "walk16",
+            "name": "日落电台",
+            "date": "2026.06.06",
+            "value": 33,
+            "cover": "assets/city/walk16.jpg"
+          },
+          {
+            "id": "walk17",
+            "name": "果园来信",
+            "date": "2026.06.13",
+            "value": 59,
+            "cover": "assets/city/walk17.jpg"
+          },
+          {
+            "id": "walk18",
+            "name": "灯下读诗",
+            "date": "2026.06.20",
+            "value": 24,
+            "cover": "assets/city/walk18.jpg"
+          },
+          {
+            "id": "walk19",
+            "name": "小巷茶话",
+            "date": "2026.07.04",
+            "value": 11,
+            "cover": "assets/city/walk19.jpg"
+          },
+          {
+            "id": "walk20",
+            "name": "窗边写生",
+            "date": "2026.07.11",
+            "value": 0,
+            "cover": "assets/city/walk20.jpg"
+          },
+          {
+            "id": "walk21",
+            "name": "山地来风",
+            "date": "2026.07.18",
+            "value": 9,
+            "cover": "assets/city/walk21.jpg"
+          },
+          {
+            "id": "walk22",
+            "name": "夜游码头",
+            "date": "2026.08.01",
+            "value": 39,
+            "cover": "assets/city/walk22.jpg"
+          }
+        ]
+      },
+      "notes": "这 22 场里有人报了不止一场，也有人报名后没到。这里只说报名人次。"
+    },
+    {
+      "id": "how",
+      "type": "statement",
+      "from": "posters",
+      "title": "{{count}} 场，共 {{total}} {{unit}}",
+      "body": "{{conclusion}}。\n{{scope}}",
+      "kicker": "回看两组",
+      "notes": "报名最多的三场从高到低排在前面。要核对单场记录，点回看作品。"
+    }
+  ]
+}

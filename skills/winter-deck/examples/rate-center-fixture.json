@@ -1,0 +1,29 @@
+{
+  "title": "两批合在一起，初检通过率是多少？",
+  "context": "验收培训 · 两批零件 · 原创练习数据",
+  "whole": "送检数",
+  "part": "通过数",
+  "rest": "未通过数",
+  "rateLabel": "初检通过率",
+  "unit": "件",
+  "factor": 1,
+  "decimals": 0,
+  "sourceName": "原创模拟检验记录",
+  "method": "两批零件不重叠，每件只计一次初检。以下是虚构训练数据，不代表实际产品。",
+  "groups": [
+    {
+      "id": "batchA",
+      "label": "甲批",
+      "total": 40,
+      "part": 36
+    },
+    {
+      "id": "batchB",
+      "label": "乙批",
+      "total": 10,
+      "part": 6
+    }
+  ],
+  "checkTotal": 50,
+  "checkPart": 42
+}

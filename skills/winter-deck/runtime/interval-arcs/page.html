@@ -1,0 +1,16 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';img-src data:;base-uri 'none';form-action 'none'"><title>并发弧谱</title><style>@@css@@</style></head><body>
+<main id="paper"><header class="mast"><b id="context"></b><div><button id="source">查看明细</button><button id="full" aria-label="切换全屏">全屏 ↗</button></div></header>
+<section class="spread"><article class="copy">
+<div class="slug"><span id="folio"></span><span id="slug"></span></div>
+<h1 id="headline"></h1>
+<section class="reading"><div class="metric"><strong id="num"></strong><span id="measure"></span></div>
+<output id="clock"></output><p id="explain"></p><p id="names"></p></section>
+<div id="probe" hidden><div><label for="probe-time">查其他时刻</label><button id="again" hidden>下一段高峰</button><button type="button" id="reset">回到首次</button></div><input id="probe-time" type="range" min="0" step="1" aria-label="选择时刻查看当时的记录"></div>
+</article>
+<figure id="plot"><svg id="arc" role="img" aria-label="每条蓝带是一条记录，橙色标出正在进行的记录"></svg>
+<div id="time-slot" hidden><section id="time-detail" hidden aria-label="短时段放大，橙色为这些记录同时进行的时间"></section></div><figcaption><span id="how"></span><b id="track-read"></b></figcaption>
+<div id="history" aria-hidden="true"><div id="columns"></div><i id="needle"></i></div>
+<div id="axis"><span id="first"></span><span id="last"></span></div></figure>
+</section><footer><nav id="stations" aria-label="查看时间段"></nav><div class="ctl"><button id="prev" aria-label="上一步">←</button><button id="next">下一步 →</button></div></footer></main>
+<dialog id="ledger" aria-labelledby="ledgerTitle"><div class="ledgerTop"><h2 id="ledgerTitle">起止时间与状态</h2><form method="dialog"><button class="close" type="submit">关闭 ×</button></form></div><div class="tabwrap" tabindex="0"><details><summary>统计口径与来源</summary><p id="method"></p><p id="window"></p><p><a id="ref" target="_blank" rel="noopener noreferrer"></a></p></details><table><caption id="caption"></caption><thead><tr><th>编号</th><th>记录</th><th>开始</th><th>结束</th><th>起止时间</th><th id="atHead">状态</th></tr></thead><tbody id="rows"></tbody></table></div></dialog>
+<script id="arcb" type="application/json">@@json@@</script><script>@@script@@</script></body></html>

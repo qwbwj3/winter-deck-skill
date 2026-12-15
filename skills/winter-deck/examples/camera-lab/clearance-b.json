@@ -1,0 +1,12 @@
+{
+  "kind": "clearance",
+  "title": "外壳合上时，两条线槽会相撞吗？",
+  "context": "结构样机 · 斜交的两条走线通道",
+  "source": "原创建模练习 CL-B。单位为毫米，使用简化的水平矩形外包络，并非某款设备的拆机实测。",
+  "unit": "mm",
+  "required": 0.6,
+  "runs": [
+    {"label":"底壳导槽","start":[-23,0],"end":[26,0],"width":6,"height":6.2,"depth":2.4},
+    {"label":"盖板导槽","start":[-16,-17],"end":[16,17],"width":5.2,"height":8.2,"depth":2.4}
+  ]
+}

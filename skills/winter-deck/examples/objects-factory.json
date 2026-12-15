@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "title": "48 分钟是这一次的换模时长吗？",
+  "context": "生产组 · 年度述职演练",
+  "question": "先分清单次记录和平均用时，再核对这张截图能证明什么。",
+  "defaultCard": "one",
+  "mode": "combined",
+  "cards": [
+    {
+      "id": "avg",
+      "title": "平均一次",
+      "kicker": "看汇总",
+      "summary": "这里统计的范围是什么？",
+      "image": {
+        "file": "assets/img/mes-downtime.png",
+        "alt": "L4 冲压线停机示意，汇总和单次记录分栏展示。"
+      },
+      "source": {
+        "label": "Winter Deck · 停机记录教学示意",
+        "url": "随包原件：examples/assets/img/mes-downtime.png"
+      },
+      "focus": {
+        "rect": [
+          0.784,
+          0.247,
+          0.1,
+          0.086
+        ],
+        "label": "平均单次换模",
+        "note": "48 分钟是换模的单次平均时长。"
+      }
+    },
+    {
+      "id": "one",
+      "title": "夜班这次",
+      "kicker": "看明细",
+      "summary": "第一行记的是哪次换模？用了多久？",
+      "image": {
+        "file": "assets/img/mes-downtime.png",
+        "alt": "L4 冲压线停机示意，汇总和单次记录分栏展示。"
+      },
+      "source": {
+        "label": "Winter Deck · 停机记录教学示意",
+        "url": "随包原件：examples/assets/img/mes-downtime.png"
+      },
+      "focus": {
+        "rect": [
+          0.834,
+          0.372,
+          0.061,
+          0.091
+        ],
+        "label": "首行停机时长",
+        "note": "不是。夜班这次是 52 分钟，48 分钟是单次换模的平均用时。"
+      }
+    },
+    {
+      "id": "page",
+      "title": "记录总数",
+      "kicker": "看分页",
+      "summary": "凭这十行能复算整个季度的平均值吗？",
+      "image": {
+        "file": "assets/img/mes-downtime.png",
+        "alt": "L4 冲压线停机示意，汇总和单次记录分栏展示。"
+      },
+      "source": {
+        "label": "Winter Deck · 停机记录教学示意",
+        "url": "随包原件：examples/assets/img/mes-downtime.png"
+      },
+      "focus": {
+        "rect": [
+          0.14,
+          0.926,
+          0.104,
+          0.028
+        ],
+        "label": "当前页与总数",
+        "note": "这里共 214 条，当前只显示第一页，不能从这十行复算整个季度。"
+      }
+    }
+  ]
+}

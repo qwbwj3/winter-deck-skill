@@ -1,0 +1,198 @@
+{
+  "format": "winter-edition/v2",
+  "title": "更贵、也更慢，\n为什么还要留？",
+  "subtitle": "同一票货，除了运费和用时，还得看能不能准点到。",
+  "folio": "方案筛选",
+  "edition": "两道选择题  /  教学样本",
+  "notes": "先请大家只按前两项选一次，告诉大家这不是最终推荐。",
+  "pages": [
+    {
+      "id": "parcel",
+      "type": "study",
+      "kicker": "配送方案",
+      "data": {
+        "kind": "pareto",
+        "title": "选配送商，{{alternative}}还值得考虑吗？",
+        "context": "同一出发地、目的地、包裹和承诺时限，比较五条虚构配送线路。用时是平均耗时；准点率按承诺时限统计。只按表中三项初筛，不替客户决定偏好。",
+        "source": "原创教学数据。五个名称、费用、平均用时、准点率均为设定，不对应真实承运商或运营记录。",
+        "axes": [
+          {
+            "label": "运费",
+            "unit": "元",
+            "direction": "min"
+          },
+          {
+            "label": "用时",
+            "unit": "小时",
+            "direction": "min"
+          },
+          {
+            "label": "准点率",
+            "unit": "%",
+            "direction": "max"
+          }
+        ],
+        "options": [
+          {
+            "id": "morning",
+            "label": "晨达",
+            "values": [
+              9,
+              24,
+              91
+            ]
+          },
+          {
+            "id": "steady",
+            "label": "稳达",
+            "values": [
+              12,
+              36,
+              98
+            ]
+          },
+          {
+            "id": "combined",
+            "label": "联运",
+            "values": [
+              14,
+              48,
+              88
+            ]
+          },
+          {
+            "id": "express",
+            "label": "特急",
+            "values": [
+              16,
+              12,
+              94
+            ]
+          },
+          {
+            "id": "economy",
+            "label": "平邮",
+            "values": [
+              7,
+              42,
+              90
+            ]
+          }
+        ],
+        "pair": [
+          "morning",
+          "steady"
+        ]
+      },
+      "notes": "正面同时比较运费与平均耗时。把准点率转到眼前，观察原先落后的方案。",
+      "title": "选配送商，为什么不能先排除{{alternative}}？"
+    },
+    {
+      "id": "rule",
+      "type": "statement",
+      "kicker": "筛选边界",
+      "title": "只凭准点率最高，不能选定配送商",
+      "body": "先问：有没有另一家，运费、用时、准点率三项都不差，至少一项还更好？有，才可以先排除这家。",
+      "notes": "三项之外还有不同约束时，先补条件。",
+      "from": "parcel",
+      "stop": 2
+    },
+    {
+      "id": "lamps",
+      "type": "study",
+      "kicker": "展灯初选",
+      "data": {
+        "kind": "pareto",
+        "title": "选展灯，只看光通量和显色吗？",
+        "context": "五套示教灯具在同一工况下比较；光通量和一般显色指数越大越好，输入功率越小越好。只做三项初筛，不涉及安装、供电方案或选购建议。",
+        "source": "原创教学样本。名称与指标均为假设，并非商品规格、试验记录或照明标准。",
+        "axes": [
+          {
+            "label": "光通量",
+            "unit": "lm",
+            "direction": "max"
+          },
+          {
+            "label": "显色指数",
+            "unit": "Ra",
+            "direction": "max"
+          },
+          {
+            "label": "功率",
+            "unit": "W",
+            "direction": "min"
+          }
+        ],
+        "options": [
+          {
+            "id": "rich",
+            "label": "高显灯",
+            "values": [
+              1260,
+              97,
+              24
+            ]
+          },
+          {
+            "id": "spare",
+            "label": "旧样灯",
+            "values": [
+              990,
+              85,
+              22
+            ]
+          },
+          {
+            "id": "booth",
+            "label": "展厅灯",
+            "values": [
+              1450,
+              93,
+              19
+            ]
+          },
+          {
+            "id": "portable",
+            "label": "便携灯",
+            "values": [
+              1180,
+              90,
+              11
+            ]
+          },
+          {
+            "id": "bright",
+            "label": "强光灯",
+            "values": [
+              1660,
+              87,
+              21
+            ]
+          }
+        ],
+        "pair": [
+          "booth",
+          "portable"
+        ]
+      },
+      "notes": "第一题第三项越高越好，这次输入功率越低越好。别把码尺反着读。"
+    },
+    {
+      "id": "actions",
+      "type": "decide",
+      "kicker": "下一步",
+      "title": "这一步能排除谁，不能选定谁？",
+      "items": [
+        {
+          "head": "先去掉全面落后的方案",
+          "body": "只拿同一个对手来比。三项都不如它，或有几项打平、其余都不如它，就先去掉。"
+        },
+        {
+          "head": "再说最不能牺牲哪一项",
+          "body": "比如灯具要跟人外出，续航可能更重要；放在固定展位，对显色的要求可能更高。"
+        }
+      ],
+      "notes": "灯具题不作实际安装或购买建议。"
+    }
+  ]
+}

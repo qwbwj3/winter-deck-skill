@@ -10,9 +10,9 @@
     "ink": "#1D1D1F",
     "muted": "#68686F",
     "dim": "#73737C",
-    "neutral": "#8E8E93",
-    "ok": "#34C759",
-    "bad": "#FF8D28",
+    "neutral": "#596881",
+    "ok": "#127C61",
+    "bad": "#C96326",
     "accent": "#0071E3",
     "quiet": "#73737C",
     "ghost": "#73737C",
@@ -23,26 +23,26 @@
     "dust": "#8E8E93",
     "shadow": "rgba(255,255,255,.75)",
     "badSoft": "rgba(255,141,40,.14)",
-    "okName": "绿色",
+    "okName": "青绿色",
     "badName": "橙色"
   },
   "material": {
     "color": "#FFFFFF",
-    "metalness": 0.0,
-    "roughness": 0.36,
-    "clearcoat": 0.25,
+    "metalness": 0.12,
+    "roughness": 0.35,
+    "clearcoat": 0.66,
     "rim": 0.12,
-    "sheen": 0.0,
-    "base": 0.0,
-    "grad": 0.18,
+    "sheen": 0,
+    "base": 0,
+    "grad": 0.09,
     "glow": 1,
-    "capBoost": 1.0,
-    "tint": 1.0,
-    "emis": 0.07
+    "capBoost": 1,
+    "tint": 0.93,
+    "emis": 0.05
   },
   "floor": {
     "color": "#FBFBFD",
-    "metalness": 0.0,
+    "metalness": 0,
     "roughness": 0.5,
     "reflection": 0,
     "grid": 0,
@@ -51,10 +51,10 @@
     "env": 0.35
   },
   "light": {
-    "env": 0.75,
+    "env": 0.64,
     "key": "#FFFFFF",
-    "keyIntensity": 1.35,
-    "exposure": 1.0,
+    "keyIntensity": 1.19,
+    "exposure": 1,
     "fog": 0.02,
     "vignette": 0,
     "textMask": 0.5,
@@ -68,8 +68,8 @@
     "threshold": 0.95
   },
   "image": {
-    "grade": 0.0,
-    "shotDim": 1.0
+    "grade": 0,
+    "shotDim": 1
   },
   "motion": {
     "camK": 9,

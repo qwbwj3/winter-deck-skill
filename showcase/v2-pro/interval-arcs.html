@@ -1,0 +1,703 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';img-src data:;base-uri 'none';form-action 'none'"><title>并发弧谱</title><style>:root{
+  --night:#0b1224;--night-mid:#121e3a;--night-hi:#1f3563;
+  --ink:#f2f5fb;--grey:#b8c7e0;--soft:#879cc2;--signal:#ff8b62;
+  --rule:rgba(168,198,248,.18);--rule-strong:rgba(168,198,248,.34);
+  --sans:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;
+  --mono:ui-monospace,'SF Mono',Menlo,'PingFang SC',sans-serif;
+  font:16px/1.5 var(--sans);color:var(--ink);background:var(--night);color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100svh;
+  background:
+    radial-gradient(ellipse 75% 65% at 72% 44%,rgba(37,68,128,.62) 0%,rgba(18,31,61,.85) 48%,var(--night) 82%),
+    linear-gradient(180deg,#0e1830 0%,#080d1b 100%);
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit;cursor:pointer;background:transparent;border:0;transition:color .2s ease,background-color .2s ease,border-color .2s ease,transform .16s ease,box-shadow .2s ease}
+button:disabled{opacity:.3;cursor:default;transform:none}
+button:focus-visible,a:focus-visible{outline:2px solid var(--signal);outline-offset:4px}
+
+dialog{width:min(780px,94vw);padding:25px 28px;border:1px solid rgba(168,198,248,.34);border-radius:14px;background:#13203a;color:var(--ink);max-height:86svh;box-shadow:0 24px 90px rgba(3,8,22,.82)}
+dialog::backdrop{background:rgba(4,9,24,.8);backdrop-filter:blur(5px)}
+.close{float:right;padding:5px 9px;font-size:12px}
+.label{color:var(--signal);margin:3px 0}
+dialog h2{margin:6px 0}
+dialog p{font-size:14px;color:#d2dbea}
+a{color:#c4dbff;text-underline-offset:3px}
+.tabwrap{overflow:auto;max-height:45vh;border:1px solid var(--rule);border-radius:8px;margin-top:8px}
+table{font-variant-numeric:tabular-nums;border-collapse:collapse;width:100%;font-size:13px}
+caption{text-align:left;color:var(--grey);margin-bottom:7px}
+td,th{padding:6px 9px;border-bottom:1px solid var(--rule);text-align:left;white-space:nowrap}
+th{background:rgba(168,198,248,.08)}
+tr[data-active=true] td:last-child{color:var(--signal);font-weight:650}
+.track{display:block;position:relative;width:clamp(85px,15vw,160px);height:10px;background:#203252;border-radius:3px}
+.segment{display:block;position:absolute;top:2px;height:6px;background:#8ea7da;border-radius:2px}
+.needle{display:block;position:absolute;top:-2px;width:1.5px;height:14px;background:var(--signal)}
+[data-active=true] .segment{background:#f0c4ae}
+
+[hidden]{display:none!important}
+#paper{height:100svh;min-height:325px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;max-width:2048px;margin:auto;padding:0 5vw;--step:clamp(13px,1.17vw,23px);font-variant-numeric:tabular-nums}
+.mast,footer,.ctl,#stations,.slug,.metric,#probe>div,figcaption,#axis{display:flex;align-items:center;gap:.75em}
+.mast,footer,#probe>div,figcaption,#axis{justify-content:space-between}
+.mast,footer{font-size:var(--step);height:clamp(48px,8.5vh,84px);line-height:1.3;letter-spacing:.025em}
+#context{font-weight:540;overflow-wrap:anywhere;max-width:70%}
+.mast{border-bottom:1px solid var(--rule-strong)}
+.mast>div{display:flex;gap:1em;white-space:nowrap}
+footer{border-top:1px solid var(--rule)}
+.mast button,.ctl button,#stations button,.close{padding:.44em .6em;color:var(--grey)}
+.ctl button,.close{border:1px solid var(--rule-strong);border-radius:6px}
+.ctl #next{background:var(--ink);color:var(--night);font-weight:680}
+#stations button{border-bottom:2px solid transparent}
+#stations [aria-current=true],button:hover:not(:disabled){color:var(--signal);border-color:currentColor}
+.spread{display:grid;min-height:0;grid-template-columns:42% minmax(0,1fr);align-items:center;column-gap:2%;padding:2.4vh 0}
+.copy{min-width:0;max-height:100%;overflow:auto;scrollbar-width:thin;padding:1.1vh 1vw 1.5vh 0}
+.slug{font-size:clamp(14px,1.3vw,28px);letter-spacing:.09em;color:var(--grey);font-weight:570}
+#folio{font:600 1em/1 var(--mono);color:var(--signal)}
+#slug{display:flex;align-items:center;gap:.7em}
+#slug:before{content:'';width:1.75em;height:1px;background:currentColor}
+h1{font:730 min(4.2vw,8.1vh)/1.16 var(--sans);letter-spacing:-.04em;margin:2vh 0 3vh;overflow-wrap:anywhere;text-wrap:balance;word-break:auto}
+[data-long=true] h1{font-size:min(3.25vw,6.6vh)}
+.metric{align-items:baseline;gap:1.1vw;flex-wrap:wrap}
+#num{font:620 min(7.5vw,13.3vh)/1.05 var(--sans);letter-spacing:-.055em;color:#a8caff}
+#measure{font:550 min(1.48vw,2.9vh)/1.35 var(--sans);color:var(--grey);overflow-wrap:anywhere}
+[data-station="1"] #num{font-size:min(12.5vw,21vh);color:var(--signal)}
+[data-station="1"] #measure{font-size:min(2.26vw,4vh);color:var(--ink)}
+#clock{display:block;font:590 min(2.3vw,4.25vh)/1.37 var(--mono);letter-spacing:-.05em;margin-top:1vh}
+#clock[data-days=true]{font-size:min(1.75vw,3vh)}
+#explain,#names{margin:1.25vh 0 0;font-size:min(1.55vw,2.88vh);line-height:1.52;text-wrap:pretty;overflow-wrap:anywhere}
+#names{font-weight:580;color:var(--ink);margin-top:.65vh}
+#explain{color:var(--grey)}
+[data-mode=now] #explain{font:500 var(--step)/1.46 var(--mono)}
+#probe{border-top:1px solid var(--rule-strong);margin-top:2.25vh;padding:.7em .15em .1em;font-size:var(--step);color:var(--grey)}
+#probe button{font-weight:520;color:var(--signal);padding:4px 0}
+#probe button:disabled{opacity:.52;color:var(--grey)}
+#probe-time{display:block;cursor:ew-resize;accent-color:var(--signal);width:100%;margin:.3em 0 0;height:22px}
+#plot{align-self:stretch;min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) auto min(6.4vh,52px) auto;margin:0;padding:1.2vh 2vw 1.35vh;color:#eef5ff}
+#arc{width:100%;height:100%;min-height:0;display:block;overflow:hidden;touch-action:pan-y}
+figcaption,#axis{color:#c5d8f2;font:520 var(--step)/1.38 var(--sans);padding:.4em 0;gap:.5em}
+#track-read{color:#edf5ff;font-weight:610}
+#axis{font:550 clamp(12px,1.02vw,21px)/1.25 var(--mono);padding-bottom:.1em}
+#history{position:relative;border-bottom:1px solid #91a9ce}
+#columns i{position:absolute;bottom:0;background:linear-gradient(0deg,#3052a58c,#679defaa);border-top:2px solid #a4c4ff}
+#columns i[data-on=true]{border-color:#ffd4ab;background:linear-gradient(#ff955c,#ba5341)}
+#needle{position:absolute;height:108%;bottom:0;width:2px;background:#ffb076;box-shadow:0 0 8px #ff985777}
+#needle:before{content:'';position:absolute;left:-.19em;top:0;width:.49em;aspect-ratio:1;background:#ffe0c4;border-radius:50%}
+@media(max-aspect-ratio:1/1){
+ #paper{display:flex;flex-direction:column;height:auto;min-height:100svh;padding:0 4vw;--step:clamp(12px,3.5vw,18px)}
+ .mast,footer{font-size:clamp(11px,3vw,17px);height:auto;min-height:44px;padding:6px 0;gap:.3em}
+ .mast>div,.ctl,#stations{gap:.25em}
+ .spread{display:flex;flex-direction:column;flex:1;align-items:stretch;gap:1vh;padding:1.5vh 0}
+ .copy{display:grid;grid-template-columns:1fr auto;align-items:center;gap:.4vh 2vw;padding:0;overflow:visible;max-height:none}
+ .slug{font-size:clamp(11px,3vw,15px);grid-column:1/-1}
+ h1,[data-long=true] h1{font-size:clamp(23px,6.9vw,40px);margin:.25vh 0;text-wrap:pretty;grid-row:2}
+ .reading{display:contents}
+ .metric{grid-column:2;grid-row:2;display:flex;flex-direction:column;gap:0;align-items:flex-end;max-width:42vw}
+ #num{font-size:clamp(30px,9.2vw,50px)}
+ [data-station="1"] #num{font-size:clamp(42px,13vw,74px)}
+ #measure,[data-station="1"] #measure{font-size:var(--step)}
+ #clock,#clock[data-days=true]{grid-column:1/-1;font-size:clamp(15px,5vw,27px);margin:.25vh 0 0}
+ #explain,#names{grid-column:1/-1;font-size:clamp(14px,3.9vw,20px);margin:0}
+ #probe{grid-column:1/-1;padding:.1em .2em 0;margin-top:.5vh}
+ #probe-time{margin:0}
+ #plot{flex:1;padding:.4vh 3vw;min-height:clamp(242px,38svh,540px);grid-template-rows:minmax(155px,1fr) auto 3.4vh auto}
+ #arc{height:100%;max-height:49svh}
+ figcaption,#axis{font-size:clamp(11px,3vw,17px);padding:.15em 0}
+ dialog{padding:15px}
+}
+@media(max-height:535px) and (orientation:landscape){
+ #paper{--step:clamp(10px,1.55vw,14px);padding:0 3.7vw}
+ .mast,footer{height:10vh}
+ .spread{padding:1vh 0;grid-template-columns:43% minmax(0,1fr)}
+ .slug{font-size:var(--step)}
+ h1,[data-long=true] h1{font-size:min(3.5vw,7.2vh);margin:1vh 0}
+ #num{font-size:11.5vh}
+ [data-station="1"] #num{font-size:14vh}
+ #clock{margin-top:.5vh;font-size:4.2vh}
+ #explain,#names{margin:.5vh 0 0;font-size:clamp(12px,3.4vh,18px)}
+ #probe{margin-top:1vh;padding:.1em .2em}
+ #probe-time{height:17px;margin:0}
+ figcaption,#axis{font-size:11px;padding:.1em 0}
+}
+#paper{grid-template-rows:auto minmax(0,1fr) auto}
+.spread{grid-template-rows:minmax(0,1fr)}
+#paper[data-station="1"] .copy{padding-block:0}
+#headline{white-space:pre-line}
+#names span{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+@media(min-aspect-ratio:1.01/1){
+ #paper[data-station="1"] #num{font-size:min(11vw,17vh)}
+ #paper .copy{overflow-x:hidden}
+ #paper[data-station="1"] h1{margin:.26em 0 .34em}
+ #paper[data-station="1"] #clock{margin-top:.6vh}
+ #paper[data-station="1"] #explain{margin-top:.6vh}
+ #paper[data-station="1"] .reading{padding-top:.85vh}
+}
+@media(max-width:375px) and (max-height:650px) and (orientation:portrait){
+ #paper{--step:11px}
+ .mast,footer{min-height:35px;padding:3px 0}
+ .copy{gap:.25vh 1vw}
+ .spread{padding:6px 0;gap:3px}
+ #plot{min-height:190px;grid-template-rows:minmax(125px,1fr) auto 3vh auto}
+ h1,[data-long=true] h1{font-size:21px}
+ [data-station="1"] #num{font-size:36px}
+ #explain,#names{font-size:13px}
+ #stations button{padding:.45em .38em}
+}
+#paper[data-mode=all] #num{font-weight:690;font-size:min(10.2vw,16vh);color:var(--signal)}
+#paper[data-mode=all] #measure,#paper[data-mode=tail] #measure{font-size:min(2vw,3.55vh);color:var(--ink);font-weight:620}
+#paper[data-mode=all] h1{margin:1.65vh 0 1.7vh}
+#paper[data-mode=all] #clock{margin-top:.6vh}
+dialog{border-radius:6px}
+dialog .close{font-size:14px}
+#rows td:nth-child(2){white-space:normal;overflow-wrap:anywhere}
+@media(max-aspect-ratio:1/1){
+ #paper[data-mode=all] h1{grid-column:1/-1;margin:.35vh 0 .55vh;text-wrap:balance}
+ #paper[data-mode=all] .metric{grid-column:1/-1;grid-row:3;display:flex;align-items:baseline;flex-direction:row;gap:2.2vw;max-width:none}
+ #paper[data-mode=all] #num{font-size:clamp(39px,10.5vw,60px)}
+ #paper[data-mode=all] #measure{font-size:clamp(17px,4.4vw,27px)}
+ #paper[data-mode=tail] #measure{font-size:var(--step)}
+ #paper[data-mode=all] #clock{margin:.1em 0}
+}
+@media(max-width:735px){
+ dialog h2{font-size:1.23em;text-wrap:balance}
+ dialog .close{min-height:35px;position:sticky;top:0;background:#13203a}
+ .tabwrap{padding:0 8px;max-height:46svh}
+ table,tbody,caption{display:block}
+ caption{position:sticky;top:0;background:#13203a;z-index:1;font-weight:670;line-height:1.45;margin:0;padding:.72em 0}
+ thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+ tbody tr{display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;gap:.2em .54em;border-block-start:1px solid var(--rule);padding:.62em .25em}
+ tbody td{padding:0;border:none;min-width:0;white-space:normal}
+ tbody td:first-child{color:var(--grey);font-size:12px}
+ tbody td:nth-child(2){font-size:14px;font-weight:650}
+ tbody td:last-child{grid-area:1/3}
+ tbody td:nth-child(3){grid-area:2/1/3/3}
+ tbody td:nth-child(4){grid-area:2/3;text-align:right}
+ tbody td:nth-child(3)::before{content:"开始 ";color:var(--grey)}
+ tbody td:nth-child(4)::before{content:"结束 ";color:var(--grey)}
+ tbody td:nth-child(5){grid-area:3/1/4/-1;padding-top:4px}
+ .track{width:100%}
+}
+#ledger[open]{display:flex;flex-direction:column;overflow:hidden;max-height:89svh}
+.ledgerTop{display:flex;justify-content:space-between;align-items:center;gap:1em}
+.ledgerTop h2{font-size:clamp(18px,2vw,26px)}
+.ledgerTop form{flex:none}
+.tabwrap{max-height:68svh;overscroll-behavior:contain;scrollbar-width:thin;padding-inline:8px;scrollbar-color:#657999 transparent}
+.tabwrap details{padding:.65em 0;border-bottom:1px solid var(--rule);color:#cddff9}
+.tabwrap summary{cursor:pointer;font-size:14px}
+.tabwrap caption{position:sticky;top:0;z-index:1;background:#13203a;color:#fff1d9;font-size:clamp(14px,1.2vw,19px);font-weight:650;padding:.6em 0 .72em;line-height:1.5}
+#rows tr[data-active=true]{background:#ffd2b509}
+#rows td:nth-child(4){padding-right:.12em}
+@media(min-width:736px){
+ #ledger{width:min(920px,94vw)}
+ #ledger table{font-size:clamp(14px,1.08vw,16px)}
+}
+
+/* A separate true-scale strip for a short event. The full baseline remains. */
+#plot:has(#time-slot:not([hidden])){grid-template-rows:minmax(0,1fr) auto auto min(6.4vh,52px) auto}
+#time-slot{min-width:0;min-height:0;display:flow-root;overflow:hidden}
+#time-detail{font:530 var(--step)/1.38 var(--sans);color:#dbe8ff;border-block:1px solid #b9d3ff4f;padding:.48em 0;margin:.32em 0}
+#time-detail header{display:flex;align-items:baseline;justify-content:space-between;padding-bottom:.31em;gap:1em}
+#time-detail header b{color:#ffbc88;font-weight:670}
+#time-detail time{font:540 .94em/1.27 var(--mono)}
+#time-detail div{display:grid;grid-template-columns:minmax(4em,21%) minmax(0,1fr);gap:.5em;align-items:center}
+#time-detail span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#time-detail i{position:relative;display:block;height:.62em;background:#a3bdf51a}
+#time-detail i>*{position:absolute;inset-block:0;background:#83afff}
+#time-detail i>b{background:#ffa367}
+@media(max-aspect-ratio:1/1){
+ #plot:has(#time-slot:not([hidden])){grid-template-rows:minmax(128px,1fr) auto auto 3.4vh auto}
+ #time-detail{font-size:clamp(12px,3.4vw,18px)}
+ #time-detail header{gap:.2em}#time-detail time{font-size:.87em}
+}
+@media(max-height:580px){
+ #time-detail{margin:0;padding:.18em 0;font-size:clamp(11px,2.9svh,14px);line-height:1.13}
+ #time-detail header{padding-bottom:.2em}
+ #plot:has(#time-slot:not([hidden])){grid-template-rows:minmax(84px,1fr) auto auto 3vh auto}
+}
+
+/* At a small vertical viewport the time magnifier must share space with
+   the same figure. A scaled SVG's preferred height is not a text minimum. */
+@media(max-aspect-ratio:1/1) and (max-height:700px){
+ #paper{height:100svh;min-height:min(100svh,530px)}
+ #paper>.mast,#paper>footer,#paper .copy{flex:0 0 auto}
+ #paper .spread{flex:1 1 0px;min-height:min-content}
+ #paper #plot{flex:1 1 0px;min-height:183px}
+ #paper #plot #arc{min-height:0;contain:size}
+ #paper #plot:has(#time-slot:not([hidden])){min-height:215px;grid-template-rows:minmax(99px,1fr) auto auto 3vh auto}
+ #paper .copy .reading{margin-top:0}
+ #paper #time-detail{margin:0;padding:.17em 0;font-size:12px;line-height:1.16}
+ #paper #time-detail header{padding-bottom:.16em}
+ #paper #time-detail time{font-size:11px}
+}
+@media(min-width:761px) and (max-height:400px) and (orientation:landscape){
+ html[data-edition] #paper .spread .copy .reading{margin-top:1px;padding-block:3px}
+ html[data-edition] #paper .spread .copy #probe{padding-block:0}
+ html[data-edition] #paper .spread .copy #probe button{padding-block:2px}
+}
+
+@media(max-aspect-ratio:1/1) and (min-height:701px){
+ #paper:has(#time-slot:not([hidden])){height:100svh}
+ #paper:has(#time-slot:not([hidden]))>.spread{flex:1 1 0}
+ #plot:has(#time-slot:not([hidden])) #arc{min-height:0;contain:size}
+}
+</style></head><body>
+<main id="paper"><header class="mast"><b id="context"></b><div><button id="source">查看明细</button><button id="full" aria-label="切换全屏">全屏 ↗</button></div></header>
+<section class="spread"><article class="copy">
+<div class="slug"><span id="folio"></span><span id="slug"></span></div>
+<h1 id="headline"></h1>
+<section class="reading"><div class="metric"><strong id="num"></strong><span id="measure"></span></div>
+<output id="clock"></output><p id="explain"></p><p id="names"></p></section>
+<div id="probe" hidden><div><label for="probe-time">查其他时刻</label><button id="again" hidden>下一段高峰</button><button type="button" id="reset">回到首次</button></div><input id="probe-time" type="range" min="0" step="1" aria-label="选择时刻查看当时的记录"></div>
+</article>
+<figure id="plot"><svg id="arc" role="img" aria-label="每条蓝带是一条记录，橙色标出正在进行的记录"></svg>
+<div id="time-slot" hidden><section id="time-detail" hidden aria-label="短时段放大，橙色为这些记录同时进行的时间"></section></div><figcaption><span id="how"></span><b id="track-read"></b></figcaption>
+<div id="history" aria-hidden="true"><div id="columns"></div><i id="needle"></i></div>
+<div id="axis"><span id="first"></span><span id="last"></span></div></figure>
+</section><footer><nav id="stations" aria-label="查看时间段"></nav><div class="ctl"><button id="prev" aria-label="上一步">←</button><button id="next">下一步 →</button></div></footer></main>
+<dialog id="ledger" aria-labelledby="ledgerTitle"><div class="ledgerTop"><h2 id="ledgerTitle">起止时间与状态</h2><form method="dialog"><button class="close" type="submit">关闭 ×</button></form></div><div class="tabwrap" tabindex="0"><details><summary>统计口径与来源</summary><p id="method"></p><p id="window"></p><p><a id="ref" target="_blank" rel="noopener noreferrer"></a></p></details><table><caption id="caption"></caption><thead><tr><th>编号</th><th>记录</th><th>开始</th><th>结束</th><th>起止时间</th><th id="atHead">状态</th></tr></thead><tbody id="rows"></tbody></table></div></dialog>
+<script id="arcb" type="application/json">{"title":"一次交稿，哪些工序同时在做？","context":"制作排程练习 · A 班 · 原创示意数据","noun":"工序","unit":"道","zone":"本地时间","origin":"09:00:00","sourceName":"原创排程练习（虚构操作记录）","method":"仅用于演示。同一批次的七道工序，时间按记录开始至结束计算；结束的那一秒不再计入。工序允许同时进行，不代表岗位人数。","rows":[{"id":"A01","label":"接收原稿","start":0,"end":120},{"id":"A02","label":"版面整理","start":60,"end":1320},{"id":"A03","label":"图像调整","start":180,"end":840},{"id":"A04","label":"字词校对","start":300,"end":1080},{"id":"A05","label":"图注核查","start":390,"end":780},{"id":"A06","label":"合版复查","start":1380,"end":1620},{"id":"A07","label":"确认交稿","start":1680,"end":1830}]}</script><script>const measureIntervals=(function measure(d){
+ const need=(cond,m)=>{if(!cond)throw Error(m)};
+ for(const key of ['title','context','noun','unit','zone','origin','sourceName','method'])need(typeof d?.[key]==='string'&&d[key].trim(),'缺少 '+key);
+ need(/^\d\d:\d\d:\d\d$/.test(d.origin),'时钟原点需要 HH:MM:SS');const [h,m,s]=d.origin.split(':').map(Number);need(h<24&&m<60&&s<60,'时钟原点超出范围');
+ if(d.sourceUrl!==undefined){need(typeof d.sourceUrl==='string'&&d.sourceUrl.trim().length>0,'来源地址不可为空');const url=new URL(d.sourceUrl);need(['https:','http:'].includes(url.protocol)&&!url.username&&!url.password,'原始来源需要 http(s)');}
+ need(Array.isArray(d.rows)&&d.rows.length>=2&&d.rows.length<=24,'样式适用于2–24条区间；超出请先按业务范围限定');
+ need(d.rows.every(r=>r&&typeof r.id==='string'&&/^[A-Za-z][\w-]{0,23}$/.test(r.id)&&typeof r.label==='string'&&r.label.trim()&&Number.isSafeInteger(r.start)&&Number.isSafeInteger(r.end)&&r.start>=0&&r.end>r.start&&r.end<604800),'每条区间须有唯一编号、标签和七日内的正秒长');
+ need(new Set(d.rows.map(r=>r.id)).size===d.rows.length&&Math.min(...d.rows.map(r=>r.start))===0,'编号不可重复，原点须为最早开始');
+ const times=[...new Set(d.rows.flatMap(r=>[r.start,r.end]))].sort((a,b)=>a-b);
+ const segments=times.slice(0,-1).map((a,i)=>({start:a,end:times[i+1],ids:d.rows.filter(r=>r.start<=a&&r.end>a).map(r=>r.id)}));
+ // A record is not a person, shop or device. A distinct-object question
+ // needs an explicit business key for EVERY row, never a label heuristic.
+ const grouped=d.entity!==undefined;
+ const text=(s,n)=>typeof s==='string'&&s===s.trim()&&s.length>0&&[...s].length<=n;
+ need(d.peakTitle===undefined||text(d.peakTitle,38),'高峰标题请用不超过 38 字的短句');
+ if(grouped){
+  need(text(d.entity?.noun,12)&&text(d.entity?.unit,6),'请写明按什么对象去重以及它的单位');
+  need(d.rows.every(r=>text(r.entityId,64)&&text(r.entityLabel,36)),'按对象计数时，每条记录都要有对象编号和名称');
+  const keys=new Map(),names=new Map();
+  for(const r of d.rows){
+   const id=r.entityId.normalize('NFC'),name=r.entityLabel.normalize('NFC');
+   need((keys.get(id)??name)===name&&(names.get(name)??id)===id,'同一对象的编号和名称需一一对应');
+   keys.set(id,name);names.set(name,id);
+  }
+ }else need(d.rows.every(r=>r.entityId===undefined&&r.entityLabel===undefined),'有对象编号，请补充 entity 计数口径；不要把场次当对象数');
+ const byId=new Map(d.rows.map(r=>[r.id,r]));
+ const count=ids=>grouped?new Set(ids.map(id=>byId.get(id).entityId.normalize('NFC'))).size:ids.length;
+ for(const t of segments)t.count=count(t.ids);
+ const peak=Math.max(...segments.map(t=>t.count)),peaks=segments.filter(t=>t.count===peak);
+ // A change of members is a new inspection stop, but it does not
+ // interrupt a continuous period at maximum load.
+ const peakWindows=[];
+ for(const event of peaks){
+  const old=peakWindows.at(-1);
+  if(old&&old.end===event.start)old.end=event.end;
+  else peakWindows.push({start:event.start,end:event.end})
+ }
+ const first=peaks[0],last=segments.at(-1),span=times.at(-1),sum=d.rows.reduce((n,r)=>n+r.end-r.start,0);
+ need(segments.reduce((v,x)=>v+(x.end-x.start)*x.ids.length,0)===sum,'截面数量的时间积分与原始时长不符');
+ return {span,sum,peak,peaks,peakWindows,grouped,peakStart:first.start,peakEnd:first.end,peakAt:(first.start+first.end)/2,peakIds:first.ids,tailStart:last.start,tailEnd:span,tailAt:(last.start+span)/2,tailIds:last.ids,lastIds:d.rows.filter(r=>r.end===span).map(r=>r.id),segments};
+});
+/* The surface mesh is the dataset: a fixed angle maps to exactly one time on
+   every layer. Project once in orthographic 3D and paint far-to-near. Persistent
+   local SVG face instances make the cut and the temporal intervals reversible. */
+(()=>{
+'use strict';
+const NS='http://www.w3.org/2000/svg',D=Math.PI/180,START=-117,SWEEP=240,clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),lerp=(a,b,t)=>a+(b-a)*t,sm=t=>(t=clamp(t),t*t*(3-2*t)),fixed=n=>Math.round(n*100)/100;
+const v=(a,b,t)=>a.map((x,i)=>lerp(x,b[i],t)),rgb=a=>'rgb('+a.map(x=>Math.round(clamp(x,0,255))).join(',')+')',dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
+const attr=(n,d)=>{for(const [a,x] of Object.entries(d)){const z=String(x);if(n.getAttribute(a)!==z)n.setAttribute(a,z)}return n};
+const add=(n,e,d,t)=>{const q=document.createElementNS(NS,e);attr(q,d||{});if(t!=null)q.textContent=t;n.append(q);return q};
+const rule='#7890b5',orange='#ff7954',bg=[16,24,46];let serial=0;
+function mount(svg,data,model){
+ const id='intarc-'+(++serial),rows=data.rows,N=rows.length,span=model.span,T=t=>START+SWEEP*t/span,clock=t=>{const z=data.origin.split(':').map(Number),time=Math.floor(z[0]*3600+z[1]*60+z[2]+t),k=time%86400;return (time>=86400?'+'+Math.floor(time/86400)+'日 ':'')+[k/3600,(k%3600)/60,k%60].map(x=>String(Math.floor(x)).padStart(2,'0')).join(':')};
+ const R=153,inner=128,length=Math.min(254,Math.max(110,rows.length*20.6)),lane=length/N,half=Math.min(9.1,lane*.338);
+ const polar=(th,r,y)=>[r*Math.sin(th*D),y,r*Math.cos(th*D)];let w=800,h=550,mob=false,lastP=-1,now=-1,current,proj,scl,cx,cy,lastOverride=null;
+ const items=rows.map((x,i)=>({row:x,i,y:(i-(N-1)*.5)*lane,a:T(x.start),b:T(x.end),faces:[],hit:false}));
+ svg.replaceChildren();svg.style.overflow='hidden';const def=add(svg,'defs'),back=add(svg,'g',{'aria-hidden':true}),scene=add(svg,'g',{'aria-hidden':true}),over=add(svg,'g',{'aria-hidden':true}),labels=add(svg,'g',{'aria-hidden':true});let num=0;
+ const edges=add(def,'linearGradient',{id:id+'-tips',x1:'0%',x2:'95%',y1:'0%',y2:'80%'});
+ for(const [offset,fill] of [[0,'#e9f8ff'],[.15,'#acceff'],[.75,'#6899ec'],[1,'#3563be']])add(edges,'stop',{offset,'stop-color':fill});
+ const blm=add(def,'filter',{id:id+'-bloom',x:'-40%',y:'-40%',width:'180%',height:'180%'});add(blm,'feGaussianBlur',{stdDeviation:3.6,result:'b'});const bm=add(blm,'feMerge');add(bm,'feMergeNode',{in:'b'});add(bm,'feMergeNode',{in:'SourceGraphic'});
+ const sgl=add(def,'filter',{id:id+'-glow',x:'-18%',y:'-18%',width:'136%',height:'136%'});add(sgl,'feDropShadow',{dx:0,dy:12,stdDeviation:10,'flood-color':'#040814','flood-opacity':.55});
+ attr(scene,{filter:'url(#'+id+'-glow)'});
+ const families={
+  crown:[[0,[56,98,184]],[.18,[118,166,244]],[.32,[188,218,255]],[.40,[244,251,255]],[.48,[194,220,255]],[.67,[124,170,242]],[.84,[90,132,216]],[1,[186,216,252]]],
+  outside:[[0,[35,54,104]],[.18,[34,69,161]],[.38,[74,131,241]],[.43,[138,190,255]],[.61,[52,82,162]],[.85,[22,46,105]],[1,[90,132,214]]],
+  inside:[[0,[26,42,84]],[.26,[44,66,122]],[.51,[72,98,164]],[.78,[40,60,112]],[1,[70,94,158]]]};
+ const tipMarks=[0,1].map(()=>({line:add(over,'path',{fill:'none',stroke:'#a7b8d6','stroke-width':.95}),dot:add(over,'circle',{r:2.5,fill:'#e0efff'}),text:add(labels,'text',{'font-family':'ui-monospace,Menlo,monospace','font-size':13,'font-weight':650,'letter-spacing':.5,fill:'#e2edfc','paint-order':'stroke',stroke:'#10182e','stroke-width':3,'stroke-linejoin':'round'})}));
+ const tailCall={line:add(over,'path',{fill:'none',stroke:'#ffa985','stroke-width':1.05}),dot:add(over,'circle',{r:2.3,fill:'#ffad84'}),text:add(labels,'text',{'font-family':'-apple-system,BlinkMacSystemFont,"PingFang SC",Arial,sans-serif','font-weight':650,fill:'#f8e4d9','paint-order':'stroke',stroke:'#10182e','stroke-width':3.5,'stroke-linejoin':'round'})};
+
+ const guides=add(back,'path',{fill:'none',stroke:rule,'stroke-width':.8,'stroke-linecap':'round',opacity:.6});
+ const ticks=add(back,'path',{fill:'none',stroke:'#b5c6e3','stroke-width':1,'stroke-linecap':'round',opacity:.68});
+ const guideText=[0,1].map(()=>add(labels,'text',{'font-family':'ui-monospace,Menlo,monospace','font-size':12,fill:'#c5d7f1','paint-order':'stroke',stroke:'#10182e','stroke-width':3,'stroke-linejoin':'round'}));
+ const cursorWire=add(over,'path',{fill:'none',stroke:'#faab8b','stroke-width':.9,'stroke-dasharray':'1.4 4.8','stroke-linecap':'round'}),pointer=add(over,'path',{fill:'none',stroke:orange,'stroke-width':1.4}),ctext=add(labels,'text',{'font-family':'ui-monospace,Menlo,monospace','font-size':13,'font-weight':650,fill:'#ffc3aa','paint-order':'stroke',stroke:'#10182e','stroke-width':4,'stroke-linejoin':'round'});
+ const rays=[],cloud=[];
+ function face(o,kind,t,vs){const key=id+'-'+(++num),el=add(o.group,'path',{id:key,'data-surface':kind,'data-theta':fixed(t),'stroke-linejoin':'round'});const use=add(scene,'use',{href:'#'+key,'data-owner':o.row.id});const edge=kind==='outside'?add(scene,'path',{fill:'none',stroke:'#d9f0ff','stroke-linecap':'round','stroke-width':.95}):null;
+ const f={el,use,t,kind,vs,o,edge,rank:num};o.faces.push(f);rays.push(f);return f}
+ function section(t,o){return [polar(t,inner,o.y+half),polar(t,R,o.y+half),polar(t,R,o.y-half),polar(t,inner,o.y-half)];}
+ for(const o of items){
+  const {row,a,b,y}=o;o.grad={};
+  for(const [kind,cols]of Object.entries(families)){
+   const key=id+'-m'+o.i+'-'+kind,n=add(def,'linearGradient',{id:key,gradientUnits:'userSpaceOnUse'});
+   const stops=cols.map(([off,col])=>({n:add(n,'stop',{offset:off}),color:col}));o.grad[kind]={id:key,n,stops};
+  }
+  o.group=add(def,'g',{'data-record-id':row.id,'data-start':row.start,'data-end':row.end,'data-start-angle':fixed(a),'data-end-angle':fixed(b),'data-y':fixed(y)});
+  const step=Math.max(1,Math.ceil((b-a)/7.7));for(let i=0;i<step;i++){
+   const t1=lerp(a,b,i/step),t2=lerp(a,b,(i+1)/step),mid=(t1+t2)/2,P=(t,rad,sy)=>polar(t,rad,y+sy*half);
+   const top=[P(t1,R,1),P(t2,R,1),P(t2,inner,1),P(t1,inner,1)],bot=[P(t1,inner,-1),P(t2,inner,-1),P(t2,R,-1),P(t1,R,-1)];
+   face(o,'crown',mid,top);face(o,'outside',mid,[top[0],bot[3],bot[2],top[1]]);face(o,'inside',mid,[top[3],top[2],bot[1],bot[0]]);face(o,'base',mid,bot);cloud.push(...top,...bot);
+  }
+  face(o,'start',a,section(a,o));face(o,'end',b,section(b,o));
+  o.lead=add(over,'path',{fill:'none',stroke:'#add1ff','stroke-width':1});
+  o.caption=add(labels,'text',{'font-size':19,'font-weight':600,fill:'#f5f9ff',stroke:'#0c1b36','stroke-width':4,'paint-order':'stroke'});
+  o.scar=add(over,'path',{fill:'#ff825b','stroke-linejoin':'round'});
+  o.seam=add(over,'path',{'data-cut-id':row.id,fill:'none','stroke-linejoin':'round','stroke-linecap':'round',stroke:orange,'stroke-width':3.2,filter:'url(#'+id+'-bloom)'});
+  o.flare=add(over,'circle',{r:2.4,fill:'#ffe0c4',filter:'url(#'+id+'-bloom)'});
+ }
+ // In overview, a band carries the pattern of a signed, machined edge: a
+ // bright crown, a darker outer wall and a real radial cut at each endpoint.
+ function size(){
+  const rect=svg.getBoundingClientRect();mob=rect.width>0&&rect.width<515;
+  w=mob?475:800;h=mob?356:504;attr(svg,{viewBox:'0 0 '+w+' '+h,'data-compact':mob});
+ }
+ function frame(az,el,roll){
+   const c=Math.cos(az*D),s=Math.sin(az*D),u=Math.cos(el*D),v=Math.sin(el*D),cr=Math.cos(roll*D),sr=Math.sin(roll*D);
+   const X=[c,0,-s],Y=[s*v,-u,c*v],Z=[s*u,v,c*u];return{x:X.map((a,i)=>a*cr-Y[i]*sr),y:X.map((a,i)=>a*sr+Y[i]*cr),z:Z,az,el,roll};
+ }
+ function rig(p,override){
+  // Keep the initial negative space visible; read a section from its outer face.
+  const anchor=T(model.peakStart),pk=T(override??model.peakStart),tail=T(model.tailStart),yaw0=-36;
+  // The camera stays put near the selected range. Only move it to keep
+  // a distant time on the visible face rather than behind the stack.
+  const yp=clamp(anchor-16,pk-42,pk+38),yt=tail+19;
+  const ss=sm(p),tt=sm(p-1);
+  return frame(lerp(lerp(yaw0,yp,ss),yt,tt),lerp(lerp(32,10,ss),27,tt),lerp(lerp(-19,-3,ss),9,tt));
+ }
+ const line=vs=>vs.map((p,i)=>(i?'L':'M')+fixed(p.x)+' '+fixed(p.y)).join('');
+ const path3=vs=>line(vs.map(proj));
+ const axisOf=(ang,rr,y)=>proj(polar(ang,rr,y));
+ const hitNow=(row,t)=>t>=row.start&&t<row.end;
+ function render(p=0,cursorOverrideSeconds=null){
+  p=clamp(Number(p)||0,0,2);lastP=p;lastOverride=p===1&&Number.isFinite(cursorOverrideSeconds)?clamp(cursorOverrideSeconds,0,span):null;const c=rig(p,lastOverride),u=sm(p),v2=sm(p-1),ph=sm((p-.03)/.64);
+  now=Math.floor(lastOverride??(p<=0?-1:lerp(lerp(0,model.peakStart,u),model.tailStart,v2)));const th=now<0?START:T(now),active=items.filter(o=>hitNow(o.row,now));
+  for(const o of items){o.hit=hitNow(o.row,now);attr(o.group,{'data-hit':o.hit});}
+  // Fit projected sample points, not an ornamental box. Reserve an outside
+  // gutter for endpoint time labels. Projection is orthographic at all stops.
+  let loX=Infinity,hiX=-Infinity,loY=Infinity,hiY=-Infinity;
+  for(const wp of cloud){const x=dot(wp,c.x),y=dot(wp,c.y);loX=Math.min(loX,x);hiX=Math.max(hiX,x);loY=Math.min(loY,y);hiY=Math.max(hiY,y);}
+  const gy=length/2+lane*.34, rGuide=R+12;
+  for(let a=START;a<=START+SWEEP;a+=5){const wp=polar(a,rGuide,gy),x=dot(wp,c.x),y=dot(wp,c.y);loX=Math.min(loX,x);hiX=Math.max(hiX,x);loY=Math.min(loY,y);hiY=Math.max(hiY,y);}
+  const s0=Math.min((w-(mob?60:95+(N<=9?82*u*(1-v2):0)))/(hiX-loX||1),(h-(mob?61:84))/(hiY-loY||1));
+  const tailBand=items.find(o=>o.row.id===model.tailIds[0])||items[items.length-1],ratio=(tailBand.b-tailBand.a)/SWEEP,boostTail=model.tailIds.length>1?1.05:clamp(.62/(ratio+.1),1.22,1.69);
+  const tpoles=items.filter(o=>model.tailIds.includes(o.row.id)).map(o=>polar(T(model.tailAt),(inner+R)*.5,o.y)), focus=tpoles.length?tpoles.reduce((a,z)=>a.map((v,j)=>v+z[j]/tpoles.length),[0,0,0]):polar(T(model.tailAt),R,0);
+  scl=Math.max(.01,s0*lerp(1,boostTail,v2));const xx=lerp((loX+hiX)/2,dot(focus,c.x),v2*(model.tailIds.length>1?.16:.77)),yy=lerp((loY+hiY)/2,dot(focus,c.y),v2*(model.tailIds.length>1?.16:.77));
+  cx=w*lerp(.50-(N<=9&&!mob?.065*u:0),.465,v2)-scl*xx;cy=h*lerp(.507,.50,v2)-scl*yy;
+  proj=P=>({x:cx+dot(P,c.x)*scl,y:cy+dot(P,c.y)*scl,z:dot(P,c.z)});current=c;
+  let curve=[],tick='';for(let i=0;i<=72;i++){curve.push(polar(START+SWEEP*i/72,rGuide,gy));}
+  for(let i=0;i<=24;i++){const a=START+SWEEP*i/24,major=i%4===0;tick+=path3([polar(a,rGuide-1,gy),polar(a,rGuide+(major?6:2.5),gy)]);}
+  attr(guides,{d:path3(curve),opacity:fixed(.6*(1-ph))});attr(ticks,{d:tick,opacity:fixed(.68*(1-ph))});
+  const ends=[axisOf(START,rGuide+9,gy),axisOf(START+SWEEP,rGuide+9,gy)],occupied=[];
+  for(const i of [0,1]){
+   const s=ends[i],dx=s.x-w*.5,dy=s.y-h*.5,len=Math.max(1,Math.hypot(dx,dy));
+   const text=i?'终 '+clock(span):'始 '+clock(0);
+   const tw=Array.from(text).reduce((n,c)=>n+(c.charCodeAt(0)>255?14:8.5),0)+4;
+   const y=clamp(s.y+9*dy/len-2,18,h-6);
+   let align=dx>0?'start':'end',x=s.x+8*dx/len;
+   if(align==='start'&&x+tw>w-6){x=w-6;align='end'}
+   else if(align==='end'&&x-tw<6){x=6;align='start'}
+   attr(guideText[i],{x:fixed(x),y:fixed(y),'text-anchor':align,'font-size':13,opacity:fixed((1-ph)*(1-v2))});
+   guideText[i].textContent=text;
+   if(ph<.38)occupied.push({l:x-(align==='end'?tw:0),r:x+(align==='start'?tw:0),t:y-14,b:y+3});
+  }
+  for(const o of items){
+   const a=axisOf(c.az-75,R,o.y),b=axisOf(c.az+75,R,o.y);
+   const mute=ph*(o.hit?0:lerp(.70,.81,v2)),laneShift=(o.i/(N-1||1)-.5)*10;
+   for(const [k,g]of Object.entries(o.grad)){
+    attr(g.n,{x1:fixed(a.x),y1:fixed(a.y),x2:fixed(b.x),y2:fixed(b.y)});
+    for(const st of g.stops){const col=st.color.map((v,i)=>v+(i===2?laneShift*.4:laneShift));attr(st.n,{'stop-color':rgb(v(col,bg,mute))});}
+   }
+  }
+  const sorted=[];
+  for(const f of rays){
+   const ea=(f.t-c.az)*D,co=Math.cos(ea),si=Math.sin(ea),type=f.kind;
+   const visible=type==='crown'||(type==='outside'&&co>-.025)||(type==='inside'&&co<.025)||(type==='start'&&si>-.035)||(type==='end'&&si<.035);
+   if(!visible){attr(f.use,{display:'none'});if(f.edge)attr(f.edge,{display:'none'});continue}attr(f.use,{display:'inline'});
+   const q=f.vs.map(proj);f.depth=q.reduce((z,g)=>z+g.z,0)/q.length;
+   const gr=f.o.grad[f.kind],col=(type==='end'||type==='start')&&(f.o.hit||ph<.15)?'url(#'+id+'-tips)':gr?'url(#'+gr.id+')':rgb(v(f.kind==='end'?[189,212,244]:[92,124,183],bg,ph*(f.o.hit?0:lerp(.65,.78,v2))));
+   // Circular edges are true projected curves, not a faceted polygonal silhouette.
+   let outline='M'+fixed(q[0].x)+' '+fixed(q[0].y);
+   for(let j=0;j<4;j++){const k=(j+1)%4,A=f.vs[j],B=f.vs[k],ia=Math.hypot(A[0],A[2]),ib=Math.hypot(B[0],B[2]);
+    if(Math.abs(A[1]-B[1])<.001&&Math.abs(ia-ib)<.001&&Math.hypot(A[0]-B[0],A[2]-B[2])>.001){const x=(A[0]+B[0])*.5,z=(A[2]+B[2])*.5,den=(x*x+z*z)/(ia*ia),v=proj([x/den,A[1],z/den]);outline+='Q'+fixed(v.x)+' '+fixed(v.y)+' '+fixed(q[k].x)+' '+fixed(q[k].y);}
+    else outline+='L'+fixed(q[k].x)+' '+fixed(q[k].y);
+   }
+   attr(f.el,{d:outline+'Z',fill:col,stroke:col,'stroke-width':.45});
+   if(f.edge){
+    const [A,,,B]=f.vs,x=(A[0]+B[0])/2,z=(A[2]+B[2])/2,k=R*R/(x*x+z*z),mid=proj([x*k,A[1],z*k]);
+    attr(f.edge,{display:'inline',d:'M'+fixed(q[0].x)+' '+fixed(q[0].y)+'Q'+fixed(mid.x)+' '+fixed(mid.y)+' '+fixed(q[3].x)+' '+fixed(q[3].y),opacity:fixed((1-(f.o.hit?0:ph*.88))*(.22+.45*Math.max(0,Math.cos(ea+.5))))});
+   }
+   sorted.push(f);
+  }
+  sorted.sort((a,b)=>a.depth-b.depth||a.rank-b.rank);
+  // Maintain actual DOM identities when the camera rotates and faces exchange depth.
+  let prev=null;for(const f of sorted){const desired=prev?prev.nextSibling:scene.firstChild;if(desired!==f.use)scene.insertBefore(f.use,desired);prev=f.use;if(f.edge){if(prev.nextSibling!==f.edge)scene.insertBefore(f.edge,prev.nextSibling);prev=f.edge;}}
+  let top=axisOf(th,R+.7,gy+lane*.16),bot=axisOf(th,R+.7,-gy-lane*.18);
+  attr(cursorWire,{d:line([top,bot]),opacity:fixed(ph*lerp(.86,.45,v2))});const lab=clock(Math.max(0,now));
+  let isLeft=top.x>w*.5,dir=isLeft?-1:1,tx=clamp(top.x+dir*(mob?17:31),93,w-93),ty=clamp(Math.min(top.y-(mob?14:23),h*.12),22,h-11);
+  attr(pointer,{d:line([top,{x:tx,y:ty}]),opacity:fixed(ph*(1-v2))});attr(ctext,{x:fixed(tx+dir*4),y:fixed(ty-2),'text-anchor':isLeft?'end':'start','font-size':mob?15:17,opacity:fixed(ph*(1-v2))});ctext.textContent=p===0||p===2?'':lastOverride===model.peakStart&&p===1?(model.peak===1?'开始':'首次达到')+' '+lab:lab;
+  const labelWidth=ctext.textContent.length*(mob?10:11);if(p===1&&N>11){ty=26;tx=18;isLeft=false;dir=1;attr(ctext,{'text-anchor':'start'})}
+  const xLabel=clamp(tx+dir*4,isLeft?labelWidth+5:5,isLeft?w-6:w-labelWidth-5);
+  attr(ctext,{x:fixed(xLabel),y:fixed(Math.max(21,ty-2))});
+  attr(pointer,{d:line([top,{x:xLabel-dir*3,y:ty}])});
+  // Align short labels with their physical ribbons. For dense stacks use
+  // the named list instead; never invent or omit a row to fit a label.
+  const annotated=N<=9&&!mob&&p===1&&active.length&&active.every(o=>[...o.row.label].length<=6);
+  const namesAt=annotated?w-118:0;
+  const showNames=annotated&&active.every(o=>axisOf(th,R,o.y).y<h-12&&axisOf(th,R,o.y).x<namesAt-48)&&lane*scl>=20;
+
+  for(const o of items){
+   const mPoint=axisOf(th,R,o.y),showIt=showNames&&o.hit;
+   attr(o.lead,{d:line([mPoint,{x:namesAt-9,y:mPoint.y}]),opacity:showIt?.66:0});
+   attr(o.caption,{x:fixed(namesAt),y:fixed(mPoint.y+5),opacity:showIt?1:0});
+   o.caption.textContent=showIt?o.row.label:'';
+   const a0=Math.max(o.a,th-1.05),a1=Math.min(o.b,th+1.05),sa=section(a0,o).map(proj),sb=section(a1,o).map(proj),sc=section(th,o).map(proj);
+   attr(o.scar,{d:line([sa[0],sb[0],sb[1],sb[2],sa[2],sa[1]])+'Z',opacity:o.hit?fixed(ph):0});
+   attr(o.seam,{d:line([sc[0],sc[1],sc[2]]),opacity:o.hit?fixed(ph):0,'data-active':String(o.hit),'stroke-width':mob?2.5:3.2});
+   attr(o.flare,{cx:fixed(sc[1].x),cy:fixed(sc[1].y),opacity:o.hit?fixed(ph):0,r:mob?2.1:2.8});
+  }
+  // Two physical end labels identify particular native ribbons; the tail shot
+  // follows the remaining observed row, not an enlarged replacement interval.
+  function callout(g,hit,text,side,dy,op){
+   const x1=clamp(hit.x+side*(mob?24:28),10,w-10),x2=clamp(x1+side*(mob?21:24),15,w-15);let side2=side,y1=clamp(hit.y+dy,20,h-16);
+   const full=Array.from(text).reduce((a,x)=>a+(x.charCodeAt(0)>255?15:8.4),0);if(x2+side*full<6||x2+side*full>w-6)side2=-side;
+   if(op>.5&&occupied.length){
+    const xx=x2+4*side2,T={l:xx+(side2<0?-full:0)-3,r:xx+(side2>0?full:0)+3};
+    const tries=[y1,hit.y+Math.sign(dy)*38,hit.y-dy,hit.y-Math.sign(dy)*38];
+    for(const y of tries){const q=clamp(y,20,h-16);if(!occupied.some(b=>T.l<b.r+3&&T.r>b.l-3&&q-17<b.b+3&&q+1>b.t-3)){y1=q;break}}
+    occupied.push({...T,t:y1-17,b:y1+1});
+   }
+   attr(g.line,{d:line([hit,{x:x1,y:y1},{x:x2,y:y1}]),opacity:fixed(op*.76)});attr(g.dot,{cx:fixed(hit.x),cy:fixed(hit.y),opacity:fixed(op)});
+   attr(g.text,{x:fixed(x2+side2*4),y:fixed(y1-3),'font-size':mob?15:17,'text-anchor':side2<0?'end':'start',opacity:fixed(op)});g.text.textContent=op>.05?text:'';
+  }
+  const o0=items.find(q=>q.row.start===0)||items[0],ol=items.find(q=>model.lastIds.includes(q.row.id))||items.at(-1);
+  const t0=axisOf(o0.a+.18*(o0.b-o0.a),R,o0.y+half),t1=axisOf(ol.a+.7*(ol.b-ol.a),R,ol.y+half);
+  const shortName=o=>[...o.row.label].length<=9?o.row.label:o.row.id;
+  callout(tipMarks[0],t0,shortName(o0),t0.x<w*.56?-1:1,mob?17:22,(1-ph));
+  callout(tipMarks[1],t1,shortName(ol),t1.x<w*.51?-1:1,t1.y<h*.42?-(mob?15:19):(mob?16:22),(1-ph)*(ol===o0?0:1));
+  const terminal=axisOf(T(model.tailAt),(R+inner)*.5,tailBand.y+half);const tailtext=model.tailIds.length===1?shortName(tailBand):model.tailIds.length+' '+data.unit+'同时结束';
+  callout(tailCall,terminal,tailtext,terminal.x>w*.55?-1:1,-(mob?36:53),v2);
+  attr(svg,{'data-annotated':!!showNames,'data-position':fixed(p),'data-cursor':now<0?'none':fixed(now),'data-cursor-angle':fixed(th),'data-camera-yaw':fixed(c.az),'data-camera-elevation':fixed(c.el),'data-sweep-deg':SWEEP,'data-unit-px':fixed(scl),'data-hits':active.map(o=>o.row.id).join(',')});return now;
+ }
+ function getGeom(id){const o=items.find(q=>q.row.id===id);if(!o)return null;return {startAngle:o.a,endAngle:o.b,start:o.row.start,end:o.row.end,hit:o.hit,layer:o.i,cursor:now,startPoint:axisOf(o.a,R,o.y),endPoint:axisOf(o.b,R,o.y),cutPoint:now<0?null:axisOf(T(now),R,o.y)};}
+ const api={render,getGeom,resize(){size();render(Math.max(0,lastP),lastOverride);}};svg.__art=api;size();render(0);const ro=typeof ResizeObserver==='function'?new ResizeObserver(()=>{const small=svg.getBoundingClientRect().width<515;if(small!==mob)api.resize()}):null;ro?.observe(svg);api.destroy=()=>{ro?.disconnect();svg.replaceChildren();delete svg.__art};return api;
+}
+window.ArcShape=Object.freeze({mount});})();
+
+;
+(()=>{'use strict';
+const embedded=window.self!==window.top||/(?:^\?|&)embed=1(?:&|$)/.test(location.search||'');
+const $=s=>document.querySelector(s),d=JSON.parse($('#arcb').textContent),m=measureIntervals(d),art=ArcShape.mount($('#arc'),d,m),dlg=$('#ledger'),red=matchMedia('(prefers-reduced-motion: reduce)');
+const pad=n=>String(n).padStart(2,'0'),origin=d.origin.split(':').reduce((a,x)=>a*60+Number(x),0);
+function clock(t){
+ const z=origin+Math.floor(t),day=Math.floor(z/86400);
+ return (day?'+'+day+'日 ':'')+pad(Math.floor(z/3600)%24)+':'+pad(Math.floor(z/60)%60)+':'+pad(z%60);
+}
+const dur=t=>(t>=3600?Math.floor(t/3600)+'小时':'')+(t%3600>=60?Math.floor(t%3600/60)+'分':'')+(t%60?t%60+'秒':'');
+const duration=t=>t<60?[t,'秒']:t>=3600?[Math.floor(t/3600),'小时'+dur(t%3600)]:[Math.floor(t/60),'分'+dur(t%60)];
+const range=(a,b)=>clock(a)+' — '+clock(b),unit=d.unit+d.noun,metric=m.grouped?d.entity.unit+d.entity.noun:unit;
+const active=t=>d.rows.filter(r=>r.start<=t&&r.end>t);
+function counted(rows){return m.grouped?[...new Map(rows.map(r=>[r.entityId.normalize('NFC'),r.entityLabel])).values()]:rows.map(r=>r.label)}
+const labels=rows=>counted(rows).join('、');
+const subject=d.entity?.noun||d.noun,live=d.noun==='直播';
+const asksStore=!m.grouped&&(/门店|几家店/.test(d.title))&&live;
+const windows=m.peakWindows,firstPeak=windows[0];
+const overview=live?(m.grouped?metric+'同时在播':d.unit+'直播同时进行'):metric;
+const desc=d.peakTitle||(live?(m.grouped?'同时在播的'+subject:'同时在播'):m.grouped?'同时涉及的'+subject:'同时进行的'+subject);
+const briefNames=rows=>{
+ const names=counted(rows);
+ if(names.join('、').length<=38)return names.join('、');
+ const subset=[];for(const value of names){if(subset.length===2||[...subset,value].join('、').length>18)break;subset.push(value)}
+ return (subset.length?subset.join('、')+'等。':'')+'完整名单见明细。';
+};
+function line(el,words){
+ if(el.textContent===words)return;
+ if(!words||words.includes('\n')||!globalThis.Intl?.Segmenter||!el.ownerDocument){el.textContent=words;return}
+ el.replaceChildren();
+ const pieces=el===$('#names')&&words.includes('、')?words.split(/(?<=[、。])/u):
+  words.split(/(几家门店|几家店|几场|几家|多少家|多少场|门店|同时|直播|上架|退货|营业|签收|高峰|排队|质检|批次|工序|设备|\n)/u).flatMap((v,i)=>i%2?[v]:Array.from(new Intl.Segmenter('zh',{granularity:'word'}).segment(v),w=>w.segment));
+ const groups=[];
+ for(const part of pieces){if(groups.length&&/^[，。、？！：；”）]/u.test(part))groups[groups.length-1]+=part;else groups.push(part)}
+ for(const segment of groups){
+  const tag=document.createElement('span');tag.textContent=segment;
+  if([...segment].length<=10)tag.style.display='inline-block';
+  el.append(tag)
+ }
+}
+const three=['全程',m.peak===1?'逐段看':'最高峰','最后一段'];
+const bars=m.segments.map(s=>{
+ const b=document.createElement('i');b.dataset.peak=String(s.count===m.peak);b.style.left=100*s.start/m.span+'%';b.style.width=100*(s.end-s.start)/m.span+'%';b.style.height=100*s.count/m.peak+'%';$('#columns').append(b);return b;
+});
+$('#first').textContent=clock(0);$('#last').textContent=clock(m.span);
+document.title=d.title;$('#context').textContent=d.context;$('#method').textContent=d.method;
+$('#window').textContent=(m.grouped?'同一时刻按'+d.entity.noun+'编号去重，蓝带仍按'+d.unit+'显示。':'按'+d.unit+'计数，不按名称合并。')+
+ '开始计入，结束不计。总数不变但成员换了，分开列明。各'+d.unit+d.noun+'时长合计 '+dur(m.sum)+'，从开始到结束共 '+dur(m.span)+'。';
+if(d.sourceUrl){$('#ref').href=d.sourceUrl;$('#ref').textContent=d.sourceName+' ↗'}else $('#ref').replaceWith(document.createTextNode(d.sourceName));
+function ledgerAt(t){
+ const list=active(t);$('#caption').textContent=d.zone+' · '+clock(t)+'，共 '+counted(list).length+' '+metric+(m.grouped?'，涉及 '+list.length+' '+unit:'');
+ const body=$('#rows');body.replaceChildren();
+ for(const r of d.rows){
+  const tr=document.createElement('tr'),hit=list.includes(r);tr.dataset.active=String(hit);
+  [r.id,m.grouped&&r.entityLabel!==r.label?r.entityLabel+' · '+r.label:r.label,clock(r.start),clock(r.end)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});
+  const cell=document.createElement('td'),track=document.createElement('span'),bar=document.createElement('i'),needle=document.createElement('i');
+  track.className='track';bar.className='segment';needle.className='needle';bar.style.left=100*r.start/m.span+'%';bar.style.width=100*(r.end-r.start)/m.span+'%';needle.style.left=100*t/m.span+'%';track.append(bar,needle);cell.append(track);tr.append(cell);
+  const state=document.createElement('td');state.textContent=hit?'进行中':t<r.start?'未开始':'已结束';tr.append(state);body.append(tr)
+ }
+}
+const hash=()=>/^#[123]$/.test(location.hash)?+location.hash[1]-1:0;
+let stop=embedded?0:hash(),pos=stop,mov=null,raf=0,waiting=[],probe=null,choice=0,at=null,shown='';
+$('#probe-time').max=m.span;
+const tabs=three.map((v,i)=>{const b=document.createElement('button');b.textContent=v;b.onclick=()=>go(i);$('#stations').append(b);return b});
+function state(){return{stop,position:pos,moving:!!mov,at,choice}}
+// A few seconds of simultaneous work may be much narrower than a pixel
+// on the full clock. Do not widen a ribbon, alter its endpoints or remove
+// the full history. Give the short group its own local, linear scale.
+const detail=document.getElementById('time-detail');
+const detailSets=m.peaks.concat(m.segments.at(-1)).map(seg=>{
+ const duration=seg.end-seg.start;
+ if(m.peak<2||m.span<180||duration/m.span>.016||seg.ids.length>5)return null;
+ const rows=d.rows.filter(r=>seg.ids.includes(r.id));
+ let from=Math.min(...rows.map(r=>r.start)),to=Math.max(...rows.map(r=>r.end));
+ if((to-from)/m.span>.045)return null;
+ if(to-from<5){from=Math.max(0,to-5);to=Math.min(m.span,from+5)}
+ return {seg,rows,from,to};
+});
+const slot=document.getElementById('time-slot');
+let priorGroup;
+function magnify(at,first,tail,choice){
+ const group=detailSets[tail?detailSets.length-1:first?0:choice];
+ const current=group&&(first||probe===null&&at>=group.seg.start&&at<group.seg.end)?group:null;
+ // Let the camera borrow the space gradually. A hard removal at the end
+ // of a turn used to make the entire figure jump a second time.
+ if(mov){
+   if(!mov.lens){
+     const start=slot.hidden?0:slot.getBoundingClientRect().height;
+     const to=stop===2?detailSets.at(-1):detailSets[0];
+     slot.style.visibility='hidden';slot.style.height='';
+     if(to){fillDetail(to);slot.hidden=false}
+     mov.lens={start,end:to?slot.getBoundingClientRect().height:0}
+   }
+   const {start,end}=mov.lens;
+   if(start||end){
+     const t=Math.max(0,Math.min(1,(pos-mov.a)/(stop-mov.a)));
+     slot.style.height=(start+(end-start)*t)+'px'
+   }
+   return
+ }
+ slot.style.visibility='';slot.style.height='';slot.hidden=!current;
+ fillDetail(current)
+}
+function fillDetail(current){
+ if(current===priorGroup)return;
+ priorGroup=current;detail.hidden=!current;
+ if(!current){detail.replaceChildren();return}
+ const {from,to,rows,seg}=current,size=to-from;
+ const node=(type,host,content)=>{
+   const tag=document.createElement(type);
+   if(content!==undefined)tag.textContent=content;host.append(tag);return tag
+ };
+ detail.replaceChildren();
+ const head=node('header',detail);
+ node('b',head,rows.length===1?'末段放大':'局部 · 同时进行');
+ node('time',head,range(from,to));
+ const piece=(e,a,b)=>{
+   e.style.left=100*(a-from)/size+'%';
+   e.style.width=100*(b-a)/size+'%'
+ };
+ // Match the order of the visible layers, from the highest down.
+ for(const r of rows.slice().reverse()){
+   const line=node('div',detail),caption=node('span',line,r.label),track=node('i',line);
+   const text=r.label+'：'+range(r.start,r.end);
+   line.setAttribute('aria-label',text);caption.title=text;
+   piece(node('em',track),r.start,r.end);
+   piece(node('b',track),seg.start,seg.end);
+ }
+ detail.dataset.start=String(seg.start);detail.dataset.end=String(seg.end)
+}
+
+function draw(){
+ const first=pos===0,tail=pos===2,peak=pos===1&&probe===null,seg=m.peaks[choice];
+ const override=pos===1?(probe??seg.start):null;
+ // Geometry is the time source, including when the user reverses mid-flight.
+ const cursor=art.render(pos,override);
+ at=first?null:Math.floor(cursor??override??m.tailStart);
+ const rows=first?[]:active(at),names=counted(rows),count=names.length;
+ magnify(at,first,tail,choice);
+ const mode=first?'all':tail?'tail':peak?'peak':'now',key=[mode,at,choice].join('/');
+ if(key!==shown){
+  shown=key;const i=first?0:tail?2:1;
+  let slug,h,n,u,txt='',who='',t;
+  if(first){
+   slug=m.peak===1?'全程最多':windows.length>1?'并列最高 · 第一段':'同时最多';
+   h=d.title;n=m.peak;u=m.peak===1?metric:overview;
+   t=m.peak===1?range(0,m.span):range(firstPeak.start,firstPeak.end);
+   txt='共 '+d.rows.length+' '+unit+'，首尾相隔 '+dur(m.span)+'。';
+   who=d.rows.find(r=>r.start===0).label+(live?' 最先开播。':' 最先开始。');
+   if(active(0).length>1)who=active(0).length>6?'同时开始的有 '+active(0).length+' '+unit+'。':labels(active(0))+' 同时开始。';
+   if(m.grouped)who='按'+subject+'编号去重，共涉及 '+counted(d.rows).length+' '+metric+'。';
+   if(m.peak===1)who=m.grouped?'同一时刻最多涉及 1 '+metric+'。':'这些'+d.noun+'时间不重叠。';
+   if(windows.length>1&&m.peak>1)who='共有 '+windows.length+' 段达到最高值。';
+   if(asksStore)who='按场次统计，不能确定有几家门店。';
+  }else if(tail){
+   slug='最后一段';h=rows.length===1?(live?rows[0].label+' 最后下播':'最后只剩「'+rows[0].label+'」'):'一同结束的'+d.noun;
+   [n,u]=duration(m.span-m.tailStart);t=range(m.tailStart,m.span);
+   txt=rows.length===1?(live?'其他场次都已结束，只剩这场直播。':'其余 '+(d.rows.length-1)+' '+unit+'都已结束。'):'这 '+rows.length+' '+unit+' 一同结束。';
+   who=rows.length===1?'':briefNames(rows);
+  }else{
+   n=count;u=metric;
+   const together=desc;
+   if(peak){
+    const group=m.peaks.length>1?'第 '+(choice+1)+' / '+m.peaks.length+' 段':'';
+    slug=m.peak===1?'逐段核对 '+group:m.peaks.length>windows.length?'高峰名单 '+(choice+1)+' / '+m.peaks.length:'同时最多 '+group;
+    h=m.peak===1?(m.grouped?'最多只有 1 '+metric:d.noun+'时间没有重叠'):together;
+    t=range(seg.start,seg.end);
+    txt=(m.grouped?'涉及 '+rows.length+' '+unit+'，':'')+(m.peaks.length>windows.length?'这组持续 ':'持续 ')+dur(seg.end-seg.start)+'。';
+    who=briefNames(rows);
+   }else{
+    slug=mov?'进行中':'所选时刻';h=count?together:'此时没有'+d.noun;t=clock(at);
+    who=briefNames(rows);txt=mov?'':!count?'进行中的记录：无。':rows.length>6||live?'':'记录：'+rows.map(r=>r.id).join('、')+'。';
+    if(m.grouped)txt='共 '+rows.length+' '+unit+'。';
+   }
+  }
+  const page=$('#paper');page.dataset.station=i;page.dataset.mode=mode;page.dataset.long=String([...h].length>17);
+  $('#folio').textContent='0'+(i+1);$('#slug').textContent=slug;line($('#headline'),h);
+  $('#num').textContent=n;$('#measure').textContent=u;$('#explain').textContent=txt;line($('#names'),who);
+  $('#clock').textContent=t;$('#clock').dataset.days=String(t.includes('日'));
+  $('#how').textContent=detail&&!detail.hidden?'全程 · '+dur(m.span):first?(m.peak>1?'橙点标出首峰起点':live?'同时在播':desc)+(m.grouped?' · 按'+subject+'计':' · 按'+d.unit+'计'):m.grouped?'亮起 '+rows.length+' '+unit:'橙色标出当时的'+d.noun;
+  $('#track-read').textContent=first?d.zone:count+' '+metric;
+  $('#needle').hidden=first&&m.peak===1;$('#needle').style.left=100*(at??m.peakStart)/m.span+'%';
+  $('#arc').setAttribute('aria-label',first?'从'+clock(0)+'到'+clock(m.span)+'，每条蓝带是一条记录。最多同时 '+m.peak+' '+metric+'。':clock(at)+'，'+count+' '+metric+'。'+who);
+  bars.forEach((b,j)=>{const s=m.segments[j];b.dataset.on=String(first?m.peak>1&&s.count===m.peak:at>=s.start&&at<s.end)});
+ }
+ $('#probe').hidden=!(pos===1&&stop===1&&!mov);$('#probe-time').value=probe??seg.start;$('#probe-time').setAttribute('aria-valuetext',clock(probe??seg.start));
+ $('#reset').disabled=probe===null&&choice===0;$('#again').hidden=m.peaks.length<2;$('#again').textContent=m.peak===1?'下一段':m.peaks.length>windows.length?'下一组':'下一段高峰';$('#reset').textContent=m.peak===1?'回到开头':'回到首峰';
+ tabs.forEach((b,i)=>b.setAttribute('aria-current',String(i===stop)));$('#prev').disabled=!stop;$('#next').disabled=stop===2;
+}
+function end(){if(mov){probe=null;choice=0}if(raf)cancelAnimationFrame(raf);raf=0;mov=null;pos=stop;draw();waiting.splice(0).forEach(fn=>fn(state()))}
+function tick(t){
+ if(!mov)return;
+ if(mov.back!==null){const u=Math.max(0,Math.min(1,(t-mov.t)/360));probe=mov.back+(m.peakStart-mov.back)*u*u*(3-2*u);if(u<1){draw();raf=requestAnimationFrame(tick);return}probe=null;choice=0;mov.back=null;mov.t=t}
+ const u=Math.max(0,Math.min(1,(t-mov.t)/mov.ms));if(u>=1){end();return}pos=mov.a+(stop-mov.a)*u*u*(3-2*u);draw();raf=requestAnimationFrame(tick)
+}
+function go(n,opt={}){
+ if(!Number.isInteger(n)||n<0||n>2)return false;
+ const was=stop;stop=n;if(!embedded&&opt.hash!==false)try{history.replaceState(null,'','#'+(n+1))}catch{}
+ if(red.matches||opt.immediate||Math.abs(n-pos)<1e-7){probe=null;choice=0;end();return true}
+ if(was===n&&mov)return true;if(raf)cancelAnimationFrame(raf);
+ mov={back:pos===1?(probe??(choice?m.peaks[choice].start:null)):null,t:performance.now(),a:pos,ms:Math.max(180,(n===2?1680:1420)*Math.abs(n-pos))};draw();raf=requestAnimationFrame(tick);return true
+}
+$('#probe-time').oninput=e=>{if(pos===1&&!mov){probe=Math.min(m.span,Math.max(0,Math.round(+e.target.value)));draw()}};
+$('#reset').onclick=()=>{probe=null;choice=0;draw()};$('#again').onclick=()=>{probe=null;choice=(choice+1)%m.peaks.length;draw()};
+$('#source').onclick=()=>{if(mov)end();ledgerAt(at??m.peakStart);dlg.showModal();dlg.scrollTop=0;$('.tabwrap').scrollTop=0};
+if(embedded){$('#full').hidden=true;$('#full').disabled=true}else $('#full').onclick=async()=>{try{document.fullscreenElement?await document.exitFullscreen():await document.documentElement.requestFullscreen()}catch{}};
+$('#prev').onclick=()=>go(stop-1);$('#next').onclick=()=>go(stop+1);
+addEventListener('keydown',e=>{if(dlg.open){if(e.key==='Escape'){e.preventDefault();dlg.close()}return}if(e.metaKey||e.ctrlKey||e.altKey||e.defaultPrevented||e.target.closest?.('input,textarea,select'))return;const k=e.key;if(['ArrowLeft','ArrowRight','PageUp','PageDown','Home','End'].includes(k)){e.preventDefault();if(!e.repeat)go(k==='Home'?0:k==='End'?2:stop+(['PageDown','ArrowRight'].includes(k)?1:-1))}else if(!embedded&&k.toLowerCase()==='f')$('#full').click()});
+let start=null;$('#plot').onpointerdown=e=>{if(e.pointerType==='touch'&&e.isPrimary)start=[e.clientX,e.clientY]};$('#plot').onpointercancel=()=>start=null;$('#plot').onpointerup=e=>{if(!start)return;const x=e.clientX-start[0],y=e.clientY-start[1];start=null;if(Math.abs(x)>44&&Math.abs(x)>1.6*Math.abs(y))go(stop+(x<0?1:-1))};if(!embedded)addEventListener('hashchange',()=>go(hash(),{immediate:true,hash:false}));red.addEventListener?.('change',()=>{if(red.matches)end()});window.ArcStudy=Object.freeze({go,state,settle:()=>mov?new Promise(r=>waiting.push(r)):Promise.resolve(state())});window.WinterScene=Object.freeze({get index(){return stop;},count:3,go});
+window.__deck=Object.freeze({go,state,settle:()=>{end();return state()},stepCount:3});draw();
+})();
+</script></body></html>

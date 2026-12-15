@@ -1,0 +1,57 @@
+{
+  "kind": "timefold",
+  "title": "从午夜到四点，实际过了多久？",
+  "context": "2025 年 4 月 6 日，澳洲八地各按当地时间计时。前段 00:00–01:00，后段 01:00–04:00。钟面相差 4 小时，实际经过的时间也一样吗？",
+  "source": "IANA 时区库 2025c · australasia。八地分别把当地钟点换算为 UTC，再比较时刻差；不代表澳洲所有地区。",
+  "unit": "小时",
+  "segments": [
+    "前段",
+    "后段"
+  ],
+  "limit": 4,
+  "limitType": "reference",
+  "overlap": false,
+  "focus": "豪勋爵岛",
+  "records": [
+    {
+      "id": "悉尼",
+      "first": 1,
+      "extra": 4
+    },
+    {
+      "id": "墨尔本",
+      "first": 1,
+      "extra": 4
+    },
+    {
+      "id": "阿德莱德",
+      "first": 1,
+      "extra": 4
+    },
+    {
+      "id": "霍巴特",
+      "first": 1,
+      "extra": 4
+    },
+    {
+      "id": "豪勋爵岛",
+      "first": 1,
+      "extra": 3.5
+    },
+    {
+      "id": "布里斯班",
+      "first": 1,
+      "extra": 3
+    },
+    {
+      "id": "达尔文",
+      "first": 1,
+      "extra": 3
+    },
+    {
+      "id": "珀斯",
+      "first": 1,
+      "extra": 3
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+{
+  "kind":"timefold","title":"配送承诺从哪一刻算起？","context":"从订单确认到签收。每件经历仓内备货与运输两个不重叠时段，24 小时内签收就达标。","source":"独立教学算例 · 8 件配送记录，含单段已超时与刚好按时。","unit":"小时","segments":["运输","备货"],"limit":24,"overlap":false,"focus":"P05",
+  "records":[{"id":"P01","first":17,"extra":2},{"id":"P02","first":22,"extra":2},{"id":"P03","first":26,"extra":2},{"id":"P04","first":8,"extra":6},{"id":"P05","first":19,"extra":7.5},{"id":"P06","first":12,"extra":10},{"id":"P07","first":16,"extra":9},{"id":"P08","first":15,"extra":0}]
+}
